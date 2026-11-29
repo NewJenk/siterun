@@ -24,9 +24,21 @@ let window: BrowserWindow | null = null;
 let unregisterIpc: ( () => void ) | null = null;
 let quitting = false;
 
+function showWindow(): void {
+	if ( ! window ) {
+		window = openWindow();
+		return;
+	}
+	if ( window.isMinimized() ) {
+		window.restore();
+	}
+	window.show();
+	window.focus();
+}
+
 function openWindow(): BrowserWindow {
 	const created = createWindow();
-	buildMenu( created );
+	buildMenu( created, showWindow );
 	unregisterIpc = registerIpc( { window: created, preferences } );
 
 	created.on( 'closed', () => {
@@ -41,15 +53,7 @@ function openWindow(): BrowserWindow {
 }
 
 app.on( 'second-instance', () => {
-	if ( ! window ) {
-		window = openWindow();
-		return;
-	}
-	if ( window.isMinimized() ) {
-		window.restore();
-	}
-	window.show();
-	window.focus();
+	showWindow();
 } );
 
 app.whenReady().then( async () => {
@@ -89,9 +93,7 @@ app.whenReady().then( async () => {
 	window = openWindow();
 
 	app.on( 'activate', () => {
-		if ( ! window ) {
-			window = openWindow();
-		}
+		showWindow();
 	} );
 } );
 

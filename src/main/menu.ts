@@ -7,7 +7,7 @@ const isMac = process.platform === 'darwin';
  * The menu is deliberately small: everything a site needs is in the window.
  * @param window
  */
-export function buildMenu( window: BrowserWindow ): void {
+export function buildMenu( window: BrowserWindow, showWindow: () => void ): void {
 	const send = ( command: 'new-site' | 'settings' | 'about' ) => {
 		if ( ! window.isDestroyed() ) {
 			window.webContents.send( IPC.menuCommand, command );
@@ -22,6 +22,8 @@ export function buildMenu( window: BrowserWindow ): void {
 						submenu: [
 							{ label: 'About siterun', click: () => send( 'about' ) },
 							{ label: 'Settings…', accelerator: 'Cmd+,', click: () => send( 'settings' ) },
+							{ type: 'separator' as const },
+							{ id: 'show-window', label: 'Show siterun', click: showWindow },
 							{ type: 'separator' as const },
 							{ role: 'quit' as const }
 						]

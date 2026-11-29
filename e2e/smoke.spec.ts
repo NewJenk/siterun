@@ -59,3 +59,23 @@ test( 'the window opens into a usable first screen', async () => {
 		await app.close();
 	}
 } );
+test( 'the window can be reopened after it is closed', async () => {
+	test.skip( process.platform !== 'darwin', 'The app keeps running after its last window closes on macOS.' );
+
+	const { app } = await launch();
+
+	try {
+		await app.evaluate( ( { BrowserWindow } ) => {
+			BrowserWindow.getAllWindows()[ 0 ].close();
+		} );
+		await expect.poll( () => app.windows().length ).toBe( 0 );
+
+		await app.evaluate( ( { Menu } ) => {
+			const item = Menu.getApplicationMenu()?.getMenuItemById( 'show-window' );
+			( item?.click as unknown as ( () => void ) | undefined )?.();
+		} );
+		await expect.poll( () => app.windows().length ).toBe( 1 );
+	} finally {
+		await app.close();
+	}
+} );
