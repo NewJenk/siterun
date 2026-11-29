@@ -90,7 +90,15 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 		const loginDialog = page.getByRole( 'dialog' );
 		await expect( loginDialog.getByRole( 'heading', { name: 'Site login' } ) ).toBeVisible();
 		await page.waitForTimeout( 500 );
+
+		await page.evaluate( () => window.studio.setPreferences( { theme: 'light' } ) );
+		await page.waitForTimeout( 300 );
 		await page.screenshot( { path: 'test-results/login-light.png' } );
+		await page.evaluate( () => window.studio.setPreferences( { theme: 'dark' } ) );
+		await page.waitForTimeout( 300 );
+		await page.screenshot( { path: 'test-results/login-dark.png' } );
+		await page.evaluate( () => window.studio.setPreferences( { theme: 'system' } ) );
+
 		await loginDialog.getByRole( 'button', { name: 'Sign in', exact: true } ).click();
 		await expect( previewAddress ).toHaveValue( /wp-admin/, { timeout: 30_000 } );
 
