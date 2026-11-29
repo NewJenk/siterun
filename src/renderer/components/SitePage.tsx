@@ -29,7 +29,6 @@ import {
 	Text
 } from '@wordpress/ui';
 import type { OperationProgress, Site } from '@shared/types';
-import { ProgressNotice } from './ProgressNotice';
 import { QuietView } from '../features/quiet-view/QuietView';
 import { formatPath, siteStatus, siteSummary } from '../lib/site-view';
 
@@ -149,6 +148,7 @@ export function SitePage( props: Props ) {
 	const [ showPassword, setShowPassword ] = useState( false );
 	const [ quiet, setQuiet ] = useState( false );
 	const status = siteStatus( site );
+	const operationBusy = Boolean( busy );
 
 	useEffect( () => {
 		setQuiet( false );
@@ -169,11 +169,23 @@ export function SitePage( props: Props ) {
 			actions={
 				<Stack direction="row" gap="sm" align="center">
 					{ site.running ? (
-						<Button variant="outline" tone="neutral" onClick={ props.onStop } disabled={ status === 'busy' }>
+						<Button
+							variant="outline"
+							tone="neutral"
+							onClick={ props.onStop }
+							loading={ operationBusy }
+							disabled={ status === 'busy' }
+						>
 							{ __( 'Stop site', 'siterun' ) }
 						</Button>
 					) : (
-						<Button variant="solid" tone="brand" onClick={ props.onStart } loading={ status === 'busy' }>
+						<Button
+							variant="solid"
+							tone="brand"
+							onClick={ props.onStart }
+							loading={ operationBusy }
+							disabled={ status === 'busy' }
+						>
 							{ __( 'Start site', 'siterun' ) }
 						</Button>
 					) }
@@ -198,10 +210,6 @@ export function SitePage( props: Props ) {
 			}
 			ariaLabel={ site.name }
 		>
-			{ busy ? (
-				<ProgressNotice message={ busy.message } />
-			) : null }
-
 			<div className="site-details" hidden={ quiet }>
 			<div className="site-hero">
 				<div className="site-hero-main">
@@ -457,7 +465,13 @@ export function SitePage( props: Props ) {
 					<Text variant="body-md" className="muted">
 						{ __( 'Start it to open WordPress, WP Admin and WP-CLI.', 'siterun' ) }
 					</Text>
-					<Button variant="solid" tone="brand" onClick={ props.onStart } loading={ status === 'busy' }>
+					<Button
+						variant="solid"
+						tone="brand"
+						onClick={ props.onStart }
+						loading={ operationBusy }
+						disabled={ status === 'busy' }
+					>
 						{ __( 'Start site', 'siterun' ) }
 					</Button>
 				</div>

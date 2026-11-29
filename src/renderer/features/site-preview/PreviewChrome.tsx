@@ -2,7 +2,6 @@ import {
 	useCallback,
 	useEffect,
 	useLayoutEffect,
-	useMemo,
 	useRef,
 	useState,
 	type ReactNode
@@ -165,14 +164,6 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 		}
 	};
 
-	const isLoginPage = useMemo( () => {
-		try {
-			return new URL( state.url ).pathname === '/wp-login.php';
-		} catch {
-			return false;
-		}
-	}, [ state.url ] );
-
 	let placeholder: ReactNode = null;
 	if ( state.error ) {
 		placeholder = (
@@ -273,29 +264,14 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 					</div>
 
 					<div className="preview-end">
-						{ isLoginPage ? (
-							<Button
-								variant="outline"
-								tone="neutral"
-								size="compact"
-								onClick={ () => setLoginOpen( true ) }
-							>
-								<Icon icon={ key } size={ 16 } />
-								{ __( 'Sign in', 'siterun' ) }
-							</Button>
-						) : (
-							<IconButton
-								icon={ key }
-								label={ __( 'Site login', 'siterun' ) }
-								variant="minimal"
-								tone="neutral"
-								size="small"
-								onClick={ () => setLoginOpen( true ) }
-							/>
-						) }
-						<Text variant="body-sm" className="preview-site-name">
-							{ state.siteName }
-						</Text>
+						<IconButton
+							icon={ key }
+							label={ __( 'Site login', 'siterun' ) }
+							variant="minimal"
+							tone="neutral"
+							size="small"
+							onClick={ () => setLoginOpen( true ) }
+						/>
 						<IconButton
 							icon={ external }
 							label={ __( 'Open in browser', 'siterun' ) }

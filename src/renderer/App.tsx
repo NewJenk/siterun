@@ -100,6 +100,14 @@ export function App() {
 	const busy = useProgress( () => {
 		void refresh();
 	} );
+	const lastWarning = useRef< string | null >( null );
+
+	useEffect( () => {
+		if ( busy?.status === 'warning' && busy.id !== lastWarning.current ) {
+			lastWarning.current = busy.id;
+			toast( busy.message, 'warning' );
+		}
+	}, [ busy, toast ] );
 
 	const selected = sites.find( ( site ) => site.id === selectedId ) ?? null;
 

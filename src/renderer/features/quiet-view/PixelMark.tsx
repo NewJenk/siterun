@@ -55,11 +55,11 @@ function buildPixels(): Pixel[] {
 
 	// The opening bracket, the slash and the closing bracket, with a pixel of
 	// breathing room between each stroke.
-	addLine( cells, 3, 2, 9, 8 );
-	addLine( cells, 9, 8, 3, 14 );
+	addLine( cells, 9, 2, 3, 8 );
+	addLine( cells, 3, 8, 9, 14 );
 	addLine( cells, 13, 14, 17, 2 );
-	addLine( cells, 27, 2, 21, 8 );
-	addLine( cells, 21, 8, 27, 14 );
+	addLine( cells, 21, 2, 27, 8 );
+	addLine( cells, 27, 8, 21, 14 );
 
 	return Array.from( cells )
 		.map( ( cell ) => {
