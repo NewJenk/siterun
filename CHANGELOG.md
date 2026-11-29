@@ -9,11 +9,13 @@ Every user-visible change goes here. Keep the newest entry first and say what ch
 - **An in-app site preview.** Open a site or WP Admin inside siterun, with back, forward, reload, an address bar and a close button. External links open in your browser. The preview is for localhost sites for now.
 - **A quiet view.** Clear the screen to a pixel-art siterun mark and one line: "Less to look at. More to make." Escape, or the same button, brings the details back.
 - **Preview sign-in.** The preview chrome has a site login card with the stored WordPress admin username and password, copy and reveal controls, and a one-click sign-in that fills the site's own login form.
+- **A cleaner preview bar and quiet view.** The address bar is shorter and narrower, copies the address when clicked with a check animation, and uses smaller controls. The quiet view keeps a globe button beside Start/Stop so the site stays one click away.
 
 ### Fixed
 
 - **Show siterun.** Closing the last window on macOS left the app running with no visible way back. The app menu now has Show siterun, and dock activation and a second launch use the same path.
 - **Busy ports.** If the site's recorded port is already held by an old PHP server or another app, the site moves to the next free port, updates its URL and says which port it used.
+- **The Database and Backups cards** no longer stretch to the height of the site grid; they size to their content.
 
 ## 0.1.1 — 2026-11-24
 

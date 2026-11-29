@@ -96,6 +96,7 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 		await page.getByRole( 'button', { name: 'Clear the screen' } ).click();
 		await expect( page.getByText( 'Less to look at. More to make.' ) ).toBeVisible();
 		await expect( page.getByText( 'At a glance', { exact: true } ) ).toBeHidden();
+		await expect( page.getByRole( 'button', { name: 'Open site' } ) ).toBeVisible();
 		await page.waitForTimeout( 1200 );
 
 		await page.evaluate( () => window.studio.setPreferences( { theme: 'light' } ) );
@@ -109,12 +110,29 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 		await page.keyboard.press( 'Escape' );
 		await expect( page.getByText( 'At a glance', { exact: true } ) ).toBeVisible();
 
+		await page.evaluate( () => {
+			const details = document.querySelector( '.site-details' );
+			let scroller = details?.parentElement ?? null;
+			while ( scroller && scroller.scrollHeight <= scroller.clientHeight ) {
+				scroller = scroller.parentElement;
+			}
+			scroller?.scrollTo( 0, scroller.scrollHeight );
+		} );
+		await page.waitForTimeout( 300 );
+		await page.screenshot( { path: 'test-results/site-page-bottom.png' } );
+
 		// The preview takes over the window, with a real address bar.
 		await page.getByRole( 'button', { name: 'Open site' } ).click();
 		const previewAddress = page.getByRole( 'textbox', { name: 'Site address' } );
 		await expect( previewAddress ).toHaveValue( /^http:\/\/localhost:\d+/ );
 		await expect( page.getByText( 'Loading the site…' ) ).toBeHidden( { timeout: 60_000 } );
 		await page.screenshot( { path: 'test-results/preview-light.png' } );
+
+		// Clicking the address copies it and flips the copy control to a check.
+		await page.getByRole( 'button', { name: 'Copy site address' } ).click();
+		await expect( page.getByRole( 'button', { name: 'Address copied' } ) ).toBeVisible();
+		await page.screenshot( { path: 'test-results/preview-address-copied.png' } );
+		await page.waitForTimeout( 1600 );
 
 		// The stored WordPress admin details can sign the preview in without
 		// copying a password into the form.

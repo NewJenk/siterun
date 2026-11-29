@@ -8,6 +8,7 @@ import {
 } from 'react';
 import { __ } from '@wordpress/i18n';
 import {
+	check,
 	chevronLeft,
 	chevronRight,
 	close,
@@ -49,8 +50,10 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 	const [ showLoginPassword, setShowLoginPassword ] = useState( false );
 	const [ signingIn, setSigningIn ] = useState( false );
 	const [ loginError, setLoginError ] = useState< string | null >( null );
+	const [ addressCopied, setAddressCopied ] = useState( false );
 	const viewportRef = useRef< HTMLDivElement >( null );
 	const signInRef = useRef< HTMLButtonElement >( null );
+	const copiedTimer = useRef< number | null >( null );
 
 	useEffect( () => {
 		const unsubscribe = window.studio.onPreviewState( ( next ) => {
@@ -90,6 +93,14 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 			}
 		};
 	}, [ loginOpen ] );
+
+	useEffect( () => {
+		return () => {
+			if ( copiedTimer.current ) {
+				window.clearTimeout( copiedTimer.current );
+			}
+		};
+	}, [] );
 
 	useEffect( () => {
 		const onKeyDown = ( event: KeyboardEvent ) => {
@@ -144,6 +155,19 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 		void window.studio
 			.copyText( value )
 			.then( () => toast( label, 'success' ) )
+			.catch( () => undefined );
+	};
+
+	const copyAddress = () => {
+		void window.studio
+			.copyText( state.url )
+			.then( () => {
+				setAddressCopied( true );
+				if ( copiedTimer.current ) {
+					window.clearTimeout( copiedTimer.current );
+				}
+				copiedTimer.current = window.setTimeout( () => setAddressCopied( false ), 1400 );
+			} )
 			.catch( () => undefined );
 	};
 
@@ -224,6 +248,7 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 				<header className="preview-bar">
 					<div className="preview-controls">
 						<IconButton
+							className="preview-icon-button"
 							icon={ chevronLeft }
 							label={ __( 'Back', 'siterun' ) }
 							variant="minimal"
@@ -233,6 +258,7 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 							onClick={ () => void window.studio.previewBack() }
 						/>
 						<IconButton
+							className="preview-icon-button"
 							icon={ chevronRight }
 							label={ __( 'Forward', 'siterun' ) }
 							variant="minimal"
@@ -242,6 +268,7 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 							onClick={ () => void window.studio.previewForward() }
 						/>
 						<IconButton
+							className="preview-icon-button"
 							icon={ rotateRight }
 							label={ __( 'Reload', 'siterun' ) }
 							variant="minimal"
@@ -251,20 +278,38 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 						/>
 					</div>
 
-					<div className="preview-address">
-						<Icon icon={ globe } size={ 16 } />
+					<div className={ `preview-address${ addressCopied ? ' is-copied' : '' }` }>
+						<Icon icon={ globe } size={ 14 } />
 						<input
 							className="preview-address-input"
 							value={ state.url }
 							readOnly
 							aria-label={ __( 'Site address', 'siterun' ) }
+							title={ __( 'Click to copy the address', 'siterun' ) }
 							spellCheck={ false }
+							onClick={ copyAddress }
 							onFocus={ ( event ) => event.currentTarget.select() }
 						/>
+						<button
+							type="button"
+							className="preview-address-copy"
+							aria-label={
+								addressCopied
+									? __( 'Address copied', 'siterun' )
+									: __( 'Copy site address', 'siterun' )
+							}
+							onClick={ ( event ) => {
+								event.stopPropagation();
+								copyAddress();
+							} }
+						>
+							<Icon icon={ addressCopied ? check : copySmall } size={ 14 } />
+						</button>
 					</div>
 
 					<div className="preview-end">
 						<IconButton
+							className="preview-icon-button"
 							icon={ key }
 							label={ __( 'Site login', 'siterun' ) }
 							variant="minimal"
@@ -273,6 +318,7 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 							onClick={ () => setLoginOpen( true ) }
 						/>
 						<IconButton
+							className="preview-icon-button"
 							icon={ external }
 							label={ __( 'Open in browser', 'siterun' ) }
 							variant="minimal"
@@ -281,6 +327,7 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 							onClick={ openInBrowser }
 						/>
 						<IconButton
+							className="preview-icon-button"
 							icon={ close }
 							label={ __( 'Close preview', 'siterun' ) }
 							variant="minimal"
@@ -329,6 +376,7 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 								<div className="preview-login-value">
 									<Text variant="body-md">{ site.adminUsername }</Text>
 									<IconButton
+							className="preview-icon-button"
 										icon={ copySmall }
 										label={ __( 'Copy username', 'siterun' ) }
 										variant="minimal"
@@ -352,6 +400,7 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 									{ hasPassword ? (
 										<>
 											<IconButton
+							className="preview-icon-button"
 												icon={ showLoginPassword ? unseen : seen }
 												label={
 													showLoginPassword
@@ -364,6 +413,7 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 												onClick={ () => setShowLoginPassword( ( shown ) => ! shown ) }
 											/>
 											<IconButton
+							className="preview-icon-button"
 												icon={ copySmall }
 												label={ __( 'Copy password', 'siterun' ) }
 												variant="minimal"

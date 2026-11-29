@@ -189,6 +189,16 @@ export function SitePage( props: Props ) {
 							{ __( 'Start site', 'siterun' ) }
 						</Button>
 					) }
+					{ quiet ? (
+						<IconButton
+							icon={ globe }
+							label={ __( 'Open site', 'siterun' ) }
+							variant="minimal"
+							tone="neutral"
+							size="small"
+							onClick={ () => props.onPreview( 'site' ) }
+						/>
+					) : null }
 					<IconButton
 						icon={ quiet ? fullscreenExit : fullscreen }
 						label={ quiet ? __( 'Show details', 'siterun' ) : __( 'Clear the screen', 'siterun' ) }

@@ -252,7 +252,7 @@ code {
 	margin-block-end: var(--wpds-dimension-gap-lg);
 }
 
-.site-card {
+.site-grid .site-card {
 	height: 100%;
 }
 
