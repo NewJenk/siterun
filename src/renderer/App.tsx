@@ -358,6 +358,12 @@ export function App() {
 				site={ selected }
 				homePath={ info?.homePath ?? null }
 				busy={ busyFor( selected ) }
+				quiet={ preferences?.quietMode ?? false }
+				onQuietChange={ ( quiet ) =>
+					void update( { quietMode: quiet } ).catch( ( error ) =>
+						toast( messageFrom( error ), 'error' )
+					)
+				}
 				onStart={ () => start( selected ) }
 				onStop={ () => stop( selected ) }
 				onSettings={ () => setDialog( { kind: 'site-settings', siteId: selected.id } ) }

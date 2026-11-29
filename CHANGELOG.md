@@ -7,7 +7,7 @@ Every user-visible change goes here. Keep the newest entry first and say what ch
 ### Added
 
 - **An in-app site preview.** Open a site or WP Admin inside siterun, with back, forward, reload, an address bar and a close button. External links open in your browser. The preview is for localhost sites for now.
-- **A quiet view.** Clear the screen to a pixel-art siterun mark and one line: "Less to look at. More to make." Escape, or the same button, brings the details back.
+- **A quiet view.** Clear the screen to a pixel-art siterun mark and one line: "Less to look at. More to make." Escape, or the same button, brings the details back. It stays on until you turn it off, including after a preview or a restart.
 - **Preview sign-in.** The preview chrome has a site login card with the stored WordPress admin username and password, copy and reveal controls, and a one-click sign-in that fills the site's own login form.
 - **A cleaner preview bar and quiet view.** The bar shows the site's fixed host and an editable path, so `/wp-admin/` or `/about/` is a few keystrokes away, and another site's address is refused. The copy button copies the full address with a check animation, the bar is shorter and narrower with smaller controls, and the quiet view keeps a globe button beside Start/Stop so the site stays one click away.
 

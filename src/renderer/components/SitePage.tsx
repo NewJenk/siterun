@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Page } from '@wordpress/admin-ui';
 import { __, sprintf } from '@wordpress/i18n';
 import {
@@ -36,6 +36,8 @@ interface Props {
 	site: Site;
 	homePath: string | null;
 	busy: OperationProgress | null;
+	quiet: boolean;
+	onQuietChange: ( quiet: boolean ) => void;
 	onStart: () => void;
 	onStop: () => void;
 	onSettings: () => void;
@@ -96,6 +98,8 @@ function SiteMenu( {
 	| 'site'
 	| 'homePath'
 	| 'busy'
+	| 'quiet'
+	| 'onQuietChange'
 	| 'onStart'
 	| 'onStop'
 	| 'onPreview'
@@ -144,15 +148,10 @@ function SiteMenu( {
 }
 
 export function SitePage( props: Props ) {
-	const { site, homePath, busy } = props;
+	const { site, homePath, busy, quiet, onQuietChange } = props;
 	const [ showPassword, setShowPassword ] = useState( false );
-	const [ quiet, setQuiet ] = useState( false );
 	const status = siteStatus( site );
 	const operationBusy = Boolean( busy );
-
-	useEffect( () => {
-		setQuiet( false );
-	}, [ site.id ] );
 
 	return (
 		<Page
@@ -204,7 +203,7 @@ export function SitePage( props: Props ) {
 						label={ quiet ? __( 'Show details', 'siterun' ) : __( 'Clear the screen', 'siterun' ) }
 						variant="minimal"
 						tone="neutral"
-						onClick={ () => setQuiet( ( current ) => ! current ) }
+						onClick={ () => onQuietChange( ! quiet ) }
 					/>
 					<SiteMenu
 						onSettings={ props.onSettings }
@@ -488,7 +487,7 @@ export function SitePage( props: Props ) {
 			) : null }
 			</div>
 
-			{ quiet ? <QuietView onExit={ () => setQuiet( false ) } /> : null }
+			{ quiet ? <QuietView onExit={ () => onQuietChange( false ) } /> : null }
 		</Page>
 	);
 }

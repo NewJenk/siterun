@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
@@ -107,8 +108,29 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 		await page.screenshot( { path: 'test-results/quiet-view-dark.png', fullPage: true } );
 		await page.evaluate( () => window.studio.setPreferences( { theme: 'system' } ) );
 
+		// The mode outlives both a preview round trip and the window. The file
+		// is what the next launch reads.
+		await page.getByRole( 'button', { name: 'Open site' } ).click();
+		await expect( page.getByRole( 'textbox', { name: 'Site path' } ) ).toBeVisible();
+		await page.getByRole( 'button', { name: 'Close preview' } ).click();
+		await expect( page.getByText( 'Less to look at. More to make.' ) ).toBeVisible();
+
+		if ( userDataDir ) {
+			const saved = JSON.parse(
+				readFileSync( path.join( userDataDir, 'preferences.json' ), 'utf8' )
+			);
+			expect( saved.quietMode ).toBe( true );
+		}
+
 		await page.keyboard.press( 'Escape' );
 		await expect( page.getByText( 'At a glance', { exact: true } ) ).toBeVisible();
+
+		if ( userDataDir ) {
+			const saved = JSON.parse(
+				readFileSync( path.join( userDataDir, 'preferences.json' ), 'utf8' )
+			);
+			expect( saved.quietMode ).toBe( false );
+		}
 
 		await page.evaluate( () => {
 			const details = document.querySelector( '.site-details' );

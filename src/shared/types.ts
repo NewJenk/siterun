@@ -19,6 +19,8 @@ export interface Preferences {
 	defaultSiteDirectory: string | null;
 	/** The site that was open when the app was last closed. */
 	lastSiteId: string | null;
+	/** Keep the site page in its distraction-free view until it is turned off. */
+	quietMode: boolean;
 }
 
 export interface Site {

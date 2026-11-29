@@ -11,7 +11,8 @@ function defaults(): Preferences {
 		theme: 'system',
 		checkForUpdates: true,
 		defaultSiteDirectory: path.join( app.getPath( 'home' ), SITE_DIRECTORY_NAME ),
-		lastSiteId: null
+		lastSiteId: null,
+		quietMode: false
 	};
 }
 
@@ -48,7 +49,8 @@ export function normalizePreferences( value: unknown ): Preferences {
 			! chosenSiteDirectory.includes( '\0' )
 				? chosenSiteDirectory
 				: base.defaultSiteDirectory,
-		lastSiteId: typeof lastSiteId === 'string' && lastSiteId ? lastSiteId : null
+		lastSiteId: typeof lastSiteId === 'string' && lastSiteId ? lastSiteId : null,
+		quietMode: typeof value.quietMode === 'boolean' ? value.quietMode : base.quietMode
 	};
 }
 
