@@ -8,6 +8,8 @@ Every user-visible change goes here. Keep the newest entry first and say what ch
 
 - **An in-app site preview.** Open a site or WP Admin inside siterun, with back, forward, reload, an address bar and a close button. External links open in your browser. The preview is for localhost sites for now.
 - **A quiet view.** Clear the screen to a pixel-art siterun mark and one line: "Less to look at. More to make." Escape, or the same button, brings the details back. It stays on until you turn it off, including after a preview or a restart.
+- **Sites that move.** Renaming or moving a site folder no longer strands it. Siterun follows a renamed folder by the small marker it writes in `.siterun/site.json`, and a site whose folder cannot be found offers Locate folder. Choosing the folder that now holds all your sites repairs them all at once. The marker holds only the site id.
+- **Editable sign-in details.** The Sign in card can update the stored WordPress username and password. Saving applies them to the site, so a renamed user or a changed password no longer leaves the card out of date.
 - **Preview sign-in.** The preview chrome has a site login card with the stored WordPress admin username and password, copy and reveal controls, and a one-click sign-in that fills the site's own login form.
 - **A cleaner preview bar and quiet view.** The bar shows the site's fixed host and an editable path, so `/wp-admin/` or `/about/` is a few keystrokes away, and another site's address is refused. The copy button copies the full address with a check animation, the bar is shorter and narrower with smaller controls, and the quiet view keeps a globe button beside Start/Stop so the site stays one click away.
 

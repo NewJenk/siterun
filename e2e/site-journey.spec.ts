@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, renameSync, rmSync } from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
@@ -235,11 +235,44 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 		await expect( page.getByLabel( 'Admin email' ) ).toHaveValue( 'e2e@example.com' );
 		await page.getByRole( 'button', { name: 'Cancel' } ).click();
 
+		// The sign-in card holds the details the preview fills in. They can be
+		// corrected when the WordPress user changes.
+		const newUsername = 'e2e-admin';
+		const newPassword = `E2e-${ Date.now() }!`;
+		await page.getByRole( 'button', { name: 'Edit', exact: true } ).click();
+		const credentialsDialog = page.getByRole( 'dialog' );
+		await expect(
+			credentialsDialog.getByRole( 'heading', { name: 'Edit sign-in details' } )
+		).toBeVisible();
+		await page.evaluate( () => window.studio.setPreferences( { theme: 'light' } ) );
+		await page.waitForTimeout( 300 );
+		await page.screenshot( { path: 'test-results/credentials-light.png' } );
+		await page.evaluate( () => window.studio.setPreferences( { theme: 'dark' } ) );
+		await page.waitForTimeout( 300 );
+		await page.screenshot( { path: 'test-results/credentials-dark.png' } );
+		await page.evaluate( () => window.studio.setPreferences( { theme: 'system' } ) );
+		await credentialsDialog.getByLabel( 'Username' ).fill( newUsername );
+		await credentialsDialog.getByLabel( 'Password' ).fill( newPassword );
+		await credentialsDialog.getByRole( 'button', { name: 'Save details' } ).click();
+		await expect( page.getByText( 'Sign-in details saved.' ) ).toBeVisible( {
+			timeout: 60_000
+		} );
+		await expect( page.getByText( newUsername, { exact: true } ) ).toBeVisible();
+
+		const storedCredentials = await page.evaluate( async ( id ) => {
+			const site = ( await window.studio.getSites() ).find( ( candidate ) => candidate.id === id );
+			return { username: site?.adminUsername, password: site?.adminPassword };
+		}, siteId );
+		expect( storedCredentials ).toEqual( { username: newUsername, password: newPassword } );
+
 		// WP-CLI against the real install.
 		await page.getByRole( 'button', { name: 'Run WP-CLI' } ).click();
 		await page.getByLabel( 'Command' ).fill( 'option get siteurl' );
 		await page.getByRole( 'button', { name: 'Run', exact: true } ).click();
 		await expect( page.locator( '.wp-cli-output' ) ).toContainText( 'http://localhost' );
+		await page.getByLabel( 'Command' ).fill( `user get ${ newUsername } --field=user_login` );
+		await page.getByRole( 'button', { name: 'Run', exact: true } ).click();
+		await expect( page.locator( '.wp-cli-output' ) ).toContainText( newUsername );
 		await page.getByRole( 'button', { name: 'Close', exact: true } ).last().click();
 
 		// Export through the same IPC the dialog uses; the destination picker
@@ -249,6 +282,54 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 			return window.studio.exportSite( { siteId: site.id, mode: 'full', destination } );
 		}, backup );
 		expect( exported ).toBe( backup );
+
+		// A folder renamed outside siterun is followed by its marker. A folder
+		// with no marker is not guessed at, and is repaired through Locate.
+		await page.getByRole( 'button', { name: 'Stop site' } ).click();
+		await expect( page.getByRole( 'button', { name: 'Start site' } ).first() ).toBeVisible();
+
+		const sitePath = await page.evaluate( async ( id ) => {
+			const sites = await window.studio.getSites();
+			return sites.find( ( site ) => site.id === id )?.path ?? null;
+		}, siteId );
+		if ( ! sitePath ) {
+			throw new Error( 'The site path was not found.' );
+		}
+
+		const movedPath = `${ sitePath }-moved`;
+		renameSync( sitePath, movedPath );
+		await page.evaluate( async ( id ) => window.studio.updateSite( id, {} ), siteId );
+		await expect(
+			page.getByText( new RegExp( `${ path.basename( movedPath ) }$` ) ).first()
+		).toBeVisible( { timeout: 30_000 } );
+
+		const healedPath = await page.evaluate( async ( id ) => {
+			const sites = await window.studio.getSites();
+			return sites.find( ( site ) => site.id === id )?.path ?? null;
+		}, siteId );
+		expect( healedPath ).toBe( movedPath );
+
+		const movedAgainPath = `${ movedPath }-again`;
+		renameSync( movedPath, movedAgainPath );
+		rmSync( path.join( movedAgainPath, '.siterun' ), { recursive: true, force: true } );
+		await page.evaluate( async ( id ) => window.studio.updateSite( id, {} ), siteId );
+		await expect( page.getByText( "This site's folder is missing" ) ).toBeVisible();
+		await page.evaluate( () => window.studio.setPreferences( { theme: 'light' } ) );
+		await page.waitForTimeout( 300 );
+		await page.screenshot( { path: 'test-results/site-missing-light.png' } );
+		await page.evaluate( () => window.studio.setPreferences( { theme: 'dark' } ) );
+		await page.waitForTimeout( 300 );
+		await page.screenshot( { path: 'test-results/site-missing-dark.png' } );
+		await page.evaluate( () => window.studio.setPreferences( { theme: 'system' } ) );
+
+		const located = await page.evaluate(
+			async ( [ id, folder ] ) => window.studio.locateSite( id, folder ),
+			[ siteId, movedAgainPath ]
+		);
+		expect( located.relinked ).toBe( 1 );
+		await expect(
+			page.getByText( new RegExp( `${ path.basename( movedAgainPath ) }$` ) ).first()
+		).toBeVisible( { timeout: 30_000 } );
 
 		// Delete, and prove the window returns to the welcome screen.
 		await page.getByRole( 'button', { name: 'Actions' } ).click();

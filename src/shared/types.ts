@@ -27,6 +27,8 @@ export interface Site {
 	id: string;
 	name: string;
 	path: string;
+	/** Whether the folder at `path` is gone, e.g. after a rename outside the app. */
+	missing: boolean;
 	url: string;
 	port: number;
 	running: boolean;
@@ -55,6 +57,11 @@ export type SiteSource =
 	| { kind: 'blueprint-file'; filePath: string }
 	| { kind: 'backup'; backupPath: string };
 
+export interface LocateSiteResult {
+	/** How many sites the chosen folder repaired. */
+	relinked: number;
+}
+
 export interface CreateSiteParams {
 	name: string;
 	/** The directory the site itself goes in, not its parent. */
@@ -82,6 +89,8 @@ export interface SiteSettingsPatch {
 	enableScriptDebug?: boolean;
 	environmentType?: string;
 	adminEmail?: string;
+	adminUsername?: string;
+	adminPassword?: string;
 }
 
 export type ExportMode = 'full' | 'content' | 'db';
@@ -250,6 +259,7 @@ export interface StudioApi {
 	getWordPressVersions: () => Promise< VersionOption[] >;
 
 	openSite: ( siteId: string, destination: 'site' | 'admin' ) => Promise< void >;
+	locateSite: ( siteId: string, folderPath: string ) => Promise< LocateSiteResult >;
 	openPreview: ( siteId: string, destination: PreviewDestination ) => Promise< PreviewState >;
 	closePreview: () => Promise< void >;
 	getPreviewState: () => Promise< PreviewState | null >;

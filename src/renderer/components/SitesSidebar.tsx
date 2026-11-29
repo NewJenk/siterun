@@ -37,6 +37,8 @@ function statusWords( site: Site ): string {
 			return __( 'Running', 'siterun' );
 		case 'busy':
 			return __( 'Working', 'siterun' );
+		case 'missing':
+			return __( 'Folder missing', 'siterun' );
 		default:
 			return __( 'Stopped', 'siterun' );
 	}

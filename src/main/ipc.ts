@@ -26,6 +26,8 @@ import type { PreferencesStore } from './preferences';
 import { openExternalUrl } from './security';
 import { PreviewController } from './preview/preview-controller';
 import { openFolder, openTerminal } from './shell';
+import { locateSite, repairMovedSites } from './site-locate';
+import { ensureSiteMarkers } from './site-location';
 import {
 	createSite,
 	deleteSite,
@@ -98,7 +100,13 @@ export function registerIpc( { window, preferences }: Options ): () => void {
 		};
 	} );
 
-	handle( IPC.sites, () => listSites() );
+	handle( IPC.sites, async () => {
+		const sites = await listSites();
+		await ensureSiteMarkers( sites );
+		const { defaultSiteDirectory } = await preferences.get();
+		const repaired = await repairMovedSites( sites, defaultSiteDirectory );
+		return repaired ? listSites() : sites;
+	} );
 
 	handle( IPC.siteCreate, async ( params: CreateSiteParams ) => {
 		if ( ! isRecord( params ) ) {
@@ -134,6 +142,15 @@ export function registerIpc( { window, preferences }: Options ): () => void {
 		const site = await updateSite( siteId, patch, progress );
 		sitesChanged();
 		return site;
+	} );
+
+	handle( IPC.siteLocate, async ( siteId: string, folderPath: string ) => {
+		if ( typeof siteId !== 'string' || typeof folderPath !== 'string' ) {
+			throw new Error( 'The site folder was not understood.' );
+		}
+		const result = await locateSite( siteId, folderPath );
+		sitesChanged();
+		return result;
 	} );
 
 	handle( IPC.siteImport, async ( siteId: string, backupPath: string ) => {

@@ -41,6 +41,8 @@ const api: StudioApi = {
 		ipcRenderer.invoke( IPC.siteDelete, siteId, deleteFiles ),
 	updateSite: ( siteId: string, patch: SiteSettingsPatch ) =>
 		ipcRenderer.invoke( IPC.siteUpdate, siteId, patch ),
+	locateSite: ( siteId: string, folderPath: string ) =>
+		ipcRenderer.invoke( IPC.siteLocate, siteId, folderPath ),
 	importSite: ( siteId: string, backupPath: string ) =>
 		ipcRenderer.invoke( IPC.siteImport, siteId, backupPath ),
 	exportSite: ( request: ExportRequest ) => ipcRenderer.invoke( IPC.siteExport, request ),

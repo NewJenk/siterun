@@ -180,12 +180,35 @@ code {
 	background: var(--wpds-color-foreground-content-warning);
 }
 
+.site-dot.is-missing {
+	background: var(--wpds-color-foreground-content-error);
+}
+
 .site-status {
 	display: inline-flex;
 	align-items: center;
 	gap: var(--wpds-dimension-gap-xs);
 	color: var(--wpds-color-foreground-content-neutral-weak);
 	font-size: var(--wpds-typography-font-size-sm);
+}
+
+.site-status.is-missing {
+	color: var(--wpds-color-foreground-content-error);
+}
+
+.site-missing {
+	display: flex;
+	justify-content: center;
+	padding-block: var(--wpds-dimension-padding-2xl);
+}
+
+.site-missing-card {
+	width: 100%;
+	max-width: 560px;
+}
+
+.site-missing-card .site-path {
+	color: var(--wpds-color-foreground-content-neutral-weak);
 }
 
 /* --- The open site ----------------------------------------------------- */
@@ -258,6 +281,13 @@ code {
 
 .site-card-wide {
 	margin-block-end: var(--wpds-dimension-gap-lg);
+}
+
+.site-card-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--wpds-dimension-gap-sm);
 }
 
 .detail-list {

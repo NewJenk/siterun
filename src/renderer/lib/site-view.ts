@@ -1,8 +1,13 @@
 import type { Site } from '@shared/types';
 
-export type SiteStatus = 'running' | 'stopped' | 'busy';
+export type SiteStatus = 'running' | 'stopped' | 'busy' | 'missing';
 
-export function siteStatus( site: Pick< Site, 'running' | 'operation' > ): SiteStatus {
+export function siteStatus(
+	site: Pick< Site, 'running' | 'operation' > & { missing?: boolean }
+): SiteStatus {
+	if ( site.missing ) {
+		return 'missing';
+	}
 	if ( site.operation ) {
 		return 'busy';
 	}

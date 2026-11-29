@@ -3,6 +3,7 @@ import { Page } from '@wordpress/admin-ui';
 import { __, sprintf } from '@wordpress/i18n';
 import {
 	archive,
+	caution,
 	code,
 	cog,
 	copySmall,
@@ -38,6 +39,8 @@ interface Props {
 	busy: OperationProgress | null;
 	quiet: boolean;
 	onQuietChange: ( quiet: boolean ) => void;
+	onLocate: () => void;
+	onEditCredentials: () => void;
 	onStart: () => void;
 	onStop: () => void;
 	onSettings: () => void;
@@ -59,6 +62,8 @@ function statusWord( site: Site ): string {
 			return __( 'Running', 'siterun' );
 		case 'busy':
 			return __( 'Working', 'siterun' );
+		case 'missing':
+			return __( 'Folder missing', 'siterun' );
 		default:
 			return __( 'Stopped', 'siterun' );
 	}
@@ -100,6 +105,8 @@ function SiteMenu( {
 	| 'busy'
 	| 'quiet'
 	| 'onQuietChange'
+	| 'onLocate'
+	| 'onEditCredentials'
 	| 'onStart'
 	| 'onStop'
 	| 'onPreview'
@@ -152,6 +159,66 @@ export function SitePage( props: Props ) {
 	const [ showPassword, setShowPassword ] = useState( false );
 	const status = siteStatus( site );
 	const operationBusy = Boolean( busy );
+
+	if ( site.missing ) {
+		return (
+			<Page
+				className="site-page"
+				hasPadding
+				title={ site.name }
+				subTitle={ formatPath( homePath, site.path ) }
+				badges={
+					<span className="site-status is-missing">
+						<span className="site-dot is-missing" aria-hidden="true" />
+						{ statusWord( site ) }
+					</span>
+				}
+				actions={
+					site.running ? (
+						<Button
+							variant="outline"
+							tone="neutral"
+							onClick={ props.onStop }
+							loading={ operationBusy }
+							disabled={ status === 'busy' }
+						>
+							{ __( 'Stop site', 'siterun' ) }
+						</Button>
+					) : undefined
+				}
+			>
+				<div className="site-missing">
+					<Card.Root className="site-card site-missing-card">
+						<Card.Content>
+							<Stack direction="column" gap="lg" align="flex-start">
+								<Icon icon={ caution } size={ 24 } />
+								<Text variant="heading-sm">
+									{ __( "This site's folder is missing", 'siterun' ) }
+								</Text>
+								<Text variant="body-md" className="muted">
+									{ __(
+										'Siterun looks for the site at the path below. If you renamed or moved the site folder, choose its new location. If you moved the folder that holds all your sites, choose that folder and siterun will find the sites inside it.',
+										'siterun'
+									) }
+								</Text>
+								<Text variant="body-sm" className="site-path">
+									{ formatPath( homePath, site.path ) }
+								</Text>
+								<Stack direction="row" gap="sm" wrap="wrap">
+									<Button variant="solid" tone="brand" onClick={ props.onLocate }>
+										{ __( 'Locate folder…', 'siterun' ) }
+									</Button>
+									<Button variant="outline" tone="neutral" onClick={ props.onDelete }>
+										{ __( 'Remove site…', 'siterun' ) }
+									</Button>
+								</Stack>
+							</Stack>
+						</Card.Content>
+					</Card.Root>
+				</div>
+			</Page>
+		);
+	}
 
 	return (
 		<Page
@@ -279,7 +346,17 @@ export function SitePage( props: Props ) {
 
 				<Card.Root className="site-card">
 					<Card.Header>
-						<Card.Title>{ __( 'Sign in', 'siterun' ) }</Card.Title>
+						<div className="site-card-heading">
+							<Card.Title>{ __( 'Sign in', 'siterun' ) }</Card.Title>
+							<Button
+								variant="minimal"
+								tone="neutral"
+								size="compact"
+								onClick={ props.onEditCredentials }
+							>
+								{ __( 'Edit', 'siterun' ) }
+							</Button>
+						</div>
 					</Card.Header>
 					<Card.Content>
 						<div className="detail-list">

@@ -9,6 +9,7 @@ import { registerCommand as registerImportCommand } from 'cli/commands/import.co
 import { registerCommand as registerSiteCreateCommand } from 'cli/commands/site/create.command';
 import { registerCommand as registerSiteDeleteCommand } from 'cli/commands/site/delete.command';
 import { registerCommand as registerSiteListCommand } from 'cli/commands/site/list.command';
+import { registerCommand as registerSiteRelinkCommand } from 'cli/commands/site/relink.command';
 import { registerCommand as registerSiteStartCommand } from 'cli/commands/site/start.command';
 import { registerCommand as registerSiteStatusCommand } from 'cli/commands/site/status.command';
 import { registerCommand as registerSiteStopCommand } from 'cli/commands/site/stop.command';
@@ -83,6 +84,7 @@ async function main() {
 	registerSiteStopCommand( studioArgv );
 	registerSiteDeleteCommand( studioArgv );
 	registerSiteStatusCommand( studioArgv );
+	registerSiteRelinkCommand( studioArgv );
 
 	registerImportCommand( studioArgv );
 	registerExportCommand( studioArgv );

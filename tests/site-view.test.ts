@@ -30,6 +30,10 @@ test( 'siteStatus prefers an operation over the last known state', () => {
 	assert.equal( siteStatus( { running: true, operation: null } ), 'running' );
 	assert.equal( siteStatus( { running: false, operation: null } ), 'stopped' );
 	assert.equal( siteStatus( { running: true, operation: 'start' } ), 'busy' );
+	assert.equal(
+		siteStatus( { running: true, operation: null, missing: true } ),
+		'missing'
+	);
 } );
 
 test( 'siteSummary is a sentence made of the facts worth scanning', () => {

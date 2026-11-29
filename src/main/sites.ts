@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import type {
 	CreateSiteParams,
@@ -10,6 +11,7 @@ import type {
 	WpCliResult
 } from '@shared/types';
 import { CliError, runCli, type CliProgress } from './cli';
+import { readSiteMarker, writeSiteMarker } from './site-location';
 import { readWpVersion } from './wordpress';
 
 const PHP_VERSIONS = [ '8.5', '8.4', '8.3', '8.2' ];
@@ -73,7 +75,7 @@ function operationName( value: unknown ): string | null {
 	return null;
 }
 
-function normalize( raw: CliSite, wpVersion: string | null ): Site {
+function normalize( raw: CliSite, wpVersion: string | null, missing: boolean ): Site {
 	const id = text( raw.id );
 	const name = text( raw.name );
 	const sitePath = text( raw.path );
@@ -86,6 +88,7 @@ function normalize( raw: CliSite, wpVersion: string | null ): Site {
 		id,
 		name,
 		path: sitePath,
+		missing,
 		url,
 		port: typeof raw.port === 'number' ? raw.port : 0,
 		running: bool( raw.running ),
@@ -173,7 +176,8 @@ export async function listSites(): Promise< Site[] > {
 	return Promise.all(
 		entries.map( async ( entry ) => {
 			const sitePath = text( entry.path );
-			return normalize( entry, sitePath ? await readWpVersion( sitePath ) : null );
+			const missing = ! sitePath || ! existsSync( sitePath );
+			return normalize( entry, missing ? null : await readWpVersion( sitePath ), missing );
 		} )
 	);
 }
@@ -365,6 +369,15 @@ function settingsArgs( site: Site, patch: SiteSettingsPatch ): string[] {
 	if ( patch.adminEmail !== undefined && patch.adminEmail !== site.adminEmail ) {
 		args.push( '--admin-email', patch.adminEmail );
 	}
+	if (
+		patch.adminUsername !== undefined &&
+		patch.adminUsername.trim() !== ( site.adminUsername ?? 'admin' )
+	) {
+		args.push( '--admin-username', patch.adminUsername.trim() );
+	}
+	if ( patch.adminPassword !== undefined && patch.adminPassword !== site.adminPassword ) {
+		args.push( '--admin-password', patch.adminPassword );
+	}
 	return args;
 }
 
@@ -388,6 +401,29 @@ export async function updateSite(
 		reporter.finish();
 	}
 	return findSite( site.id );
+}
+
+/** Point a site record at the folder it now lives in. */
+export async function relinkSite( siteId: string, folderPath: string ): Promise< Site > {
+	if ( ! isSafeAbsolutePath( folderPath ) ) {
+		throw new CliError( { message: 'Choose the site folder from disk.', expected: true } );
+	}
+
+	const folder = path.resolve( folderPath );
+	const marker = await readSiteMarker( folder );
+	if ( marker && marker !== siteId ) {
+		const sites = await listSites();
+		if ( sites.some( ( site ) => site.id === marker ) ) {
+			throw new CliError( {
+				message: 'That folder belongs to another site in the library.',
+				expected: true
+			} );
+		}
+	}
+
+	await runCli( [ 'relink', '--id', siteId, '--path', folder ], { timeoutMs: 60_000 } );
+	await writeSiteMarker( folder, siteId ).catch( () => undefined );
+	return findSite( siteId );
 }
 
 export async function importSite(

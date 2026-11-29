@@ -22,6 +22,7 @@ import { ExportDialog } from './components/ExportDialog';
 import { PreferencesDialog } from './components/PreferencesDialog';
 import { RestoreDialog } from './components/RestoreDialog';
 import { SitePage } from './components/SitePage';
+import { SiteCredentialsDialog } from './components/SiteCredentialsDialog';
 import { PreviewChrome } from './features/site-preview/PreviewChrome';
 import { SiteSettingsDialog } from './components/SiteSettingsDialog';
 import { SitesSidebar } from './components/SitesSidebar';
@@ -38,6 +39,7 @@ type Dialog =
 	| { kind: 'create'; source: SourceKind }
 	| { kind: 'preferences' }
 	| { kind: 'site-settings'; siteId: string }
+	| { kind: 'credentials'; siteId: string }
 	| { kind: 'delete'; siteId: string }
 	| { kind: 'export'; siteId: string }
 	| { kind: 'restore'; siteId: string }
@@ -254,6 +256,42 @@ export function App() {
 		}, __( 'Settings saved.', 'siterun' ) );
 	};
 
+	const saveCredentials = ( site: Site, username: string, password: string ) => {
+		void attempt( async () => {
+			await window.studio.updateSite( site.id, {
+				adminUsername: username,
+				adminPassword: password
+			} );
+			setDialog( null );
+			await refresh();
+		}, __( 'Sign-in details saved.', 'siterun' ) );
+	};
+
+	const locate = ( site: Site ) => {
+		void attempt( async () => {
+			const trimmed = site.path.replace( /[\\/]+$/, '' );
+			const separator = Math.max( trimmed.lastIndexOf( '/' ), trimmed.lastIndexOf( '\\' ) );
+			const folder = await window.studio.chooseFolder(
+				separator > 0 ? trimmed.slice( 0, separator ) : null
+			);
+			if ( ! folder ) {
+				return;
+			}
+			const result = await window.studio.locateSite( site.id, folder );
+			await refresh();
+			toast(
+				result.relinked === 1
+					? __( 'Site located.', 'siterun' )
+					: sprintf(
+							/* translators: %d: the number of sites found in the chosen folder. */
+							__( '%d sites located.', 'siterun' ),
+							result.relinked
+					  ),
+				'success'
+			);
+		} );
+	};
+
 	const exportSite = ( site: Site, mode: ExportMode ) => {
 		void attempt( async () => {
 			const destination = await window.studio.chooseExportDestination(
@@ -364,6 +402,8 @@ export function App() {
 						toast( messageFrom( error ), 'error' )
 					)
 				}
+				onLocate={ () => locate( selected ) }
+				onEditCredentials={ () => setDialog( { kind: 'credentials', siteId: selected.id } ) }
 				onStart={ () => start( selected ) }
 				onStop={ () => stop( selected ) }
 				onSettings={ () => setDialog( { kind: 'site-settings', siteId: selected.id } ) }
@@ -493,6 +533,21 @@ export function App() {
 							const site = dialogSite( dialog.siteId );
 							if ( site ) {
 								saveSettings( site, patch );
+							}
+						} }
+						onClose={ () => setDialog( null ) }
+					/>
+				) : null }
+
+				{ dialog?.kind === 'credentials' && dialogSite( dialog.siteId ) ? (
+					<SiteCredentialsDialog
+						site={ dialogSite( dialog.siteId ) }
+						open
+						busy={ Boolean( busy ) }
+						onSave={ ( username, password ) => {
+							const site = dialogSite( dialog.siteId );
+							if ( site ) {
+								saveCredentials( site, username, password );
 							}
 						} }
 						onClose={ () => setDialog( null ) }

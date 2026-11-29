@@ -8,6 +8,7 @@ export const IPC = {
 	siteStop: 'sites:stop',
 	siteDelete: 'sites:delete',
 	siteUpdate: 'sites:update',
+	siteLocate: 'sites:locate',
 	siteImport: 'sites:import',
 	siteExport: 'sites:export',
 	siteOpen: 'sites:open',
