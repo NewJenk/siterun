@@ -1,10 +1,16 @@
 import { checkMaintenanceFile } from '@studio/common/lib/maintenance-file';
 import { SiteCommandLoggerAction as LoggerAction } from '@studio/common/logger-actions';
-import { __ } from '@wordpress/i18n';
-import { getSiteByFolder, updateSiteLatestCliPid } from 'cli/lib/cli-config/sites';
+import { __, sprintf } from '@wordpress/i18n';
+import {
+	getSiteByFolder,
+	updateSiteLatestCliPid,
+	updateSitePort
+} from 'cli/lib/cli-config/sites';
 import { connectToDaemon, disconnectFromDaemon } from 'cli/lib/daemon-client';
 import { getSiteDetails } from 'cli/lib/site-details';
 import { withSiteOperation } from 'cli/lib/site-operations';
+import { portFinder } from '@studio/common/lib/port-finder';
+import { readConfig } from '@studio/common/lib/config/store';
 import { logSiteDetails, openSiteInBrowser, setupCustomDomain } from 'cli/lib/site-utils';
 import { keepSqliteIntegrationUpdated } from 'cli/lib/sqlite-integration';
 import { isServerRunning, startWordPressServer } from 'cli/lib/wordpress-server-manager';
@@ -37,7 +43,7 @@ async function startSite(
 		logger.reportSuccess( __( 'Process daemon started' ) );
 
 		logger.reportStart( LoggerAction.LOAD_SITES, __( 'Loading site…' ) );
-		const site = await getSiteByFolder( sitePath );
+		let site = await getSiteByFolder( sitePath );
 		logger.reportSuccess( __( 'Site loaded' ) );
 
 		const runningProcess = await isServerRunning( site.id );
@@ -53,6 +59,28 @@ async function startSite(
 				logSiteDetails( site );
 			}
 			return;
+		}
+
+		// A stale PHP server or another local app can still hold the recorded
+		// port. Move the site before starting rather than failing the start.
+		const config = await readConfig();
+		for ( const other of config.sites ) {
+			if ( other.id !== site.id ) {
+				portFinder.addUnavailablePort( other.port );
+			}
+		}
+		const previousPort = site.port;
+		const port = await portFinder.getOpenPort( site.port );
+		if ( port !== site.port ) {
+			site = await updateSitePort( site.id, port );
+			logger.reportWarning(
+				sprintf(
+					/* translators: %1$d is the port that was in use, %2$d is the new port. */
+					__( 'Port %1$d is already in use. Using port %2$d instead.' ),
+					previousPort,
+					port
+				)
+			);
 		}
 
 		await setupCustomDomain( site, logger );

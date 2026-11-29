@@ -90,6 +90,29 @@ export async function clearSiteLatestCliPid( siteId: string ): Promise< void > {
 	} );
 }
 
+/** Move a local site to a different port, including a stored localhost URL. */
+export async function updateSitePort( siteId: string, port: number ): Promise< ConfigSite > {
+	return updateConfig( ( config ) => {
+		const site = config.sites.find( ( candidate ) => candidate.id === siteId );
+		if ( ! site ) {
+			throw new LoggerError( __( 'That site is no longer in the library.' ) );
+		}
+		site.port = port;
+		if ( site.url ) {
+			try {
+				const url = new URL( site.url );
+				if ( [ 'localhost', '127.0.0.1', '::1', '[::1]' ].includes( url.hostname ) ) {
+					url.port = String( port );
+					site.url = url.toString();
+				}
+			} catch {
+				// A stored URL that is not a URL is left alone; it is not ours to rewrite.
+			}
+		}
+		return site;
+	} );
+}
+
 export async function updateSitePhpVersion( siteId: string, phpVersion: string ): Promise< void > {
 	return updateConfig( ( config ) => {
 		const site = config.sites.find( ( s ) => s.id === siteId );

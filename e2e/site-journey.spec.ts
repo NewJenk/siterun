@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { _electron as electron, expect, test } from '@playwright/test';
@@ -57,8 +58,39 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 		// Start and stop.
 		await page.getByRole( 'button', { name: 'Stop site' } ).click();
 		await expect( page.getByRole( 'button', { name: 'Start site' } ).first() ).toBeVisible();
-		await page.getByRole( 'button', { name: 'Start site' } ).first().click();
-		await expect( page.getByRole( 'button', { name: 'Stop site' } ) ).toBeVisible();
+
+		const siteId = createdSiteId;
+		if ( ! siteId ) {
+			throw new Error( 'The site was not created.' );
+		}
+		const beforePort = await page.evaluate( async ( id ) => {
+			const sites = await window.studio.getSites();
+			return sites.find( ( site ) => site.id === id )?.port ?? 0;
+		}, siteId );
+
+		// A stale PHP server or another app can hold the recorded port. The
+		// start must move to a free port rather than fail with EADDRINUSE.
+		const blocker = net.createServer();
+		await new Promise< void >( ( resolve, reject ) => {
+			blocker.once( 'error', reject );
+			blocker.listen( beforePort, '::1', () => resolve() );
+		} );
+		try {
+			await page.getByRole( 'button', { name: 'Start site' } ).first().click();
+			await expect( page.getByRole( 'button', { name: 'Stop site' } ) ).toBeVisible();
+			await expect
+				.poll(
+					async () =>
+						page.evaluate( async ( id ) => {
+							const sites = await window.studio.getSites();
+							return sites.find( ( site ) => site.id === id )?.port ?? 0;
+						}, siteId ),
+					{ timeout: 30_000 }
+				)
+				.not.toBe( beforePort );
+		} finally {
+			await new Promise< void >( ( resolve ) => blocker.close( () => resolve() ) );
+		}
 
 		// The quiet view replaces the site details, and Escape brings them back.
 		await page.getByRole( 'button', { name: 'Clear the screen' } ).click();

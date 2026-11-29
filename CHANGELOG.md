@@ -13,6 +13,7 @@ Every user-visible change goes here. Keep the newest entry first and say what ch
 ### Fixed
 
 - **Show siterun.** Closing the last window on macOS left the app running with no visible way back. The app menu now has Show siterun, and dock activation and a second launch use the same path.
+- **Busy ports.** If the site's recorded port is already held by an old PHP server or another app, the site moves to the next free port, updates its URL and says which port it used.
 
 ## 0.1.1 — 2026-11-24
 
