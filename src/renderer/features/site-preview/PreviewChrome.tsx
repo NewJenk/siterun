@@ -4,10 +4,12 @@ import {
 	useLayoutEffect,
 	useRef,
 	useState,
+	type FormEvent,
 	type ReactNode
 } from 'react';
 import { __ } from '@wordpress/i18n';
 import {
+	caution,
 	check,
 	chevronLeft,
 	chevronRight,
@@ -30,7 +32,7 @@ import {
 	Stack,
 	Text
 } from '@wordpress/ui';
-import type { PreviewState } from '@shared/preview';
+import { splitPreviewAddress, type PreviewState } from '@shared/preview';
 import type { Site } from '@shared/types';
 import { useToast } from '../../components/ToastStack';
 import { messageFrom } from '../../lib/errors';
@@ -51,9 +53,15 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 	const [ signingIn, setSigningIn ] = useState( false );
 	const [ loginError, setLoginError ] = useState< string | null >( null );
 	const [ addressCopied, setAddressCopied ] = useState( false );
+	const [ editingAddress, setEditingAddress ] = useState( false );
+	const [ addressPath, setAddressPath ] = useState( '' );
+	const [ addressError, setAddressError ] = useState< string | null >( null );
 	const viewportRef = useRef< HTMLDivElement >( null );
 	const signInRef = useRef< HTMLButtonElement >( null );
 	const copiedTimer = useRef< number | null >( null );
+	const submittedAddress = useRef( false );
+	const addressRef = useRef< HTMLInputElement >( null );
+	const address = splitPreviewAddress( state.url );
 
 	useEffect( () => {
 		const unsubscribe = window.studio.onPreviewState( ( next ) => {
@@ -80,6 +88,14 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 	useEffect( () => {
 		document.title = state.title || state.siteName;
 	}, [ state.title, state.siteName ] );
+
+	// A submitted address can land somewhere else (a login redirect, for one).
+	// Keep the field honest without stomping on a half-typed path.
+	useEffect( () => {
+		if ( editingAddress && submittedAddress.current ) {
+			setAddressPath( address.path );
+		}
+	}, [ address.path, editingAddress ] );
 
 	useEffect( () => {
 		if ( loginOpen ) {
@@ -169,6 +185,40 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 				copiedTimer.current = window.setTimeout( () => setAddressCopied( false ), 1400 );
 			} )
 			.catch( () => undefined );
+	};
+
+	const submitAddress = async ( event: FormEvent< HTMLFormElement > ) => {
+		event.preventDefault();
+		const value = addressPath.trim();
+		if ( ! value ) {
+			submittedAddress.current = false;
+			setEditingAddress( false );
+			setAddressError( null );
+			addressRef.current?.blur();
+			return;
+		}
+
+		try {
+			const result = await window.studio.previewNavigate( value );
+			if ( ! result.ok ) {
+				submittedAddress.current = false;
+				setAddressError(
+					result.message ?? __( 'Use a path on this site, like /about/.', 'siterun' )
+				);
+				setAddressPath( address.path );
+				addressRef.current?.select();
+				return;
+			}
+			submittedAddress.current = true;
+			setAddressError( null );
+			if ( result.url ) {
+				setAddressPath( splitPreviewAddress( result.url ).path );
+			}
+		} catch ( error ) {
+			submittedAddress.current = false;
+			setAddressError( messageFrom( error ) );
+			setAddressPath( address.path );
+		}
 	};
 
 	const signIn = async () => {
@@ -278,18 +328,56 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 						/>
 					</div>
 
-					<div className={ `preview-address${ addressCopied ? ' is-copied' : '' }` }>
+					<div
+						className={ `preview-address${ addressCopied ? ' is-copied' : '' }${
+							addressError ? ' is-invalid' : ''
+						}` }
+					>
 						<Icon icon={ globe } size={ 14 } />
-						<input
-							className="preview-address-input"
-							value={ state.url }
-							readOnly
-							aria-label={ __( 'Site address', 'siterun' ) }
-							title={ __( 'Click to copy the address', 'siterun' ) }
-							spellCheck={ false }
-							onClick={ copyAddress }
-							onFocus={ ( event ) => event.currentTarget.select() }
-						/>
+						<span className="preview-address-origin" title={ address.origin }>
+							{ address.origin }
+						</span>
+						<form className="preview-address-form" onSubmit={ submitAddress }>
+							<input
+								ref={ addressRef }
+								className="preview-address-input"
+								value={ editingAddress ? addressPath : address.path }
+								aria-label={ __( 'Site path', 'siterun' ) }
+								aria-invalid={ addressError ? true : undefined }
+								aria-describedby={ addressError ? 'preview-address-error' : undefined }
+								title={ __( 'Type a path on this site, like /about/', 'siterun' ) }
+								placeholder="/"
+								spellCheck={ false }
+								autoCapitalize="off"
+								autoCorrect="off"
+								onFocus={ () => {
+									submittedAddress.current = false;
+									setEditingAddress( true );
+									setAddressPath( address.path );
+									setAddressError( null );
+								} }
+								onChange={ ( event ) => {
+									submittedAddress.current = false;
+									setAddressPath( event.target.value );
+									setAddressError( null );
+								} }
+								onBlur={ () => {
+									submittedAddress.current = false;
+									setEditingAddress( false );
+									setAddressError( null );
+								} }
+								onKeyDown={ ( event ) => {
+									if ( event.key === 'Escape' ) {
+										event.preventDefault();
+										event.stopPropagation();
+										submittedAddress.current = false;
+										setEditingAddress( false );
+										setAddressError( null );
+										event.currentTarget.blur();
+									}
+								} }
+							/>
+						</form>
 						<button
 							type="button"
 							className="preview-address-copy"
@@ -337,6 +425,28 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 						/>
 					</div>
 				</header>
+
+				{ addressError ? (
+					<div
+						className="preview-address-error"
+						id="preview-address-error"
+						role="alert"
+					>
+						<Icon icon={ caution } size={ 16 } />
+						<Text variant="body-sm" className="preview-address-error-text">
+							{ addressError }
+						</Text>
+						<IconButton
+							className="preview-icon-button"
+							icon={ close }
+							label={ __( 'Dismiss', 'siterun' ) }
+							variant="minimal"
+							tone="neutral"
+							size="small"
+							onClick={ () => setAddressError( null ) }
+						/>
+					</div>
+				) : null }
 
 				<div className="preview-viewport" ref={ viewportRef }>
 					{ placeholder }

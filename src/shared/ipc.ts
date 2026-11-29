@@ -19,6 +19,7 @@ export const IPC = {
 	previewBack: 'preview:back',
 	previewForward: 'preview:forward',
 	previewReload: 'preview:reload',
+	previewNavigate: 'preview:navigate',
 	previewBounds: 'preview:bounds',
 	previewLogin: 'preview:login',
 	previewOverlay: 'preview:overlay',

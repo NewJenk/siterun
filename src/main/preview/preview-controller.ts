@@ -4,6 +4,7 @@ import type {
 	PreviewBounds,
 	PreviewDestination,
 	PreviewLoginResult,
+	PreviewNavigateResult,
 	PreviewState
 } from '@shared/preview';
 import { openExternalUrl } from '../security';
@@ -13,7 +14,8 @@ import {
 	isPreviewUrlAllowed,
 	normalizePreviewBounds,
 	previewOrigin,
-	previewPathname
+	previewPathname,
+	resolvePreviewAddress
 } from './url-policy';
 
 const DEFAULT_CHROME_HEIGHT = 56;
@@ -159,6 +161,34 @@ export class PreviewController {
 		current.view.setVisible( false );
 		this.update( { loading: true, error: null } );
 		current.view.webContents.reload();
+	}
+
+	/** Follow a typed path on the site that the preview already has open. */
+	navigate( value: string ): PreviewNavigateResult {
+		const current = this.current;
+		if ( ! current ) {
+			return { ok: false, message: 'The preview is not open.' };
+		}
+
+		const contents = current.view.webContents;
+		if ( contents.isDestroyed() ) {
+			return { ok: false, message: 'The preview is no longer open.' };
+		}
+
+		const target = resolvePreviewAddress( value, current.origin );
+		if ( ! target ) {
+			return {
+				ok: false,
+				message: 'Use a path on this site, like /about/.'
+			};
+		}
+
+		this.update( { loading: true, error: null } );
+		void contents.loadURL( target.toString() ).catch( () => {
+			// `did-fail-load` describes the failure.
+		} );
+
+		return { ok: true, url: target.toString() };
 	}
 
 	setOverlay( open: boolean ): void {

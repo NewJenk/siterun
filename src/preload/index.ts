@@ -4,6 +4,7 @@ import type {
 	PreviewBounds,
 	PreviewDestination,
 	PreviewLoginResult,
+	PreviewNavigateResult,
 	PreviewState
 } from '../shared/preview';
 import type {
@@ -78,6 +79,8 @@ const api: StudioApi = {
 	previewBack: () => ipcRenderer.invoke( IPC.previewBack ),
 	previewForward: () => ipcRenderer.invoke( IPC.previewForward ),
 	previewReload: () => ipcRenderer.invoke( IPC.previewReload ),
+	previewNavigate: ( value: string ): Promise< PreviewNavigateResult > =>
+		ipcRenderer.invoke( IPC.previewNavigate, value ),
 	setPreviewBounds: ( bounds: PreviewBounds ) => ipcRenderer.invoke( IPC.previewBounds, bounds ),
 	previewLogin: (): Promise< PreviewLoginResult > => ipcRenderer.invoke( IPC.previewLogin ),
 	setPreviewOverlay: ( open: boolean ) => ipcRenderer.invoke( IPC.previewOverlay, open ),

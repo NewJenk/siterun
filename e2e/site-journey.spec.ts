@@ -123,8 +123,9 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 
 		// The preview takes over the window, with a real address bar.
 		await page.getByRole( 'button', { name: 'Open site' } ).click();
-		const previewAddress = page.getByRole( 'textbox', { name: 'Site address' } );
-		await expect( previewAddress ).toHaveValue( /^http:\/\/localhost:\d+/ );
+		const previewAddress = page.getByRole( 'textbox', { name: 'Site path' } );
+		await expect( previewAddress ).toHaveValue( /^\// );
+		await expect( page.locator( '.preview-address-origin' ) ).toHaveText( /^localhost:\d+$/ );
 		await expect( page.getByText( 'Loading the site…' ) ).toBeHidden( { timeout: 60_000 } );
 		await page.screenshot( { path: 'test-results/preview-light.png' } );
 
@@ -133,6 +134,21 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 		await expect( page.getByRole( 'button', { name: 'Address copied' } ) ).toBeVisible();
 		await page.screenshot( { path: 'test-results/preview-address-copied.png' } );
 		await page.waitForTimeout( 1600 );
+
+		// The bar takes a path, but not another site's address.
+		await previewAddress.fill( 'https://example.com/' );
+		await previewAddress.press( 'Enter' );
+		await expect( page.locator( '.preview-address-error' ) ).toContainText(
+			'Use a path on this site'
+		);
+		await expect( previewAddress ).toHaveValue( /^\// );
+		await page.screenshot( { path: 'test-results/preview-address-error.png' } );
+		await page.getByRole( 'button', { name: 'Dismiss' } ).click();
+
+		await previewAddress.fill( '/wp-login.php' );
+		await previewAddress.press( 'Enter' );
+		await expect( previewAddress ).toHaveValue( '/wp-login.php', { timeout: 30_000 } );
+		await page.screenshot( { path: 'test-results/preview-path.png' } );
 
 		// The stored WordPress admin details can sign the preview in without
 		// copying a password into the form.

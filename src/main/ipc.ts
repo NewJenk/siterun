@@ -218,6 +218,7 @@ export function registerIpc( { window, preferences }: Options ): () => void {
 	handle( IPC.previewBack, () => preview.back() );
 	handle( IPC.previewForward, () => preview.forward() );
 	handle( IPC.previewReload, () => preview.reload() );
+	handle( IPC.previewNavigate, ( value: string ) => preview.navigate( String( value ) ) );
 	handle( IPC.previewBounds, ( bounds: PreviewBounds ) => preview.setBounds( bounds ) );
 	handle( IPC.previewLogin, () => preview.login() );
 	handle( IPC.previewOverlay, ( open: boolean ) => preview.setOverlay( open === true ) );

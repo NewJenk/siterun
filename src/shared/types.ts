@@ -4,6 +4,7 @@ import type {
 	PreviewBounds,
 	PreviewDestination,
 	PreviewLoginResult,
+	PreviewNavigateResult,
 	PreviewState
 } from './preview';
 
@@ -253,6 +254,7 @@ export interface StudioApi {
 	previewBack: () => Promise< void >;
 	previewForward: () => Promise< void >;
 	previewReload: () => Promise< void >;
+	previewNavigate: ( value: string ) => Promise< PreviewNavigateResult >;
 	setPreviewBounds: ( bounds: PreviewBounds ) => Promise< void >;
 	previewLogin: () => Promise< PreviewLoginResult >;
 	setPreviewOverlay: ( open: boolean ) => Promise< void >;

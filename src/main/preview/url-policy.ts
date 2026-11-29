@@ -27,6 +27,30 @@ export function isPreviewUrlAllowed( value: string, origin: string ): boolean {
 	}
 }
 
+/**
+ * Turn what the user typed into a same-origin URL. The origin is fixed, so
+ * only a path, query or hash can be theirs to change.
+ */
+export function resolvePreviewAddress( value: string, origin: string ): URL | null {
+	const input = String( value ?? '' ).trim();
+	if ( ! input || input.length > 2048 ) {
+		return null;
+	}
+
+	let url: URL;
+	try {
+		url = new URL( input, `${ origin }/` );
+	} catch {
+		return null;
+	}
+
+	if ( url.origin !== origin || url.username || url.password ) {
+		return null;
+	}
+
+	return url;
+}
+
 function clamp( value: number, maximum: number ): number {
 	if ( ! Number.isFinite( value ) ) {
 		return 0;

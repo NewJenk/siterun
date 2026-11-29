@@ -3,8 +3,10 @@ import test from 'node:test';
 import {
 	isPreviewUrlAllowed,
 	normalizePreviewBounds,
-	previewOrigin
+	previewOrigin,
+	resolvePreviewAddress
 } from '../src/main/preview/url-policy.ts';
+import { splitPreviewAddress } from '../src/shared/preview.ts';
 
 test( 'previewOrigin keeps ordinary web origins', () => {
 	assert.equal( previewOrigin( 'http://localhost:8881' ), 'http://localhost:8881' );
@@ -29,6 +31,44 @@ test( 'the preview only follows same-origin web addresses', () => {
 	assert.equal( isPreviewUrlAllowed( 'javascript:alert(1)', origin ), false );
 	assert.equal( isPreviewUrlAllowed( 'file:///etc/hosts', origin ), false );
 	assert.equal( isPreviewUrlAllowed( 'not a url', origin ), false );
+} );
+
+test( 'a typed address becomes a path on the site', () => {
+	const origin = 'http://localhost:8881';
+
+	assert.equal( resolvePreviewAddress( 'about', origin )?.pathname, '/about' );
+	assert.equal( resolvePreviewAddress( '/wp-admin/', origin )?.pathname, '/wp-admin/' );
+	assert.equal( resolvePreviewAddress( '?s=hello', origin )?.search, '?s=hello' );
+	assert.equal( resolvePreviewAddress( '#top', origin )?.hash, '#top' );
+	assert.equal( resolvePreviewAddress( '  /about/  ', origin )?.pathname, '/about/' );
+	assert.equal(
+		resolvePreviewAddress( 'http://localhost:8881/about/', origin )?.href,
+		'http://localhost:8881/about/'
+	);
+} );
+
+test( 'a typed address cannot leave the site', () => {
+	const origin = 'http://localhost:8881';
+
+	for ( const value of [
+		'',
+		'   ',
+		'//evil.com/',
+		'https://example.com/',
+		'http://localhost:8882/',
+		'javascript:alert(1)',
+		'file:///etc/hosts',
+		'http://localhost:8881@evil.com/'
+	] ) {
+		assert.equal( resolvePreviewAddress( value, origin ), null, value );
+	}
+} );
+
+test( 'a preview address splits into a fixed origin and an editable path', () => {
+	assert.deepEqual( splitPreviewAddress( 'http://localhost:8881/wp-admin/post.php?post=1#top' ), {
+		origin: 'localhost:8881',
+		path: '/wp-admin/post.php?post=1#top'
+	} );
 } );
 
 test( 'preview bounds stay inside the window content area', () => {
