@@ -99,3 +99,26 @@
 		animation: none;
 	}
 }
+
+.preview-login-dialog {
+	width: min(440px, 92vw);
+}
+
+.preview-login-field {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-dimension-gap-xs);
+	min-width: 0;
+}
+
+.preview-login-value {
+	display: flex;
+	align-items: center;
+	gap: var(--wpds-dimension-gap-xs);
+	min-width: 0;
+}
+
+.preview-login-password {
+	font-family: var(--wpds-typography-font-family-mono);
+	overflow-wrap: anywhere;
+}

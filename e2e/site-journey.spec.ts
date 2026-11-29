@@ -83,6 +83,17 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 		await expect( previewAddress ).toHaveValue( /^http:\/\/localhost:\d+/ );
 		await expect( page.getByText( 'Loading the site…' ) ).toBeHidden( { timeout: 60_000 } );
 		await page.screenshot( { path: 'test-results/preview-light.png' } );
+
+		// The stored WordPress admin details can sign the preview in without
+		// copying a password into the form.
+		await page.getByRole( 'button', { name: 'Site login' } ).click();
+		const loginDialog = page.getByRole( 'dialog' );
+		await expect( loginDialog.getByRole( 'heading', { name: 'Site login' } ) ).toBeVisible();
+		await page.waitForTimeout( 500 );
+		await page.screenshot( { path: 'test-results/login-light.png' } );
+		await loginDialog.getByRole( 'button', { name: 'Sign in', exact: true } ).click();
+		await expect( previewAddress ).toHaveValue( /wp-admin/, { timeout: 30_000 } );
+
 		await page.getByRole( 'button', { name: 'Close preview' } ).click();
 		await expect( page.getByRole( 'heading', { name } ) ).toBeVisible();
 

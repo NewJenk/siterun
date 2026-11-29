@@ -47,3 +47,12 @@ export function normalizePreviewBounds(
 
 	return { x, y, width, height };
 }
+
+/** The pathname, or null when the value is not a URL. */
+export function previewPathname( value: string ): string | null {
+	try {
+		return new URL( value ).pathname;
+	} catch {
+		return null;
+	}
+}

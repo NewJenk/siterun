@@ -219,6 +219,8 @@ export function registerIpc( { window, preferences }: Options ): () => void {
 	handle( IPC.previewForward, () => preview.forward() );
 	handle( IPC.previewReload, () => preview.reload() );
 	handle( IPC.previewBounds, ( bounds: PreviewBounds ) => preview.setBounds( bounds ) );
+	handle( IPC.previewLogin, () => preview.login() );
+	handle( IPC.previewOverlay, ( open: boolean ) => preview.setOverlay( open === true ) );
 
 	handle( IPC.siteReveal, async ( siteId: string ) => {
 		const site = await findSite( siteId );

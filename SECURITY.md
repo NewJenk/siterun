@@ -27,6 +27,7 @@ Include the app version, your operating system, the steps to reproduce, the impa
 - Blueprint and backup import, including zip and URL handling.
 - WP-CLI execution and export/restore.
 - The in-app site preview, including its same-origin navigation policy and per-site session.
+- The preview login, which fills only the site's own login form with the stored admin credentials.
 - Sandbox escape, arbitrary file read or write, command injection, path traversal, privilege escalation, unsafe temporary files and dependency vulnerabilities.
 
 The custom-domain proxy listens on ports 80 and 443. The app writes both IPv4 and IPv6 loopback entries for those domains, and the proxy answers only for hosts it knows about. On a shared network, another device that sends the right Host header can reach a custom-domain site while it is running.

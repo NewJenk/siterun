@@ -1,6 +1,11 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import { IPC } from '../shared/ipc';
-import type { PreviewBounds, PreviewDestination, PreviewState } from '../shared/preview';
+import type {
+	PreviewBounds,
+	PreviewDestination,
+	PreviewLoginResult,
+	PreviewState
+} from '../shared/preview';
 import type {
 	CreateSiteParams,
 	DatabaseDropRequest,
@@ -74,6 +79,8 @@ const api: StudioApi = {
 	previewForward: () => ipcRenderer.invoke( IPC.previewForward ),
 	previewReload: () => ipcRenderer.invoke( IPC.previewReload ),
 	setPreviewBounds: ( bounds: PreviewBounds ) => ipcRenderer.invoke( IPC.previewBounds, bounds ),
+	previewLogin: (): Promise< PreviewLoginResult > => ipcRenderer.invoke( IPC.previewLogin ),
+	setPreviewOverlay: ( open: boolean ) => ipcRenderer.invoke( IPC.previewOverlay, open ),
 	openExternal: ( url: string ) => ipcRenderer.invoke( IPC.external, url ),
 	revealSite: ( siteId: string ) => ipcRenderer.invoke( IPC.siteReveal, siteId ),
 	openTerminal: ( siteId: string ) => ipcRenderer.invoke( IPC.siteTerminal, siteId ),

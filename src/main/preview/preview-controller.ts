@@ -1,13 +1,19 @@
-import { nativeTheme, WebContentsView, type BrowserWindow } from 'electron';
+import { nativeTheme, WebContentsView, type BrowserWindow, type WebContents } from 'electron';
 import { IPC } from '@shared/ipc';
-import type { PreviewBounds, PreviewDestination, PreviewState } from '@shared/preview';
+import type {
+	PreviewBounds,
+	PreviewDestination,
+	PreviewLoginResult,
+	PreviewState
+} from '@shared/preview';
 import { openExternalUrl } from '../security';
 import { findSite } from '../sites';
 import { getPreviewSession } from './preview-session';
 import {
 	isPreviewUrlAllowed,
 	normalizePreviewBounds,
-	previewOrigin
+	previewOrigin,
+	previewPathname
 } from './url-policy';
 
 const DEFAULT_CHROME_HEIGHT = 56;
@@ -27,6 +33,8 @@ interface CurrentPreview {
  */
 export class PreviewController {
 	private current: CurrentPreview | null = null;
+	private overlayOpen = false;
+	private ready = false;
 
 	constructor( private readonly window: BrowserWindow ) {}
 
@@ -52,6 +60,8 @@ export class PreviewController {
 		}
 
 		this.destroyCurrent();
+		this.overlayOpen = false;
+		this.ready = false;
 
 		const view = new WebContentsView( {
 			webPreferences: {
@@ -145,9 +155,167 @@ export class PreviewController {
 		if ( ! current || current.view.webContents.isDestroyed() ) {
 			return;
 		}
+		this.ready = false;
 		current.view.setVisible( false );
 		this.update( { loading: true, error: null } );
 		current.view.webContents.reload();
+	}
+
+	setOverlay( open: boolean ): void {
+		this.overlayOpen = open === true;
+		this.syncVisibility();
+	}
+
+	/** Fill the site's own WordPress login form and submit it. */
+	async login(): Promise< PreviewLoginResult > {
+		const current = this.current;
+		if ( ! current ) {
+			return { ok: false, message: 'The preview is not open.' };
+		}
+
+		const site = await findSite( current.siteId );
+		const password = site.adminPassword;
+		if ( ! password ) {
+			return { ok: false, message: 'No admin password is stored for this site.' };
+		}
+
+		const contents = current.view.webContents;
+		if ( contents.isDestroyed() ) {
+			return { ok: false, message: 'The preview is no longer open.' };
+		}
+
+		const path = previewPathname( contents.getURL() );
+		if ( path === null ) {
+			return { ok: false, message: 'The preview address is not valid.' };
+		}
+
+		if ( path !== '/wp-login.php' ) {
+			const loginUrl = new URL( '/wp-login.php', current.origin ).toString();
+			try {
+				await contents.loadURL( loginUrl );
+			} catch {
+				return { ok: false, message: 'The login page did not load.' };
+			}
+		}
+
+		let finalUrl: URL;
+		try {
+			finalUrl = new URL( contents.getURL() );
+		} catch {
+			return { ok: false, message: 'The login page did not load.' };
+		}
+
+		if ( finalUrl.origin !== current.origin ) {
+			return { ok: false, message: 'The login page left the site.' };
+		}
+		if ( finalUrl.pathname !== '/wp-login.php' ) {
+			// WordPress redirected away from the login form, usually because the
+			// user already has a session.
+			return { ok: true };
+		}
+
+		const script = `(() => {
+			const user = document.querySelector( '#user_login' );
+			const pass = document.querySelector( '#user_pass' );
+			if ( ! ( user instanceof HTMLInputElement ) || ! ( pass instanceof HTMLInputElement ) ) {
+				return false;
+			}
+			user.value = ${ JSON.stringify( site.adminUsername ) };
+			pass.value = ${ JSON.stringify( password ) };
+			user.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+			pass.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+			user.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+			pass.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+			const form = user.form;
+			if ( ! form ) {
+				return false;
+			}
+			if ( typeof form.requestSubmit === 'function' ) {
+				form.requestSubmit();
+			} else {
+				form.submit();
+			}
+			return true;
+		})()`;
+
+		const filled = await contents.executeJavaScript( script, true ).catch( () => false );
+		if ( ! filled ) {
+			return {
+				ok: false,
+				message: 'The WordPress login form was not found. Use the details above.'
+			};
+		}
+
+		return this.waitForLogin( contents );
+	}
+
+	private waitForLogin( contents: WebContents ): Promise< PreviewLoginResult > {
+		return new Promise( ( resolve ) => {
+			let settled = false;
+			const timeout: { current?: ReturnType< typeof setTimeout > } = {};
+
+			const finish = ( result: PreviewLoginResult ) => {
+				if ( settled ) {
+					return;
+				}
+				settled = true;
+				if ( timeout.current ) {
+					clearTimeout( timeout.current );
+				}
+				contents.removeListener( 'did-stop-loading', onStop );
+				contents.removeListener( 'did-fail-load', onFail );
+				resolve( result );
+			};
+
+			const inspect = async () => {
+				let parsed: URL;
+				try {
+					parsed = new URL( contents.getURL() );
+				} catch {
+					finish( { ok: false, message: 'WordPress did not finish signing in.' } );
+					return;
+				}
+
+				if ( parsed.pathname !== '/wp-login.php' ) {
+					finish( { ok: true } );
+					return;
+				}
+
+				// A two-factor or other follow-up step can live on the login URL but
+				// no longer has the username and password fields. That means the
+				// credentials worked; the user only has to finish the next step.
+				const hasCredentialsForm = await contents
+					.executeJavaScript(
+						`Boolean(document.querySelector('#user_login') && document.querySelector('#user_pass'))`
+					)
+					.catch( () => true );
+
+				if ( hasCredentialsForm ) {
+					finish( {
+						ok: false,
+						message: 'WordPress did not accept the stored password. Use the details above.'
+					} );
+				} else {
+					finish( { ok: true } );
+				}
+			};
+
+			const onStop = () => {
+				void inspect();
+			};
+			const onFail = ( _event: unknown, _code: number, description: string, _url: string, isMainFrame: boolean ) => {
+				if ( ! isMainFrame ) {
+					return;
+				}
+				finish( { ok: false, message: description || 'The login page did not load.' } );
+			};
+
+			contents.on( 'did-stop-loading', onStop );
+			contents.on( 'did-fail-load', onFail );
+			timeout.current = setTimeout( () => {
+				void inspect();
+			}, 8000 );
+		} );
 	}
 
 	close(): void {
@@ -209,8 +377,9 @@ export class PreviewController {
 		} );
 
 		contents.on( 'dom-ready', () => {
-			if ( this.isCurrent( view ) && ! this.current?.state.error ) {
-				view.setVisible( true );
+			if ( this.isCurrent( view ) ) {
+				this.ready = true;
+				this.syncVisibility();
 			}
 		} );
 
@@ -221,6 +390,7 @@ export class PreviewController {
 					canGoBack: contents.navigationHistory.canGoBack(),
 					canGoForward: contents.navigationHistory.canGoForward()
 				} );
+				this.syncVisibility();
 			}
 		} );
 
@@ -246,6 +416,7 @@ export class PreviewController {
 			if ( ! isMainFrame || errorCode === -3 || ! this.isCurrent( view ) ) {
 				return;
 			}
+			this.ready = false;
 			view.setVisible( false );
 			this.update( {
 				loading: false,
@@ -255,6 +426,7 @@ export class PreviewController {
 
 		contents.on( 'render-process-gone', () => {
 			if ( this.isCurrent( view ) ) {
+				this.ready = false;
 				view.setVisible( false );
 				this.update( {
 					loading: false,
@@ -279,6 +451,14 @@ export class PreviewController {
 			canGoBack: contents.navigationHistory.canGoBack(),
 			canGoForward: contents.navigationHistory.canGoForward()
 		} );
+	}
+
+	private syncVisibility(): void {
+		const current = this.current;
+		if ( ! current || current.view.webContents.isDestroyed() ) {
+			return;
+		}
+		current.view.setVisible( ! this.overlayOpen && ! current.state.error && this.ready );
 	}
 
 	private isCurrent( view: WebContentsView ): boolean {
@@ -315,6 +495,8 @@ export class PreviewController {
 			return;
 		}
 		this.current = null;
+		this.overlayOpen = false;
+		this.ready = false;
 		if ( ! this.window.isDestroyed() ) {
 			this.window.contentView.removeChildView( current.view );
 		}

@@ -20,6 +20,8 @@ export const IPC = {
 	previewForward: 'preview:forward',
 	previewReload: 'preview:reload',
 	previewBounds: 'preview:bounds',
+	previewLogin: 'preview:login',
+	previewOverlay: 'preview:overlay',
 	wpCli: 'wp:run',
 	folder: 'dialog:folder',
 	backupFile: 'dialog:backup',

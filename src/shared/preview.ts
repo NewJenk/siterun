@@ -19,3 +19,8 @@ export interface PreviewState {
 	canGoForward: boolean;
 	error: string | null;
 }
+
+export interface PreviewLoginResult {
+	ok: boolean;
+	message?: string;
+}

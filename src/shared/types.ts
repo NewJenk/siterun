@@ -1,6 +1,11 @@
 /** Everything the three processes agree on. No Electron and no DOM here. */
 
-import type { PreviewBounds, PreviewDestination, PreviewState } from './preview';
+import type {
+	PreviewBounds,
+	PreviewDestination,
+	PreviewLoginResult,
+	PreviewState
+} from './preview';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 
@@ -249,6 +254,8 @@ export interface StudioApi {
 	previewForward: () => Promise< void >;
 	previewReload: () => Promise< void >;
 	setPreviewBounds: ( bounds: PreviewBounds ) => Promise< void >;
+	previewLogin: () => Promise< PreviewLoginResult >;
+	setPreviewOverlay: ( open: boolean ) => Promise< void >;
 	openExternal: ( url: string ) => Promise< void >;
 	revealSite: ( siteId: string ) => Promise< void >;
 	openTerminal: ( siteId: string ) => Promise< void >;

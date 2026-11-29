@@ -29,6 +29,7 @@ To build it yourself, see [Run it](#run-it).
 
 - Create a site with a name, a folder, WordPress, PHP, and optionally a `.local` domain and HTTPS.
 - Start, stop and delete sites; open a site or WP Admin inside siterun, with back, forward, reload and a browser fallback.
+- Sign in to WP Admin from the preview with the site's stored admin details.
 - See the site's WordPress version, PHP version, port, admin user and password.
 - No account, no telemetry, no analytics, no install id.
 - Change PHP, WordPress, the domain, HTTPS, admin email and debugging flags.
