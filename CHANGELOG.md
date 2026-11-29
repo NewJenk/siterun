@@ -2,7 +2,7 @@
 
 Every user-visible change goes here. Keep the newest entry first and say what changed for the person using the app, not which files moved.
 
-## Unreleased
+## 0.2.0 — 2026-11-29
 
 ### Added
 

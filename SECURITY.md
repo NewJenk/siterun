@@ -4,7 +4,7 @@ siterun runs WordPress and PHP on your own machine. There's no account, no telem
 
 ## Supported versions
 
-The current `0.1.x` line receives security fixes.
+The current `0.2.x` line receives security fixes.
 
 ## Reporting a vulnerability
 
