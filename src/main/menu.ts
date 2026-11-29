@@ -23,7 +23,7 @@ export function buildMenu( window: BrowserWindow, showWindow: () => void ): void
 							{ label: 'About siterun', click: () => send( 'about' ) },
 							{ label: 'Settings…', accelerator: 'Cmd+,', click: () => send( 'settings' ) },
 							{ type: 'separator' as const },
-							{ id: 'show-window', label: 'Show siterun', click: showWindow },
+							{ id: 'show-window', label: 'Show siterun', accelerator: 'Cmd+Shift+O', click: showWindow },
 							{ type: 'separator' as const },
 							{ role: 'quit' as const }
 						]
@@ -35,7 +35,11 @@ export function buildMenu( window: BrowserWindow, showWindow: () => void ): void
 			submenu: [
 				{ label: 'New Site', accelerator: 'CmdOrCtrl+N', click: () => send( 'new-site' ) },
 				...( isMac
-					? [ { type: 'separator' as const }, { role: 'close' as const } ]
+					? [
+							{ label: 'Show siterun', click: showWindow },
+							{ type: 'separator' as const },
+							{ role: 'close' as const }
+					  ]
 					: [
 							{ label: 'Settings…', accelerator: 'Ctrl+,', click: () => send( 'settings' ) },
 							{ type: 'separator' as const },

@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { app, BrowserWindow, nativeImage, nativeTheme, session } from 'electron';
+import { app, BrowserWindow, Menu, nativeImage, nativeTheme, session } from 'electron';
 import { migrateAppData } from './app-data';
 import { killCliChildren, runCli } from './cli';
 import { migrateEngineData } from './engine';
@@ -91,6 +91,12 @@ app.whenReady().then( async () => {
 	}
 
 	window = openWindow();
+
+	if ( process.platform === 'darwin' ) {
+		app.dock?.setMenu(
+			Menu.buildFromTemplate( [ { label: 'Show siterun', click: showWindow } ] )
+		);
+	}
 
 	app.on( 'activate', () => {
 		showWindow();
