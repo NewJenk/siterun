@@ -13,6 +13,7 @@ import type {
 	DatabaseExportRequest,
 	DatabaseRowsOptions,
 	ExportRequest,
+	MenuCommand,
 	OperationProgress,
 	Preferences,
 	SiteSettingsPatch,
@@ -102,8 +103,9 @@ const api: StudioApi = {
 		subscribe( IPC.progress, listener ),
 	onPreferencesChanged: ( listener: ( preferences: Preferences ) => void ) =>
 		subscribe( IPC.preferencesChanged, listener ),
-	onMenuCommand: ( listener: ( command: 'new-site' | 'settings' | 'about' ) => void ) =>
-		subscribe( IPC.menuCommand, listener )
+	onMenuCommand: ( listener: ( command: MenuCommand ) => void ) =>
+		subscribe( IPC.menuCommand, listener ),
+	rendererReady: () => ipcRenderer.invoke( IPC.rendererReady )
 ,
 	onPreviewState: ( listener: ( state: PreviewState | null ) => void ) =>
 		subscribe( IPC.previewState, listener )

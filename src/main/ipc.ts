@@ -47,13 +47,15 @@ import { getWordPressVersions } from './wordpress';
 interface Options {
 	window: BrowserWindow;
 	preferences: PreferencesStore;
+	/** The page has mounted and can receive menu commands. */
+	onRendererReady?: () => void;
 }
 
 function isRecord( value: unknown ): value is Record< string, unknown > {
 	return typeof value === 'object' && value !== null && ! Array.isArray( value );
 }
 
-export function registerIpc( { window, preferences }: Options ): () => void {
+export function registerIpc( { window, preferences, onRendererReady }: Options ): () => void {
 	const trusted = ( senderId: number ) => senderId === window.webContents.id;
 
 	const handle = < T >( channel: string, handler: ( ...args: never[] ) => Promise< T > | T ) => {
@@ -100,8 +102,11 @@ export function registerIpc( { window, preferences }: Options ): () => void {
 		};
 	} );
 
-	handle( IPC.sites, async () => {
-		const sites = await listSites();
+	handle( IPC.rendererReady, () => {
+		onRendererReady?.();
+	} );
+
+	handle( IPC.sites, async () => {		const sites = await listSites();
 		await ensureSiteMarkers( sites );
 		const { defaultSiteDirectory } = await preferences.get();
 		const repaired = await repairMovedSites( sites, defaultSiteDirectory );

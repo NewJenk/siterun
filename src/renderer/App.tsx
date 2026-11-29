@@ -158,7 +158,7 @@ export function App() {
 	}, [ selected, preview ] );
 
 	useEffect( () => {
-		return window.studio.onMenuCommand( ( command ) => {
+		const off = window.studio.onMenuCommand( ( command ) => {
 			if ( preview ) {
 				return;
 			}
@@ -170,6 +170,8 @@ export function App() {
 				setDialog( { kind: 'about' } );
 			}
 		} );
+		void window.studio.rendererReady();
+		return off;
 	}, [ preview ] );
 
 	// The version list is needed by both dialogs.

@@ -79,3 +79,39 @@ test( 'the window can be reopened after it is closed', async () => {
 		await app.close();
 	}
 } );
+
+test( 'a menu command reopens the window and shows its dialog', async () => {
+	test.skip( process.platform !== 'darwin', 'The app keeps running after its last window closes on macOS.' );
+
+	const { app } = await launch();
+
+	try {
+		const commands = [
+			{ id: 'new-site', heading: 'New site' },
+			{ id: 'settings', heading: 'Settings' },
+			{ id: 'about', heading: 'About siterun' }
+		];
+
+		for ( const command of commands ) {
+			await app.evaluate( ( { BrowserWindow } ) => {
+				for ( const window of BrowserWindow.getAllWindows() ) {
+					window.close();
+				}
+			} );
+			await expect.poll( () => app.windows().length ).toBe( 0 );
+
+			const nextWindow = app.waitForEvent( 'window' );
+			await app.evaluate( ( { Menu }, itemId ) => {
+				const item = Menu.getApplicationMenu()?.getMenuItemById( itemId );
+				( item?.click as unknown as ( () => void ) | undefined )?.();
+			}, command.id );
+
+			const page = await nextWindow;
+			await expect( page.getByRole( 'heading', { name: command.heading } ) ).toBeVisible( {
+				timeout: 30_000
+			} );
+		}
+	} finally {
+		await app.close();
+	}
+} );

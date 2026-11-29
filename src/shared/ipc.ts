@@ -50,5 +50,6 @@ export const IPC = {
 	progress: 'event:progress',
 	preferencesChanged: 'event:preferences-changed',
 	menuCommand: 'event:menu-command',
+	rendererReady: 'app:renderer-ready',
 	previewState: 'event:preview-state'
 } as const;

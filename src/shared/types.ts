@@ -62,6 +62,8 @@ export interface LocateSiteResult {
 	relinked: number;
 }
 
+export type MenuCommand = 'new-site' | 'settings' | 'about';
+
 export interface CreateSiteParams {
 	name: string;
 	/** The directory the site itself goes in, not its parent. */
@@ -283,6 +285,7 @@ export interface StudioApi {
 	onSitesChanged: ( listener: () => void ) => () => void;
 	onProgress: ( listener: ( progress: OperationProgress ) => void ) => () => void;
 	onPreferencesChanged: ( listener: ( preferences: Preferences ) => void ) => () => void;
-	onMenuCommand: ( listener: ( command: 'new-site' | 'settings' | 'about' ) => void ) => () => void;
+	onMenuCommand: ( listener: ( command: MenuCommand ) => void ) => () => void;
+	rendererReady: () => Promise< void >;
 	onPreviewState: ( listener: ( state: PreviewState | null ) => void ) => () => void;
 }

@@ -1,5 +1,7 @@
 import path from 'node:path';
 import { app, BrowserWindow, Menu, nativeImage, nativeTheme, session } from 'electron';
+import { IPC } from '@shared/ipc';
+import type { MenuCommand } from '@shared/types';
 import { migrateAppData } from './app-data';
 import { killCliChildren, runCli } from './cli';
 import { migrateEngineData } from './engine';
@@ -23,9 +25,34 @@ const preferences = new PreferencesStore();
 let window: BrowserWindow | null = null;
 let unregisterIpc: ( () => void ) | null = null;
 let quitting = false;
+let rendererReady = false;
+let pendingMenuCommand: MenuCommand | null = null;
+
+function flushMenuCommand(): void {
+	if ( ! pendingMenuCommand || ! rendererReady || ! window || window.isDestroyed() ) {
+		return;
+	}
+	const command = pendingMenuCommand;
+	pendingMenuCommand = null;
+	window.webContents.send( IPC.menuCommand, command );
+}
+
+function sendMenuCommand( command: MenuCommand ): void {
+	showWindow();
+	if ( ! window || window.isDestroyed() ) {
+		return;
+	}
+	if ( ! rendererReady ) {
+		// The page mounts its menu listener after the window loads. Hold the
+		// command until it says it is ready rather than dropping it.
+		pendingMenuCommand = command;
+		return;
+	}
+	window.webContents.send( IPC.menuCommand, command );
+}
 
 function showWindow(): void {
-	if ( ! window ) {
+	if ( ! window || window.isDestroyed() ) {
 		window = openWindow();
 		return;
 	}
@@ -37,15 +64,32 @@ function showWindow(): void {
 }
 
 function openWindow(): BrowserWindow {
+	rendererReady = false;
+	pendingMenuCommand = null;
 	const created = createWindow();
-	buildMenu( created, showWindow );
-	unregisterIpc = registerIpc( { window: created, preferences } );
+	buildMenu( showWindow, sendMenuCommand );
+	const unregister = registerIpc( {
+		window: created,
+		preferences,
+		onRendererReady: () => {
+			if ( window !== created ) {
+				return;
+			}
+			rendererReady = true;
+			flushMenuCommand();
+		}
+	} );
+	unregisterIpc = unregister;
 
 	created.on( 'closed', () => {
-		unregisterIpc?.();
-		unregisterIpc = null;
+		unregister();
+		if ( unregisterIpc === unregister ) {
+			unregisterIpc = null;
+		}
 		if ( window === created ) {
 			window = null;
+			rendererReady = false;
+			pendingMenuCommand = null;
 		}
 	} );
 
