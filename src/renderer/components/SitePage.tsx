@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Page } from '@wordpress/admin-ui';
 import { __, sprintf } from '@wordpress/i18n';
 import {
@@ -8,6 +8,9 @@ import {
 	copySmall,
 	download,
 	external,
+	fullscreen,
+	fullscreenExit,
+	globe,
 	offline,
 	seen,
 	table,
@@ -27,6 +30,7 @@ import {
 } from '@wordpress/ui';
 import type { OperationProgress, Site } from '@shared/types';
 import { ProgressNotice } from './ProgressNotice';
+import { QuietView } from '../features/quiet-view/QuietView';
 import { formatPath, siteStatus, siteSummary } from '../lib/site-view';
 
 interface Props {
@@ -41,7 +45,8 @@ interface Props {
 	onWpCli: () => void;
 	onDelete: () => void;
 	onDatabase: ( tab: 'browse' | 'sql' ) => void;
-	onOpen: ( destination: 'site' | 'admin' ) => void;
+	onPreview: ( destination: 'site' | 'admin' ) => void;
+	onOpenInBrowser: ( destination: 'site' | 'admin' ) => void;
 	onReveal: () => void;
 	onTerminal: () => void;
 	onCopy: ( value: string, label: string ) => void;
@@ -83,12 +88,20 @@ function SiteMenu( {
 	onExport,
 	onRestore,
 	onWpCli,
+	onOpenInBrowser,
 	onReveal,
 	onTerminal,
 	onDelete
 }: Omit<
 	Props,
-	'site' | 'homePath' | 'busy' | 'onStart' | 'onStop' | 'onOpen' | 'onCopy' | 'onDatabase'
+	| 'site'
+	| 'homePath'
+	| 'busy'
+	| 'onStart'
+	| 'onStop'
+	| 'onPreview'
+	| 'onCopy'
+	| 'onDatabase'
 > ) {
 	return (
 		<Menu.Root>
@@ -112,6 +125,9 @@ function SiteMenu( {
 				<Menu.Item onClick={ onWpCli }>
 					<Menu.ItemLabel>{ __( 'Run WP-CLI…', 'siterun' ) }</Menu.ItemLabel>
 				</Menu.Item>
+				<Menu.Item onClick={ () => onOpenInBrowser( 'admin' ) }>
+					<Menu.ItemLabel>{ __( 'Open WP Admin in browser', 'siterun' ) }</Menu.ItemLabel>
+				</Menu.Item>
 				<Menu.Separator />
 				<Menu.Item onClick={ onReveal }>
 					<Menu.ItemLabel>{ __( 'Open site folder', 'siterun' ) }</Menu.ItemLabel>
@@ -131,7 +147,12 @@ function SiteMenu( {
 export function SitePage( props: Props ) {
 	const { site, homePath, busy } = props;
 	const [ showPassword, setShowPassword ] = useState( false );
+	const [ quiet, setQuiet ] = useState( false );
 	const status = siteStatus( site );
+
+	useEffect( () => {
+		setQuiet( false );
+	}, [ site.id ] );
 
 	return (
 		<Page
@@ -156,11 +177,19 @@ export function SitePage( props: Props ) {
 							{ __( 'Start site', 'siterun' ) }
 						</Button>
 					) }
+					<IconButton
+						icon={ quiet ? fullscreenExit : fullscreen }
+						label={ quiet ? __( 'Show details', 'siterun' ) : __( 'Clear the screen', 'siterun' ) }
+						variant="minimal"
+						tone="neutral"
+						onClick={ () => setQuiet( ( current ) => ! current ) }
+					/>
 					<SiteMenu
 						onSettings={ props.onSettings }
 						onExport={ props.onExport }
 						onRestore={ props.onRestore }
 						onWpCli={ props.onWpCli }
+						onOpenInBrowser={ props.onOpenInBrowser }
 						onReveal={ props.onReveal }
 						onTerminal={ props.onTerminal }
 						onDelete={ props.onDelete }
@@ -173,6 +202,7 @@ export function SitePage( props: Props ) {
 				<ProgressNotice message={ busy.message } />
 			) : null }
 
+			<div className="site-details" hidden={ quiet }>
 			<div className="site-hero">
 				<div className="site-hero-main">
 					<Text variant="body-sm" className="eyebrow">
@@ -188,13 +218,20 @@ export function SitePage( props: Props ) {
 					) : null }
 				</div>
 				<Stack direction="row" gap="sm" wrap="wrap">
-					<Button variant="solid" tone="brand" onClick={ () => props.onOpen( 'site' ) }>
+					<Button variant="solid" tone="brand" onClick={ () => props.onPreview( 'site' ) }>
 						{ __( 'Open site', 'siterun' ) }
-						<Icon icon={ external } size={ 16 } />
+						<Icon icon={ globe } size={ 16 } />
 					</Button>
-					<Button variant="outline" tone="neutral" onClick={ () => props.onOpen( 'admin' ) }>
+					<Button variant="outline" tone="neutral" onClick={ () => props.onPreview( 'admin' ) }>
 						{ __( 'WP Admin', 'siterun' ) }
 					</Button>
+					<IconButton
+						icon={ external }
+						label={ __( 'Open in browser', 'siterun' ) }
+						variant="minimal"
+						tone="neutral"
+						onClick={ () => props.onOpenInBrowser( 'site' ) }
+					/>
 					<IconButton
 						icon={ copySmall }
 						label={ __( 'Copy site address', 'siterun' ) }
@@ -425,6 +462,9 @@ export function SitePage( props: Props ) {
 					</Button>
 				</div>
 			) : null }
+			</div>
+
+			{ quiet ? <QuietView onExit={ () => setQuiet( false ) } /> : null }
 		</Page>
 	);
 }

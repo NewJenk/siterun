@@ -1,5 +1,7 @@
 /** Everything the three processes agree on. No Electron and no DOM here. */
 
+import type { PreviewBounds, PreviewDestination, PreviewState } from './preview';
+
 export type ThemePreference = 'system' | 'light' | 'dark';
 
 export interface Preferences {
@@ -240,6 +242,13 @@ export interface StudioApi {
 	getWordPressVersions: () => Promise< VersionOption[] >;
 
 	openSite: ( siteId: string, destination: 'site' | 'admin' ) => Promise< void >;
+	openPreview: ( siteId: string, destination: PreviewDestination ) => Promise< PreviewState >;
+	closePreview: () => Promise< void >;
+	getPreviewState: () => Promise< PreviewState | null >;
+	previewBack: () => Promise< void >;
+	previewForward: () => Promise< void >;
+	previewReload: () => Promise< void >;
+	setPreviewBounds: ( bounds: PreviewBounds ) => Promise< void >;
 	openExternal: ( url: string ) => Promise< void >;
 	revealSite: ( siteId: string ) => Promise< void >;
 	openTerminal: ( siteId: string ) => Promise< void >;
@@ -254,4 +263,5 @@ export interface StudioApi {
 	onProgress: ( listener: ( progress: OperationProgress ) => void ) => () => void;
 	onPreferencesChanged: ( listener: ( preferences: Preferences ) => void ) => () => void;
 	onMenuCommand: ( listener: ( command: 'new-site' | 'settings' | 'about' ) => void ) => () => void;
+	onPreviewState: ( listener: ( state: PreviewState | null ) => void ) => () => void;
 }

@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import { IPC } from '../shared/ipc';
+import type { PreviewBounds, PreviewDestination, PreviewState } from '../shared/preview';
 import type {
 	CreateSiteParams,
 	DatabaseDropRequest,
@@ -65,6 +66,14 @@ const api: StudioApi = {
 
 	openSite: ( siteId: string, destination: 'site' | 'admin' ) =>
 		ipcRenderer.invoke( IPC.siteOpen, siteId, destination ),
+	openPreview: ( siteId: string, destination: PreviewDestination ) =>
+		ipcRenderer.invoke( IPC.previewOpen, siteId, destination ),
+	closePreview: () => ipcRenderer.invoke( IPC.previewClose ),
+	getPreviewState: () => ipcRenderer.invoke( IPC.previewGet ),
+	previewBack: () => ipcRenderer.invoke( IPC.previewBack ),
+	previewForward: () => ipcRenderer.invoke( IPC.previewForward ),
+	previewReload: () => ipcRenderer.invoke( IPC.previewReload ),
+	setPreviewBounds: ( bounds: PreviewBounds ) => ipcRenderer.invoke( IPC.previewBounds, bounds ),
 	openExternal: ( url: string ) => ipcRenderer.invoke( IPC.external, url ),
 	revealSite: ( siteId: string ) => ipcRenderer.invoke( IPC.siteReveal, siteId ),
 	openTerminal: ( siteId: string ) => ipcRenderer.invoke( IPC.siteTerminal, siteId ),
@@ -83,6 +92,9 @@ const api: StudioApi = {
 		subscribe( IPC.preferencesChanged, listener ),
 	onMenuCommand: ( listener: ( command: 'new-site' | 'settings' | 'about' ) => void ) =>
 		subscribe( IPC.menuCommand, listener )
+,
+	onPreviewState: ( listener: ( state: PreviewState | null ) => void ) =>
+		subscribe( IPC.previewState, listener )
 };
 
 contextBridge.exposeInMainWorld( 'studio', api );

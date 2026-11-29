@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { app, clipboard, ipcMain, nativeTheme, type BrowserWindow } from 'electron';
 import { IPC } from '@shared/ipc';
+import type { PreviewBounds, PreviewDestination } from '@shared/preview';
 import type {
 	AppInfo,
 	CreateSiteParams,
@@ -23,6 +24,7 @@ import {
 import { DatabaseService } from './database';
 import type { PreferencesStore } from './preferences';
 import { openExternalUrl } from './security';
+import { PreviewController } from './preview/preview-controller';
 import { openFolder, openTerminal } from './shell';
 import {
 	createSite,
@@ -74,6 +76,7 @@ export function registerIpc( { window, preferences }: Options ): () => void {
 	};
 
 	const database = new DatabaseService();
+	const preview = new PreviewController( window );
 
 	const applyTheme = ( theme: Preferences[ 'theme' ] ) => {
 		nativeTheme.themeSource = theme;
@@ -207,6 +210,16 @@ export function registerIpc( { window, preferences }: Options ): () => void {
 		await openExternalUrl( url.toString() );
 	} );
 
+	handle( IPC.previewOpen, ( siteId: string, destination: PreviewDestination ) =>
+		preview.open( String( siteId ), destination === 'admin' ? 'admin' : 'site' )
+	);
+	handle( IPC.previewClose, () => preview.close() );
+	handle( IPC.previewGet, () => preview.getState() );
+	handle( IPC.previewBack, () => preview.back() );
+	handle( IPC.previewForward, () => preview.forward() );
+	handle( IPC.previewReload, () => preview.reload() );
+	handle( IPC.previewBounds, ( bounds: PreviewBounds ) => preview.setBounds( bounds ) );
+
 	handle( IPC.siteReveal, async ( siteId: string ) => {
 		const site = await findSite( siteId );
 		await openFolder( site.path );
@@ -256,6 +269,7 @@ export function registerIpc( { window, preferences }: Options ): () => void {
 	void preferences.get().then( ( current ) => applyTheme( current.theme ) );
 
 	return () => {
+		preview.dispose();
 		database.dispose();
 		unsubscribe();
 		for ( const channel of Object.values( IPC ) ) {

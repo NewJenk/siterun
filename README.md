@@ -28,7 +28,7 @@ To build it yourself, see [Run it](#run-it).
 ## What it does
 
 - Create a site with a name, a folder, WordPress, PHP, and optionally a `.local` domain and HTTPS.
-- Start, stop and delete sites; open the site or `wp-admin` in your browser.
+- Start, stop and delete sites; open a site or WP Admin inside siterun, with back, forward, reload and a browser fallback.
 - See the site's WordPress version, PHP version, port, admin user and password.
 - No account, no telemetry, no analytics, no install id.
 - Change PHP, WordPress, the domain, HTTPS, admin email and debugging flags.
@@ -37,6 +37,7 @@ To build it yourself, see [Run it](#run-it).
 - Browse the database, inspect rows and run SQL. Read-only by default; write mode stops the site, saves a backup first, and asks before destructive changes.
 - Run WP-CLI commands against a site.
 - Open the site folder or a terminal there.
+- Clear the screen to a quiet pixel view of the siterun mark.
 - Light and dark themes built on the WordPress design system.
 
 ## Where everything lives
@@ -212,7 +213,7 @@ Its data lives in the app's folder:
 
 ## Privacy
 
-No account. No telemetry. No analytics. No AI. No sync. No remote previews.
+No account. No telemetry. No analytics. No AI. No sync. No hosted previews.
 
 There's no usage-count code, no installation id, no analytics endpoint and no preference to turn one on. Nothing is sent in the background. The only network requests are the ones needed for something you do in the app.
 
@@ -231,7 +232,7 @@ Blueprints from a file, folder or zip never leave the machine. WordPress can mak
 - The engine is built on Automattic's local WordPress tooling. Bringing in an upstream change means copying it into `engine/` and rebuilding.
 - Updates are a check and a download link, not an in-place update.
 - The macOS build is arm64 only; there is no Intel build yet.
-- Sites open in your browser. There is no embedded preview yet.
+- The in-app preview is for localhost sites. Custom domains and HTTPS still open in your browser.
 - I've only run siterun on macOS, so the Windows and Linux builds are untested.
 - The first launch prepares the shared runtime, so it takes longer than every launch after it.
 

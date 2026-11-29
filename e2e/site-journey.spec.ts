@@ -21,8 +21,13 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 
 	const name = `siterun E2E ${ randomUUID().slice( 0, 8 ) }`;
 	const backup = path.join( os.tmpdir(), `siterun-e2e-${ Date.now() }.zip` );
+	const userDataDir = process.env.SITERUN_E2E_USER_DATA;
 	const app = await electron.launch( {
-		args: [ '.', '--no-sandbox' ],
+		args: [
+			'.',
+			'--no-sandbox',
+			...( userDataDir ? [ `--user-data-dir=${ userDataDir }` ] : [] )
+		],
 		cwd: path.dirname( __dirname ),
 		env: { ...process.env, NODE_ENV: 'production' }
 	} );
@@ -54,6 +59,32 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 		await expect( page.getByRole( 'button', { name: 'Start site' } ).first() ).toBeVisible();
 		await page.getByRole( 'button', { name: 'Start site' } ).first().click();
 		await expect( page.getByRole( 'button', { name: 'Stop site' } ) ).toBeVisible();
+
+		// The quiet view replaces the site details, and Escape brings them back.
+		await page.getByRole( 'button', { name: 'Clear the screen' } ).click();
+		await expect( page.getByText( 'Less to look at. More to make.' ) ).toBeVisible();
+		await expect( page.getByText( 'At a glance', { exact: true } ) ).toBeHidden();
+		await page.waitForTimeout( 1200 );
+
+		await page.evaluate( () => window.studio.setPreferences( { theme: 'light' } ) );
+		await page.waitForTimeout( 300 );
+		await page.screenshot( { path: 'test-results/quiet-view-light.png', fullPage: true } );
+		await page.evaluate( () => window.studio.setPreferences( { theme: 'dark' } ) );
+		await page.waitForTimeout( 300 );
+		await page.screenshot( { path: 'test-results/quiet-view-dark.png', fullPage: true } );
+		await page.evaluate( () => window.studio.setPreferences( { theme: 'system' } ) );
+
+		await page.keyboard.press( 'Escape' );
+		await expect( page.getByText( 'At a glance', { exact: true } ) ).toBeVisible();
+
+		// The preview takes over the window, with a real address bar.
+		await page.getByRole( 'button', { name: 'Open site' } ).click();
+		const previewAddress = page.getByRole( 'textbox', { name: 'Site address' } );
+		await expect( previewAddress ).toHaveValue( /^http:\/\/localhost:\d+/ );
+		await expect( page.getByText( 'Loading the site…' ) ).toBeHidden( { timeout: 60_000 } );
+		await page.screenshot( { path: 'test-results/preview-light.png' } );
+		await page.getByRole( 'button', { name: 'Close preview' } ).click();
+		await expect( page.getByRole( 'heading', { name } ) ).toBeVisible();
 
 		// Database: browse, then write behind the backup gate.
 		await page.getByRole( 'button', { name: 'Stop site' } ).click();

@@ -13,6 +13,13 @@ export const IPC = {
 	siteOpen: 'sites:open',
 	siteReveal: 'sites:reveal',
 	siteTerminal: 'sites:terminal',
+	previewOpen: 'preview:open',
+	previewClose: 'preview:close',
+	previewGet: 'preview:get',
+	previewBack: 'preview:back',
+	previewForward: 'preview:forward',
+	previewReload: 'preview:reload',
+	previewBounds: 'preview:bounds',
 	wpCli: 'wp:run',
 	folder: 'dialog:folder',
 	backupFile: 'dialog:backup',
@@ -38,5 +45,6 @@ export const IPC = {
 	sitesChanged: 'event:sites-changed',
 	progress: 'event:progress',
 	preferencesChanged: 'event:preferences-changed',
-	menuCommand: 'event:menu-command'
+	menuCommand: 'event:menu-command',
+	previewState: 'event:preview-state'
 } as const;

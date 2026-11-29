@@ -1,0 +1,102 @@
+.quiet-view {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: var(--wpds-dimension-gap-lg);
+	min-height: 60vh;
+	padding-block: var(--wpds-dimension-padding-3xl);
+	text-align: center;
+	animation: quiet-view-in 240ms ease-out both;
+}
+
+.quiet-art {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--wpds-dimension-gap-md);
+}
+
+.quiet-mark {
+	width: min(360px, 60vw);
+	height: auto;
+	color: var(--wpds-color-foreground-interactive-brand);
+	animation: quiet-mark-breathe 6s ease-in-out 1s infinite;
+}
+
+.quiet-mark rect {
+	fill: currentColor;
+	opacity: 0;
+	transform: scale(0.4);
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: quiet-pixel-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+	animation-delay: var(--pixel-delay);
+}
+
+.quiet-wordmark {
+	font-size: var(--wpds-typography-font-size-2xl);
+	opacity: 0;
+	animation: quiet-fade-in 320ms ease-out 520ms forwards;
+}
+
+.quiet-quote {
+	max-width: 22em;
+	color: var(--wpds-color-foreground-content-neutral-weak);
+	text-wrap: balance;
+	opacity: 0;
+	animation: quiet-fade-in 320ms ease-out 640ms forwards;
+}
+
+.quiet-view > button {
+	margin-block-start: var(--wpds-dimension-gap-sm);
+	opacity: 0;
+	animation: quiet-fade-in 320ms ease-out 760ms forwards;
+}
+
+@keyframes quiet-view-in {
+	from {
+		opacity: 0;
+		transform: scale(0.995);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+@keyframes quiet-pixel-in {
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+@keyframes quiet-mark-breathe {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.82;
+	}
+}
+
+@keyframes quiet-fade-in {
+	to {
+		opacity: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.quiet-view,
+	.quiet-mark,
+	.quiet-mark rect,
+	.quiet-wordmark,
+	.quiet-quote,
+	.quiet-view > button {
+		animation: none;
+		opacity: 1;
+		transform: none;
+	}
+}

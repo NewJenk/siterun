@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { __, sprintf } from '@wordpress/i18n';
 import { Button, Notice, Spinner, Stack, Text } from '@wordpress/ui';
 import { SiterunWordmark } from './components/SiterunWordmark';
+import type { PreviewState } from '@shared/preview';
 import type {
 	CreateSiteParams,
 	ExportMode,
@@ -21,6 +22,7 @@ import { ExportDialog } from './components/ExportDialog';
 import { PreferencesDialog } from './components/PreferencesDialog';
 import { RestoreDialog } from './components/RestoreDialog';
 import { SitePage } from './components/SitePage';
+import { PreviewChrome } from './features/site-preview/PreviewChrome';
 import { SiteSettingsDialog } from './components/SiteSettingsDialog';
 import { SitesSidebar } from './components/SitesSidebar';
 import { useToast } from './components/ToastStack';
@@ -88,6 +90,9 @@ export function App() {
 	const [ selectedId, setSelectedId ] = useState< string | null >( null );
 	const [ pendingSiteId, setPendingSiteId ] = useState< string | null >( null );
 	const [ dialog, setDialog ] = useState< Dialog | null >( null );
+	const [ preview, setPreview ] = useState< { siteId: string; state: PreviewState } | null >(
+		null
+	);
 	const [ versions, setVersions ] = useState< VersionOption[] >( [] );
 	const [ updateAvailable, setUpdateAvailable ] = useState< UpdateInfo | null >( null );
 	const checkedForUpdates = useRef( false );
@@ -136,11 +141,17 @@ export function App() {
 	}, [ sites, selectedId, preferences?.lastSiteId, pendingSiteId ] );
 
 	useEffect( () => {
+		if ( preview ) {
+			return;
+		}
 		document.title = selected ? `${ selected.name } — siterun` : 'siterun';
-	}, [ selected ] );
+	}, [ selected, preview ] );
 
 	useEffect( () => {
 		return window.studio.onMenuCommand( ( command ) => {
+			if ( preview ) {
+				return;
+			}
 			if ( command === 'new-site' ) {
 				setDialog( { kind: 'create', source: 'blank' } );
 			} else if ( command === 'settings' ) {
@@ -149,7 +160,7 @@ export function App() {
 				setDialog( { kind: 'about' } );
 			}
 		} );
-	}, [] );
+	}, [ preview ] );
 
 	// The version list is needed by both dialogs.
 	useEffect( () => {
@@ -268,13 +279,62 @@ export function App() {
 		void attempt( () => window.studio.copyText( value ), label );
 	};
 
-	const open = ( site: Site, destination: 'site' | 'admin' ) => {
+	const openInBrowser = ( site: Site, destination: 'site' | 'admin' ) => {
 		void attempt( () => window.studio.openSite( site.id, destination ) );
 	};
+
+	const openPreview = ( site: Site, destination: 'site' | 'admin' ) => {
+		void attempt( async () => {
+			if ( ! site.running ) {
+				await window.studio.startSite( site.id );
+				await refresh();
+			}
+			const state = await window.studio.openPreview( site.id, destination );
+			setDialog( null );
+			setPreview( { siteId: site.id, state } );
+		} );
+	};
+
+	const closePreview = useCallback( () => {
+		setPreview( null );
+		void window.studio.closePreview();
+	}, [] );
+
+	const startPreviewSite = ( site: Site ) => {
+		void attempt( async () => {
+			await window.studio.startSite( site.id );
+			await refresh();
+			await window.studio.previewReload();
+		} );
+	};
+
+	useEffect( () => {
+		if ( preview && ! sites.some( ( site ) => site.id === preview.siteId ) ) {
+			closePreview();
+		}
+	}, [ sites, preview, closePreview ] );
 
 	const dialogSite = ( id: string ) => sites.find( ( site ) => site.id === id ) ?? null;
 	const busyFor = ( site: Site ) => ( busy?.siteId === site.id ? busy : null );
 	const preference = preferences?.theme ?? 'system';
+
+	if ( preview ) {
+		const previewSite = sites.find( ( site ) => site.id === preview.siteId );
+		if ( previewSite ) {
+			return (
+				<AppTheme preference={ preference }>
+					<div className="app-root">
+						<PreviewChrome
+							site={ previewSite }
+							initialState={ preview.state }
+							onClose={ closePreview }
+							onStart={ () => startPreviewSite( previewSite ) }
+						/>
+					</div>
+				</AppTheme>
+			);
+		}
+	}
 
 	let workspace: ReactNode = null;
 	if ( sites.length === 0 ) {
@@ -298,7 +358,8 @@ export function App() {
 				onWpCli={ () => setDialog( { kind: 'wp-cli', siteId: selected.id } ) }
 				onDelete={ () => setDialog( { kind: 'delete', siteId: selected.id } ) }
 				onDatabase={ ( tab ) => setDialog( { kind: 'database', tab } ) }
-				onOpen={ ( destination ) => open( selected, destination ) }
+				onPreview={ ( destination ) => openPreview( selected, destination ) }
+				onOpenInBrowser={ ( destination ) => openInBrowser( selected, destination ) }
 				onReveal={ () => void attempt( () => window.studio.revealSite( selected.id ) ) }
 				onTerminal={ () => void attempt( () => window.studio.openTerminal( selected.id ) ) }
 				onCopy={ copy }

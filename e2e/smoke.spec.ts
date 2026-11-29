@@ -4,8 +4,13 @@ import { _electron as electron, expect, test, type ElectronApplication, type Pag
 const root = path.dirname( __dirname );
 
 async function launch(): Promise< { app: ElectronApplication; page: Page } > {
+	const userDataDir = process.env.SITERUN_E2E_USER_DATA;
 	const app = await electron.launch( {
-		args: [ '.', '--no-sandbox' ],
+		args: [
+			'.',
+			'--no-sandbox',
+			...( userDataDir ? [ `--user-data-dir=${ userDataDir }` ] : [] )
+		],
 		cwd: root,
 		env: { ...process.env, NODE_ENV: 'production' }
 	} );

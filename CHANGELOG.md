@@ -2,6 +2,13 @@
 
 Every user-visible change goes here. Keep the newest entry first and say what changed for the person using the app, not which files moved.
 
+## Unreleased
+
+### Added
+
+- **An in-app site preview.** Open a site or WP Admin inside siterun, with back, forward, reload, an address bar and a close button. External links open in your browser. The preview is for localhost sites for now.
+- **A quiet view.** Clear the screen to a pixel-art siterun mark and one line: "Less to look at. More to make." Escape, or the same button, brings the details back.
+
 ## 0.1.1 — 2026-11-24
 
 ### Changed
