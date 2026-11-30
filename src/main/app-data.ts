@@ -1,6 +1,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { app } from 'electron';
+import { isDefaultUserDataPath } from './app-data-paths';
 import { log } from './log';
 
 // Folders earlier builds used. The capitalised Siterun folder is only reachable
@@ -27,12 +28,16 @@ async function exists( candidate: string ): Promise< boolean > {
  */
 export async function migrateAppData(): Promise< void > {
 	const target = app.getPath( 'userData' );
+	const appData = app.getPath( 'appData' );
 	await fs.mkdir( target, { recursive: true } );
 	let moved = false;
 
 	for ( const name of PREVIOUS_APP_NAMES ) {
-		const previous = path.join( app.getPath( 'appData' ), name );
+		const previous = path.join( appData, name );
 		if ( path.resolve( previous ) === path.resolve( target ) ) {
+			continue;
+		}
+		if ( isDefaultUserDataPath( previous, appData, app.getName() ) ) {
 			continue;
 		}
 		if (

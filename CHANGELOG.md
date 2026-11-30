@@ -2,7 +2,7 @@
 
 Every user-visible change goes here. Keep the newest entry first and say what changed for the person using the app, not which files moved.
 
-## 0.2.0 — 2026-11-29
+## 0.2.0 — 2026-11-30
 
 ### Added
 
@@ -17,6 +17,7 @@ Every user-visible change goes here. Keep the newest entry first and say what ch
 
 - **Show siterun.** Closing the last window on macOS left the app running with no visible way back. The app menu now has Show siterun, and dock activation and a second launch use the same path.
 - **Menu commands with the window closed.** New Site, Settings and About siterun now reopen the window and show their dialog, rather than doing nothing while the app stayed running.
+- **A separate data folder.** Launching with a custom `--user-data-dir` no longer moves the real app's preferences and logs into it.
 - **Busy ports.** If the site's recorded port is already held by an old PHP server or another app, the site moves to the next free port, updates its URL and says which port it used.
 - **The Database and Backups cards** no longer stretch to the height of the site grid; they size to their content.
 
