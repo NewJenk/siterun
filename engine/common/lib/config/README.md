@@ -1,6 +1,6 @@
 # Engine config
 
-`config.json` in the app's engine folder (`engine/config.json` under the app's application-support folder) is the one config file the engine reads and writes. `STUDIO_CONFIG_DIR` puts it somewhere else, which is how the app keeps its data out of a shared home folder.
+`config.json` in the app's engine folder (`engine/config.json` under the app's application-support folder) is the one config file the engine reads and writes. `SITERUN_CONFIG_DIR` puts it somewhere else, which is how the app keeps its data out of a shared home folder.
 
 ## Reading and writing
 

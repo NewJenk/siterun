@@ -75,7 +75,7 @@ function UpdateBanner( { update }: { update: UpdateInfo } ) {
 					variant="outline"
 					tone="neutral"
 					size="compact"
-					onClick={ () => void window.studio.openExternal( update.url ) }
+					onClick={ () => void window.siterun.openExternal( update.url ) }
 				>
 					{ __( 'Download', 'siterun' ) }
 				</Button>
@@ -158,7 +158,7 @@ export function App() {
 	}, [ selected, preview ] );
 
 	useEffect( () => {
-		const off = window.studio.onMenuCommand( ( command ) => {
+		const off = window.siterun.onMenuCommand( ( command ) => {
 			if ( preview ) {
 				return;
 			}
@@ -170,7 +170,7 @@ export function App() {
 				setDialog( { kind: 'about' } );
 			}
 		} );
-		void window.studio.rendererReady();
+		void window.siterun.rendererReady();
 		return off;
 	}, [ preview ] );
 
@@ -180,7 +180,7 @@ export function App() {
 			return;
 		}
 		let alive = true;
-		void window.studio.getWordPressVersions().then( ( next ) => {
+		void window.siterun.getWordPressVersions().then( ( next ) => {
 			if ( alive ) {
 				setVersions( next );
 			}
@@ -195,7 +195,7 @@ export function App() {
 			return;
 		}
 		checkedForUpdates.current = true;
-		void window.studio
+		void window.siterun
 			.checkForUpdates()
 			.then( setUpdateAvailable )
 			.catch( () => undefined );
@@ -209,7 +209,7 @@ export function App() {
 
 	const create = ( params: CreateSiteParams ) => {
 		void attempt( async () => {
-			const site = await window.studio.createSite( params );
+			const site = await window.siterun.createSite( params );
 			await refresh();
 			setPendingSiteId( site.id );
 			void update( { lastSiteId: site.id } ).catch( () => undefined );
@@ -220,21 +220,21 @@ export function App() {
 
 	const start = ( site: Site ) => {
 		void attempt( async () => {
-			await window.studio.startSite( site.id );
+			await window.siterun.startSite( site.id );
 			await refresh();
 		}, sprintf( /* translators: %s: site name. */ __( '%s is running.', 'siterun' ), site.name ) );
 	};
 
 	const stop = ( site: Site ) => {
 		void attempt( async () => {
-			await window.studio.stopSite( site.id );
+			await window.siterun.stopSite( site.id );
 			await refresh();
 		}, sprintf( /* translators: %s: site name. */ __( '%s is stopped.', 'siterun' ), site.name ) );
 	};
 
 	const remove = ( site: Site, deleteFiles: boolean ) => {
 		void attempt( async () => {
-			const result = await window.studio.deleteSite( site.id, deleteFiles );
+			const result = await window.siterun.deleteSite( site.id, deleteFiles );
 			setDialog( null );
 			setPendingSiteId( null );
 			setSelectedId( null );
@@ -252,7 +252,7 @@ export function App() {
 
 	const saveSettings = ( site: Site, patch: SiteSettingsPatch ) => {
 		void attempt( async () => {
-			await window.studio.updateSite( site.id, patch );
+			await window.siterun.updateSite( site.id, patch );
 			setDialog( null );
 			await refresh();
 		}, __( 'Settings saved.', 'siterun' ) );
@@ -260,7 +260,7 @@ export function App() {
 
 	const saveCredentials = ( site: Site, username: string, password: string ) => {
 		void attempt( async () => {
-			await window.studio.updateSite( site.id, {
+			await window.siterun.updateSite( site.id, {
 				adminUsername: username,
 				adminPassword: password
 			} );
@@ -273,13 +273,13 @@ export function App() {
 		void attempt( async () => {
 			const trimmed = site.path.replace( /[\\/]+$/, '' );
 			const separator = Math.max( trimmed.lastIndexOf( '/' ), trimmed.lastIndexOf( '\\' ) );
-			const folder = await window.studio.chooseFolder(
+			const folder = await window.siterun.chooseFolder(
 				separator > 0 ? trimmed.slice( 0, separator ) : null
 			);
 			if ( ! folder ) {
 				return;
 			}
-			const result = await window.studio.locateSite( site.id, folder );
+			const result = await window.siterun.locateSite( site.id, folder );
 			await refresh();
 			toast(
 				result.relinked === 1
@@ -296,13 +296,13 @@ export function App() {
 
 	const exportSite = ( site: Site, mode: ExportMode ) => {
 		void attempt( async () => {
-			const destination = await window.studio.chooseExportDestination(
+			const destination = await window.siterun.chooseExportDestination(
 				`${ slugify( site.name ) }.zip`
 			);
 			if ( ! destination ) {
 				return;
 			}
-			await window.studio.exportSite( { siteId: site.id, mode, destination } );
+			await window.siterun.exportSite( { siteId: site.id, mode, destination } );
 			setDialog( null );
 			toast(
 				sprintf(
@@ -317,27 +317,27 @@ export function App() {
 
 	const restore = ( site: Site, backupPath: string ) => {
 		void attempt( async () => {
-			await window.studio.importSite( site.id, backupPath );
+			await window.siterun.importSite( site.id, backupPath );
 			setDialog( null );
 			await refresh();
 		}, __( 'The backup was restored.', 'siterun' ) );
 	};
 
 	const copy = ( value: string, label: string ) => {
-		void attempt( () => window.studio.copyText( value ), label );
+		void attempt( () => window.siterun.copyText( value ), label );
 	};
 
 	const openInBrowser = ( site: Site, destination: 'site' | 'admin' ) => {
-		void attempt( () => window.studio.openSite( site.id, destination ) );
+		void attempt( () => window.siterun.openSite( site.id, destination ) );
 	};
 
 	const openPreview = ( site: Site, destination: 'site' | 'admin' ) => {
 		void attempt( async () => {
 			if ( ! site.running ) {
-				await window.studio.startSite( site.id );
+				await window.siterun.startSite( site.id );
 				await refresh();
 			}
-			const state = await window.studio.openPreview( site.id, destination );
+			const state = await window.siterun.openPreview( site.id, destination );
 			setDialog( null );
 			setPreview( { siteId: site.id, state } );
 		} );
@@ -345,14 +345,14 @@ export function App() {
 
 	const closePreview = useCallback( () => {
 		setPreview( null );
-		void window.studio.closePreview();
+		void window.siterun.closePreview();
 	}, [] );
 
 	const startPreviewSite = ( site: Site ) => {
 		void attempt( async () => {
-			await window.studio.startSite( site.id );
+			await window.siterun.startSite( site.id );
 			await refresh();
-			await window.studio.previewReload();
+			await window.siterun.previewReload();
 		} );
 	};
 
@@ -416,8 +416,8 @@ export function App() {
 				onDatabase={ ( tab ) => setDialog( { kind: 'database', tab } ) }
 				onPreview={ ( destination ) => openPreview( selected, destination ) }
 				onOpenInBrowser={ ( destination ) => openInBrowser( selected, destination ) }
-				onReveal={ () => void attempt( () => window.studio.revealSite( selected.id ) ) }
-				onTerminal={ () => void attempt( () => window.studio.openTerminal( selected.id ) ) }
+				onReveal={ () => void attempt( () => window.siterun.revealSite( selected.id ) ) }
+				onTerminal={ () => void attempt( () => window.siterun.openTerminal( selected.id ) ) }
 				onCopy={ copy }
 			/>
 		);
@@ -510,9 +510,9 @@ export function App() {
 					versions={ versions }
 					onCreate={ create }
 					onClose={ () => setDialog( null ) }
-					onPickParent={ ( initial ) => window.studio.chooseFolder( initial ) }
-					onPickBlueprintFile={ () => window.studio.chooseBlueprintFile() }
-					onPickBackup={ () => window.studio.chooseBackupFile() }
+					onPickParent={ ( initial ) => window.siterun.chooseFolder( initial ) }
+					onPickBlueprintFile={ () => window.siterun.chooseBlueprintFile() }
+					onPickBackup={ () => window.siterun.chooseBackupFile() }
 				/>
 
 				<PreferencesDialog
@@ -522,7 +522,7 @@ export function App() {
 					onChange={ ( patch ) =>
 						void update( patch ).catch( ( error ) => toast( messageFrom( error ), 'error' ) )
 					}
-					onPickFolder={ ( initial ) => window.studio.chooseFolder( initial ) }
+					onPickFolder={ ( initial ) => window.siterun.chooseFolder( initial ) }
 				/>
 
 				{ dialog?.kind === 'site-settings' && dialogSite( dialog.siteId ) ? (
@@ -598,7 +598,7 @@ export function App() {
 							}
 						} }
 						onClose={ () => setDialog( null ) }
-						onPickBackup={ () => window.studio.chooseBackupFile() }
+						onPickBackup={ () => window.siterun.chooseBackupFile() }
 					/>
 				) : null }
 
@@ -606,7 +606,7 @@ export function App() {
 					<WpCliDialog
 						site={ dialogSite( dialog.siteId ) }
 						open
-						onRun={ ( args ) => window.studio.runWpCli( dialog.siteId, args ) }
+						onRun={ ( args ) => window.siterun.runWpCli( dialog.siteId, args ) }
 						onClose={ () => setDialog( null ) }
 					/>
 				) : null }

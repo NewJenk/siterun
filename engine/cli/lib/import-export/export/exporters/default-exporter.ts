@@ -2,19 +2,19 @@ import fs from 'fs';
 import fsPromises from 'fs/promises';
 import os from 'os';
 import path from 'path';
-import { ARCHIVER_OPTIONS, DEFAULT_PHP_VERSION } from '@studio/common/constants';
-import { generateBackupFilename } from '@studio/common/lib/generate-backup-filename';
-import { createExportErrorPayload, ExportEvents } from '@studio/common/lib/import-export-events';
+import { ARCHIVER_OPTIONS, DEFAULT_PHP_VERSION } from '@siterun/common/constants';
+import { generateBackupFilename } from '@siterun/common/lib/generate-backup-filename';
+import { createExportErrorPayload, ExportEvents } from '@siterun/common/lib/import-export-events';
 import {
 	LEGACY_MU_PLUGIN_FILENAMES,
-	STUDIO_ERROR_LOG_FILENAME,
-	STUDIO_LOADER_MU_PLUGIN_FILENAME,
-} from '@studio/common/lib/mu-plugins';
-import { parseJsonFromPhpOutput } from '@studio/common/lib/php-output-parser';
+	SITERUN_ERROR_LOG_FILENAME,
+	SITERUN_LOADER_MU_PLUGIN_FILENAME,
+} from '@siterun/common/lib/mu-plugins';
+import { parseJsonFromPhpOutput } from '@siterun/common/lib/php-output-parser';
 import {
 	hasDefaultDbBlock,
 	removeDbConstants,
-} from '@studio/common/lib/remove-default-db-constants';
+} from '@siterun/common/lib/remove-default-db-constants';
 import { __, sprintf } from '@wordpress/i18n';
 import { Archiver, TarArchive, ZipArchive, type ZipEntryData } from 'archiver';
 import { glob } from 'glob';
@@ -26,15 +26,15 @@ import { ensureSqliteIntegrationForImportedSite } from 'cli/lib/sqlite-integrati
 import { LoggerError } from 'cli/logger';
 import { ImportExportEventEmitter } from '../../events';
 import { exportDatabaseToFile, exportDatabaseToMultipleFiles } from '../export-database';
-import { stripStudioWpConfigConstants } from '../strip-studio-wp-config-constants';
+import { stripSiterunWpConfigConstants } from '../strip-siterun-wp-config-constants';
 import {
 	ExportOptions,
 	BackupContents,
 	Exporter,
-	StudioJson,
-	StudioJsonPluginOrTheme,
+	SiterunJson,
+	SiterunJsonPluginOrTheme,
 } from '../types';
-import type { ConfigSite } from '@studio/common/lib/config/schema';
+import type { ConfigSite } from '@siterun/common/lib/config/schema';
 
 const prefixedLegacyMuPluginNames = LEGACY_MU_PLUGIN_FILENAMES.map(
 	( name ) => `wp-content/mu-plugins/${ name }`
@@ -52,9 +52,10 @@ export class DefaultExporter extends ImportExportEventEmitter implements Exporte
 			'wp-content/db.php',
 			'wp-content/debug.log',
 			'wp-content/cache',
-			`wp-content/${ STUDIO_ERROR_LOG_FILENAME }`,
+			`wp-content/${ SITERUN_ERROR_LOG_FILENAME }`,
+			'wp-content/studio-error.log',
 			...prefixedLegacyMuPluginNames,
-			`wp-content/mu-plugins/${ STUDIO_LOADER_MU_PLUGIN_FILENAME }`,
+			`wp-content/mu-plugins/${ SITERUN_LOADER_MU_PLUGIN_FILENAME }`,
 		];
 		const normalizedPath = path.normalize( pathToCheck );
 
@@ -132,8 +133,8 @@ export class DefaultExporter extends ImportExportEventEmitter implements Exporte
 			this.addWpConfig();
 			await this.addWpContent();
 			await this.addDatabase();
-			const studioJsonPath = await this.createStudioJsonFile();
-			this.archiveBuilder.file( studioJsonPath, { name: 'meta.json' } );
+			const siterunJsonPath = await this.createSiterunJsonFile();
+			this.archiveBuilder.file( siterunJsonPath, { name: 'meta.json' } );
 			await this.archiveBuilder.finalize();
 			this.emit( ExportEvents.BACKUP_CREATE_COMPLETE );
 			await archiveClosedPromise;
@@ -188,8 +189,8 @@ export class DefaultExporter extends ImportExportEventEmitter implements Exporte
 				const modifiedContent = removeDbConstants( content );
 				fs.writeFileSync( wpConfigPath, modifiedContent, 'utf-8' );
 			}
-			if ( this.options.stripStudioWpConfigConstants ) {
-				const archivedContent = stripStudioWpConfigConstants(
+			if ( this.options.stripSiterunWpConfigConstants ) {
+				const archivedContent = stripSiterunWpConfigConstants(
 					fs.readFileSync( wpConfigPath, 'utf-8' )
 				);
 				this.archiveBuilder.append( archivedContent, { name: 'wp-config.php' } );
@@ -304,7 +305,7 @@ export class DefaultExporter extends ImportExportEventEmitter implements Exporte
 		await ensureSqliteIntegrationForImportedSite( this.options.site );
 
 		this.emit( ExportEvents.DATABASE_EXPORT_START );
-		const tmpFolder = await fsPromises.mkdtemp( path.join( os.tmpdir(), 'studio_export' ) );
+		const tmpFolder = await fsPromises.mkdtemp( path.join( os.tmpdir(), 'siterun_export' ) );
 
 		if ( this.options.splitDatabaseDumpByTable ) {
 			const sqlFiles = await exportDatabaseToMultipleFiles( this.options.site, tmpFolder );
@@ -331,9 +332,9 @@ export class DefaultExporter extends ImportExportEventEmitter implements Exporte
 		}
 	}
 
-	private async createStudioJsonFile(): Promise< string > {
+	private async createSiterunJsonFile(): Promise< string > {
 		const wpVersion = await getWordPressVersionFromInstallation( this.options.site.path );
-		const studioJson: StudioJson = {
+		const siterunJson: SiterunJson = {
 			siteUrl: getSiteUrl( this.options.site ),
 			phpVersion: this.options.phpVersion,
 			wordpressVersion: wpVersion ? wpVersion : '',
@@ -346,23 +347,23 @@ export class DefaultExporter extends ImportExportEventEmitter implements Exporte
 			this.getSiteThemes( this.options.site ),
 		] );
 
-		studioJson.plugins = this.options.ignoreFilter
+		siterunJson.plugins = this.options.ignoreFilter
 			? plugins.filter(
-					( p: StudioJsonPluginOrTheme ) =>
+					( p: SiterunJsonPluginOrTheme ) =>
 						! this.options.ignoreFilter!.ignores( `wp-content/plugins/${ p.name }` )
 			  )
 			: plugins;
-		studioJson.themes = this.options.ignoreFilter
+		siterunJson.themes = this.options.ignoreFilter
 			? themes.filter(
-					( t: StudioJsonPluginOrTheme ) =>
+					( t: SiterunJsonPluginOrTheme ) =>
 						! this.options.ignoreFilter!.ignores( `wp-content/themes/${ t.name }` )
 			  )
 			: themes;
 
-		const tempDir = await fsPromises.mkdtemp( path.join( os.tmpdir(), 'studio-export-' ) );
-		const studioJsonPath = path.join( tempDir, 'meta.json' );
-		await fsPromises.writeFile( studioJsonPath, JSON.stringify( studioJson, null, 2 ) );
-		return studioJsonPath;
+		const tempDir = await fsPromises.mkdtemp( path.join( os.tmpdir(), 'siterun-export-' ) );
+		const siterunJsonPath = path.join( tempDir, 'meta.json' );
+		await fsPromises.writeFile( siterunJsonPath, JSON.stringify( siterunJson, null, 2 ) );
+		return siterunJsonPath;
 	}
 
 	private async getSitePlugins( site: ConfigSite ) {

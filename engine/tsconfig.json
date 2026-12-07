@@ -17,13 +17,13 @@
 			"cli/*": [
 				"./cli/*"
 			],
-			"@studio/common/*": [
+			"@siterun/common/*": [
 				"./common/*"
 			],
-			"@studio/blueprints": [
+			"@siterun/blueprints": [
 				"./blueprints/index.ts"
 			],
-			"@studio/blueprints/*": [
+			"@siterun/blueprints/*": [
 				"./blueprints/*"
 			],
 			"@wp-playground/blueprints/blueprint-schema-validator": [

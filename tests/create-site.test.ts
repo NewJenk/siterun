@@ -18,7 +18,7 @@ test( 'slugify keeps a name readable and safe for a folder', () => {
 
 test( 'joinPath keeps the separator the parent uses', () => {
 	assert.equal( joinPath( '/Users/sam/siterun/', 'acme' ), '/Users/sam/siterun/acme' );
-	assert.equal( joinPath( 'C:\\Users\\sam\\Studio', 'acme' ), 'C:\\Users\\sam\\Studio\\acme' );
+	assert.equal( joinPath( 'C:\\Users\\sam\\siterun', 'acme' ), 'C:\\Users\\sam\\siterun\\acme' );
 } );
 
 test( 'proposedSitePath does not reuse a folder', () => {

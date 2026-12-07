@@ -1,9 +1,9 @@
 import os from 'node:os';
 import { parse as parsePath } from 'node:path';
-import { resolveSupportedPhpVersion } from '@studio/common/lib/php-binary-metadata';
+import { resolveSupportedPhpVersion } from '@siterun/common/lib/php-binary-metadata';
 import { __, sprintf } from '@wordpress/i18n';
 import { LoggerError } from 'cli/logger';
-import type { SupportedPHPVersion } from '@studio/common/types/php-versions';
+import type { SupportedPHPVersion } from '@siterun/common/types/php-versions';
 
 export function validatePhpVersion( rawPhpVersion: string ): SupportedPHPVersion {
 	try {

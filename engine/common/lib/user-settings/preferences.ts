@@ -1,5 +1,5 @@
 /**
- * Preference values shared by every Studio front end. They all read the same
+ * Preference values shared by every siterun front end. They all read the same
  * config file, so the accepted values and their defaults are stated once here.
  */
 

@@ -1,7 +1,7 @@
 import path from 'path';
-import { extractZip } from '@studio/common/lib/extract-zip';
-import { pathExists } from '@studio/common/lib/fs-utils';
-import { WP_LOCALES } from '@studio/common/lib/wp-locales';
+import { extractZip } from '@siterun/common/lib/extract-zip';
+import { pathExists } from '@siterun/common/lib/fs-utils';
+import { WP_LOCALES } from '@siterun/common/lib/wp-locales';
 import { getLanguagePacksPath } from 'cli/lib/dependency-management/paths';
 
 /**

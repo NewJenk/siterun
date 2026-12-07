@@ -1,6 +1,6 @@
 import path from 'node:path';
-import { updateConfig } from '@studio/common/lib/config/store';
-import { arePathsEqual, isWordPressDirectory } from '@studio/common/lib/fs-utils';
+import { updateConfig } from '@siterun/common/lib/config/store';
+import { arePathsEqual, isWordPressDirectory } from '@siterun/common/lib/fs-utils';
 import { __ } from '@wordpress/i18n';
 import { Logger, LoggerError } from 'cli/logger';
 import type { builder } from 'cli/commands/site/relink.command';

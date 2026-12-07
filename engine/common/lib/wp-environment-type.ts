@@ -15,7 +15,7 @@ export type WpEnvironmentType = z.infer< typeof wpEnvironmentTypeSchema >;
 
 export const WP_ENVIRONMENT_TYPES = wpEnvironmentTypeSchema.options;
 
-// Studio's loader mu-plugin falls back to "local" for sites whose wp-config.php
+// siterun's loader mu-plugin falls back to "local" for sites whose wp-config.php
 // doesn't define the constant, so unset sites behave as local today.
 export function getWpEnvironmentType( site: {
 	environmentType?: WpEnvironmentType;

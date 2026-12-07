@@ -1,5 +1,5 @@
 /**
- * WordPress locale codes for all non-English locales supported by Studio.
+ * WordPress locale codes for all non-English locales supported by siterun.
  * Used for downloading and installing WordPress core language packs.
  */
 export const WP_LOCALES = [

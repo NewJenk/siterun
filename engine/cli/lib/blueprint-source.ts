@@ -1,5 +1,5 @@
-import { openBlueprint } from '@studio/blueprints/node';
-import { isNetworkError } from '@studio/common/lib/network-utils';
+import { openBlueprint } from '@siterun/blueprints/node';
+import { isNetworkError } from '@siterun/common/lib/network-utils';
 import { __ } from '@wordpress/i18n';
 import { LoggerError } from 'cli/logger';
 

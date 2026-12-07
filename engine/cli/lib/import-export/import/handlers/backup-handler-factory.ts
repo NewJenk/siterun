@@ -1,4 +1,4 @@
-import { isGzipFile } from '@studio/common/lib/archive-format';
+import { isGzipFile } from '@siterun/common/lib/archive-format';
 import { BackupArchiveInfo } from '../types';
 import { BackupHandlerSql } from './backup-handler-sql';
 import { BackupHandlerTarGz } from './backup-handler-tar-gz';

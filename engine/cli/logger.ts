@@ -1,5 +1,5 @@
 import 'cli/lib/picospinner-stderr-patch';
-import { isNetworkError } from '@studio/common/lib/network-utils';
+import { isNetworkError } from '@siterun/common/lib/network-utils';
 import { Spinner } from 'picospinner';
 
 const isIpcMode = Boolean( process.send );

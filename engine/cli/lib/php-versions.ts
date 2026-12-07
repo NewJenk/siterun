@@ -1,4 +1,4 @@
-import { SupportedPHPVersions, type SupportedPHPVersion } from '@studio/common/types/php-versions';
+import { SupportedPHPVersions, type SupportedPHPVersion } from '@siterun/common/types/php-versions';
 import { __, sprintf } from '@wordpress/i18n';
 import { z } from 'zod';
 import { LoggerError } from 'cli/logger';

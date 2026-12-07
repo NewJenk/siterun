@@ -1,7 +1,7 @@
 import { __ } from '@wordpress/i18n';
-import { StudioArgv } from 'cli/types';
+import { SiterunArgv } from 'cli/types';
 
-export const builder = ( yargs: StudioArgv ) => {
+export const builder = ( yargs: SiterunArgv ) => {
 	return yargs.option( 'id', {
 		type: 'string',
 		demandOption: true,
@@ -9,7 +9,7 @@ export const builder = ( yargs: StudioArgv ) => {
 	} );
 };
 
-export const registerCommand = ( yargs: StudioArgv ) => {
+export const registerCommand = ( yargs: SiterunArgv ) => {
 	return yargs.command( {
 		command: 'relink',
 		describe: false,

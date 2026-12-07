@@ -6,10 +6,10 @@ import path from 'path';
 import { writeFile } from 'atomically';
 import semver from 'semver';
 import { getBundledSendmailScriptPath, getPhpBinaryPath } from '../dependency-management/paths';
-import type { SupportedPHPVersion } from '@studio/common/types/php-versions';
+import type { SupportedPHPVersion } from '@siterun/common/types/php-versions';
 
 // Disabled to shrink the attack surface available to PHP code running inside a
-// Studio site. Each entry falls into one of:
+// siterun site. Each entry falls into one of:
 //   - Runtime native-code loading: dl (loads a native extension into the
 //     interpreter — deprecated, unavailable in most SAPIs, never needed by a
 //     real WP workload)
@@ -92,7 +92,7 @@ const PHP_DEFAULT_DISABLED_FUNCTIONS = [
 //   2. The curated macOS extension list in .github/workflows/build-php-cli-binaries.yml.
 //      windows.php.net also ships bz2, com_dotnet, enchant, ffi, gmp, ldap,
 //      odbc, pdo_firebird, pdo_odbc, pdo_pgsql, pgsql, snmp, sysvshm, and
-//      tidy, but Studio doesn't ship those on macOS, so we don't enable them
+//      tidy, but siterun doesn't ship those on macOS, so we don't enable them
 //      on Windows either to keep behavior symmetric.
 // opcache and xdebug are Zend extensions and loaded separately via
 // `zend_extension=` (the latter only when config.enableXdebug is true). On
@@ -164,9 +164,9 @@ function isAscii( value: string ): boolean {
 function getWindowsShortPath( longPath: string ): string {
 	const result = spawnSync(
 		'cmd.exe',
-		[ '/d', '/s', '/c', '"for %I in ("%STUDIO_LONG_PATH%") do @echo %~sI"' ],
+		[ '/d', '/s', '/c', '"for %I in ("%SITERUN_LONG_PATH%") do @echo %~sI"' ],
 		{
-			env: { ...process.env, STUDIO_LONG_PATH: longPath },
+			env: { ...process.env, SITERUN_LONG_PATH: longPath },
 			encoding: 'latin1',
 			timeout: 5_000,
 			windowsHide: true,
@@ -208,7 +208,7 @@ export function getNativePhpIniContents( phpVersion: SupportedPHPVersion ): stri
 		'max_input_vars=10000',
 		'display_errors=1',
 		'display_startup_errors=1',
-		`opcache.cache_id="studio-php${ phpVersion }"`,
+		`opcache.cache_id="siterun-php${ phpVersion }"`,
 		`openssl.cafile="${ caBundlePath }"`,
 		`curl.cainfo="${ caBundlePath }"`,
 	];
@@ -231,7 +231,7 @@ export function getNativePhpIniContents( phpVersion: SupportedPHPVersion ): stri
 
 // Writes php.ini and ca-bundle.crt next to the PHP binary so every invocation
 // of the bundled binary — parent or child — loads the same config. Writes go
-// through `atomically` so concurrent Studio processes (e.g. a CLI invocation
+// through `atomically` so concurrent siterun processes (e.g. a CLI invocation
 // while the daemon is already running) can't expose PHP to a half-written
 // config.
 export async function ensureNativePhpIniFiles( phpVersion: SupportedPHPVersion ): Promise< void > {
@@ -265,7 +265,7 @@ function getOpcacheArgs( workerIndex: number | undefined ): string[] {
 	}
 
 	opcacheSegmentCount += 1;
-	return [ '-d', `opcache.cache_id="studio-${ process.pid }-${ opcacheSegmentCount }"` ];
+	return [ '-d', `opcache.cache_id="siterun-${ process.pid }-${ opcacheSegmentCount }"` ];
 }
 
 type DefaultPhpArgsOptions = {
@@ -274,7 +274,7 @@ type DefaultPhpArgsOptions = {
 	enableXdebug?: boolean;
 	autoPrependFile?: string;
 	workerIndex?: number;
-	// Where the email this PHP process sends is saved; see `@studio/common/sites/site-email`.
+	// Where the email this PHP process sends is saved; see `@siterun/common/sites/site-email`.
 	emailDirectory?: string;
 };
 

@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { match } from '@formatjs/intl-localematcher';
-import { DEFAULT_LOCALE } from '@studio/common/lib/locale';
+import { DEFAULT_LOCALE } from '@siterun/common/lib/locale';
 import { getWpFilesPath } from 'cli/lib/dependency-management/paths';
 import { getAppLocale } from 'cli/lib/i18n';
 

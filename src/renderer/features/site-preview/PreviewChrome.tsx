@@ -64,7 +64,7 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 	const address = splitPreviewAddress( state.url );
 
 	useEffect( () => {
-		const unsubscribe = window.studio.onPreviewState( ( next ) => {
+		const unsubscribe = window.siterun.onPreviewState( ( next ) => {
 			if ( ! next ) {
 				onClose();
 				return;
@@ -74,7 +74,7 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 
 		// The first state can arrive before this component mounts. Ask for it
 		// once so a failed load cannot leave the chrome on a spinner.
-		void window.studio.getPreviewState().then( ( next ) => {
+		void window.siterun.getPreviewState().then( ( next ) => {
 			if ( next ) {
 				setState( next );
 			} else {
@@ -102,10 +102,10 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 			setShowLoginPassword( false );
 			setLoginError( null );
 		}
-		void window.studio.setPreviewOverlay( loginOpen );
+		void window.siterun.setPreviewOverlay( loginOpen );
 		return () => {
 			if ( loginOpen ) {
-				void window.studio.setPreviewOverlay( false );
+				void window.siterun.setPreviewOverlay( false );
 			}
 		};
 	}, [ loginOpen ] );
@@ -138,7 +138,7 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 		const sendBounds = () => {
 			frame = 0;
 			const rect = viewport.getBoundingClientRect();
-			void window.studio.setPreviewBounds( {
+			void window.siterun.setPreviewBounds( {
 				x: rect.left,
 				y: rect.top,
 				width: rect.width,
@@ -164,18 +164,18 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 	}, [] );
 
 	const openInBrowser = useCallback( () => {
-		void window.studio.openExternal( state.url ).catch( () => undefined );
+		void window.siterun.openExternal( state.url ).catch( () => undefined );
 	}, [ state.url ] );
 
 	const copy = ( value: string, label: string ) => {
-		void window.studio
+		void window.siterun
 			.copyText( value )
 			.then( () => toast( label, 'success' ) )
 			.catch( () => undefined );
 	};
 
 	const copyAddress = () => {
-		void window.studio
+		void window.siterun
 			.copyText( state.url )
 			.then( () => {
 				setAddressCopied( true );
@@ -199,7 +199,7 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 		}
 
 		try {
-			const result = await window.studio.previewNavigate( value );
+			const result = await window.siterun.previewNavigate( value );
 			if ( ! result.ok ) {
 				submittedAddress.current = false;
 				setAddressError(
@@ -225,7 +225,7 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 		setSigningIn( true );
 		setLoginError( null );
 		try {
-			const result = await window.studio.previewLogin();
+			const result = await window.siterun.previewLogin();
 			if ( result.ok ) {
 				setLoginOpen( false );
 			} else {
@@ -256,7 +256,7 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 								variant="outline"
 								tone="neutral"
 								size="compact"
-								onClick={ () => void window.studio.previewReload() }
+								onClick={ () => void window.siterun.previewReload() }
 							>
 								{ __( 'Try again', 'siterun' ) }
 							</Button>
@@ -305,7 +305,7 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 							tone="neutral"
 							size="small"
 							disabled={ ! state.canGoBack }
-							onClick={ () => void window.studio.previewBack() }
+							onClick={ () => void window.siterun.previewBack() }
 						/>
 						<IconButton
 							className="preview-icon-button"
@@ -315,7 +315,7 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 							tone="neutral"
 							size="small"
 							disabled={ ! state.canGoForward }
-							onClick={ () => void window.studio.previewForward() }
+							onClick={ () => void window.siterun.previewForward() }
 						/>
 						<IconButton
 							className="preview-icon-button"
@@ -324,7 +324,7 @@ export function PreviewChrome( { site, initialState, onClose, onStart }: Props )
 							variant="minimal"
 							tone="neutral"
 							size="small"
-							onClick={ () => void window.studio.previewReload() }
+							onClick={ () => void window.siterun.previewReload() }
 						/>
 					</div>
 

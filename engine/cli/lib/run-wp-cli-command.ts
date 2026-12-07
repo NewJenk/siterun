@@ -2,10 +2,10 @@ import { ChildProcess, spawn } from 'node:child_process';
 import path from 'node:path';
 import { PassThrough, Readable, Writable } from 'node:stream';
 import { buffer, text } from 'node:stream/consumers';
-import { DEFAULT_PHP_VERSION } from '@studio/common/constants';
-import { writeStudioMuPlugins } from '@studio/common/lib/mu-plugins';
-import { resolveSupportedPhpVersion } from '@studio/common/lib/php-binary-metadata';
-import { getSiteEmailDirectory } from '@studio/common/sites/site-email';
+import { DEFAULT_PHP_VERSION } from '@siterun/common/constants';
+import { writeSiterunMuPlugins } from '@siterun/common/lib/mu-plugins';
+import { resolveSupportedPhpVersion } from '@siterun/common/lib/php-binary-metadata';
+import { getSiteEmailDirectory } from '@siterun/common/sites/site-email';
 import {
 	getPhpBinaryPath,
 	getSqliteCommandPath,
@@ -21,8 +21,8 @@ import {
 } from './native-php/php-process';
 import { getPulledSiteStartOptions } from './pull/pulled-site-start-options';
 import { getWpCliPhpIniArgs } from './wp-cli-php-ini';
-import type { ConfigSite } from '@studio/common/lib/config/schema';
-import type { SupportedPHPVersion } from '@studio/common/types/php-versions';
+import type { ConfigSite } from '@siterun/common/lib/config/schema';
+import type { SupportedPHPVersion } from '@siterun/common/types/php-versions';
 
 const OUTPUT_TAIL_BYTES = 1024 * 1024;
 
@@ -213,7 +213,7 @@ export async function runWpCliCommand(
 ): Promise< DisposableWpCliResponse | DisposableExitCode > {
 	const phpVersion = resolveSupportedPhpVersion( options.phpVersion ?? DEFAULT_PHP_VERSION );
 	await ensurePhpBinaryAvailable( phpVersion );
-	await writeStudioMuPlugins( site.path, site.isWpAutoUpdating, site.id );
+	await writeSiterunMuPlugins( site.path, site.isWpAutoUpdating, site.id );
 
 	// Pulled sites wire SQLite through runtime.php (loaded as auto_prepend_file),
 	// so load it here too. No-op for normal sites (helper returns undefined).

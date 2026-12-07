@@ -1,5 +1,5 @@
 import { __, sprintf } from '@wordpress/i18n';
-import { DEFAULT_CUSTOM_DOMAIN_SUFFIX, LOCAL_DOMAIN_SUFFIX } from '@studio/common/constants';
+import { DEFAULT_CUSTOM_DOMAIN_SUFFIX, LOCAL_DOMAIN_SUFFIX } from '@siterun/common/constants';
 import { sanitizeFolderName } from './sanitize-folder-name';
 
 const DOMAIN_PATTERN =
@@ -62,7 +62,7 @@ export function getProxyPortConflictMessage( errorMessage: string ): string | un
 	return sprintf(
 		/* translators: %s: port number, 80 or 443 */
 		__(
-			'Another app is using port %s, which Studio needs for custom domains. Quit that app and try again, or turn off the custom domain to use localhost'
+			'Another app is using port %s, which siterun needs for custom domains. Quit that app and try again, or turn off the custom domain to use localhost'
 		),
 		port
 	);

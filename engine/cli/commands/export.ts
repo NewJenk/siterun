@@ -1,7 +1,7 @@
 import path from 'path';
-import { DEFAULT_PHP_VERSION } from '@studio/common/constants';
-import { ExportEvents, ExportIpcEvent } from '@studio/common/lib/import-export-events';
-import { SiteCommandLoggerAction as LoggerAction } from '@studio/common/logger-actions';
+import { DEFAULT_PHP_VERSION } from '@siterun/common/constants';
+import { ExportEvents, ExportIpcEvent } from '@siterun/common/lib/import-export-events';
+import { SiteCommandLoggerAction as LoggerAction } from '@siterun/common/logger-actions';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { getSiteByFolder } from 'cli/lib/cli-config/sites';
 import { connectToDaemon, disconnectFromDaemon } from 'cli/lib/daemon-client';
@@ -223,9 +223,9 @@ export async function commandHandler( argv: CommandArgs< typeof builder > ) {
 		if ( argv.exportFile ) {
 			exportFile = argv.exportFile;
 		} else if ( argv.mode === 'full' || argv.mode === 'content' ) {
-			exportFile = path.join( process.cwd(), `studio-backup-${ timestamp }.zip` );
+			exportFile = path.join( process.cwd(), `siterun-backup-${ timestamp }.zip` );
 		} else {
-			exportFile = path.join( process.cwd(), `studio-backup-${ timestamp }.sql` );
+			exportFile = path.join( process.cwd(), `siterun-backup-${ timestamp }.sql` );
 		}
 
 		if (

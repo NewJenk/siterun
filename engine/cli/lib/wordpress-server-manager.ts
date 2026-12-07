@@ -1,5 +1,5 @@
 /**
- * WordPress Server Manager for Studio CLI
+ * WordPress Server Manager for siterun CLI
  *
  * Manages WordPress server processes via process manager daemon. Each site runs in a separate
  * process that serves it with native PHP.
@@ -10,12 +10,12 @@ import {
 	SITE_SERVER_ACTIVITY_CHECK_INTERVAL,
 	SITE_SERVER_INACTIVITY_TIMEOUT,
 	SITE_SERVER_MAX_TIMEOUT,
-} from '@studio/common/constants';
-import { readLastLines } from '@studio/common/lib/fs-utils';
-import { STUDIO_ERROR_LOG_FILENAME } from '@studio/common/lib/mu-plugins';
-import { resolveSupportedPhpVersion } from '@studio/common/lib/php-binary-metadata';
-import { getWpEnvironmentType } from '@studio/common/lib/wp-environment-type';
-import { SiteCommandLoggerAction } from '@studio/common/logger-actions';
+} from '@siterun/common/constants';
+import { readLastLines } from '@siterun/common/lib/fs-utils';
+import { SITERUN_ERROR_LOG_FILENAME } from '@siterun/common/lib/mu-plugins';
+import { resolveSupportedPhpVersion } from '@siterun/common/lib/php-binary-metadata';
+import { getWpEnvironmentType } from '@siterun/common/lib/wp-environment-type';
+import { SiteCommandLoggerAction } from '@siterun/common/logger-actions';
 import { __ } from '@wordpress/i18n';
 import { z } from 'zod';
 import { getSiteUrl, updateSiteLatestCliPid } from 'cli/lib/cli-config/sites';
@@ -37,7 +37,7 @@ import {
 	serverConfigSchema,
 } from 'cli/lib/types/wordpress-server-ipc';
 import { Logger } from 'cli/logger';
-import type { ConfigSite } from '@studio/common/lib/config/schema';
+import type { ConfigSite } from '@siterun/common/lib/config/schema';
 
 export { SITE_PROCESS_PREFIX };
 
@@ -86,7 +86,7 @@ function buildServerConfig(
 	if ( site.customDomain ) {
 		const protocol = site.enableHttps ? 'https' : 'http';
 		serverConfig.absoluteUrl = `${ protocol }://${ site.customDomain }`;
-	} else if ( process.env.STUDIO_SITE_URL_TEMPLATE ) {
+	} else if ( process.env.SITERUN_SITE_URL_TEMPLATE ) {
 		serverConfig.absoluteUrl = getSiteUrl( site );
 	}
 
@@ -182,7 +182,7 @@ async function ensureSitePhpBinaryAvailable(
  * 4. Wait for response before resolving
  * 5. Persist the process PID so running-status checks match the live process
  */
-/** The command that started the site, reported as `command` on `studio_site_start`. */
+/** The command that started the site, reported as `command` on `siterun_site_start`. */
 export type SiteStartCommand = 'start' | 'create' | 'import' | 'config';
 
 export async function startWordPressServer(
@@ -191,7 +191,7 @@ export async function startWordPressServer(
 	command: SiteStartCommand,
 	options?: StartServerOptions
 ): Promise< ProcessDescription > {
-	// For sites imported via `studio pull`, the pull command persists
+	// For sites imported via `siterun pull`, the pull command persists
 	// the computed start options to start-options.json next to its runtime files.
 	if ( ! options && site.runtimeBlueprintPath ) {
 		const optionsPath = path.join(
@@ -225,11 +225,11 @@ export async function startWordPressServer(
 	const mayCreateTablesDuringStart =
 		! fs.existsSync( getSiteDatabasePath( site.path ) ) || Boolean( options?.blueprint );
 
-	await clearStudioErrorLog( site );
+	await clearSiterunErrorLog( site );
 	const phpErrorLogPath = path.join(
 		site.path,
 		'wp-content',
-		site.enableDebugLog ? 'debug.log' : STUDIO_ERROR_LOG_FILENAME
+		site.enableDebugLog ? 'debug.log' : SITERUN_ERROR_LOG_FILENAME
 	);
 	const phpErrorLogSizeAtStart = await fileSize( phpErrorLogPath );
 
@@ -269,8 +269,8 @@ export async function startWordPressServer(
 	}
 }
 
-async function clearStudioErrorLog( site: ConfigSite ): Promise< void > {
-	const logPath = path.join( site.path, 'wp-content', STUDIO_ERROR_LOG_FILENAME );
+async function clearSiterunErrorLog( site: ConfigSite ): Promise< void > {
+	const logPath = path.join( site.path, 'wp-content', SITERUN_ERROR_LOG_FILENAME );
 	await fs.promises.rm( logPath, { force: true } ).catch( () => undefined );
 }
 

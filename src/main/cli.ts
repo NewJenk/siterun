@@ -169,11 +169,11 @@ export async function runCli< T >( args: string[], options: RunCliOptions = {} )
 					// makes it behave as Node for the child only.
 					ELECTRON_RUN_AS_NODE: '1',
 					// Keep the engine's config, PHP, logs and email inside this
-					// app's data folder rather than a shared ~/.studio.
-					STUDIO_CONFIG_DIR: engineDirectory(),
+					// app's data folder rather than a shared ~/.siterun.
+					SITERUN_CONFIG_DIR: engineDirectory(),
 					// The process manager has its own home; without this it would
-					// still put sockets and logs in ~/.studio/daemon.
-					STUDIO_PROCESS_MANAGER_HOME: path.join( engineDirectory(), 'daemon' )
+					// still put sockets and logs in ~/.siterun/daemon.
+					SITERUN_PROCESS_MANAGER_HOME: path.join( engineDirectory(), 'daemon' )
 				}
 			} );
 			log( 'info', 'cli', `Started ${ cliPath } ${ args.join( ' ' ) }` );

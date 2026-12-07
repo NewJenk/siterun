@@ -7,10 +7,10 @@ import {
 	LOCKFILE_STALE_TIME,
 	LOCKFILE_WAIT_TIME,
 	PROXY_PROCESS_NAME,
-} from '@studio/common/constants';
-import { readConfig } from '@studio/common/lib/config/store';
-import { isErrnoException } from '@studio/common/lib/is-errno-exception';
-import { lockFileAsync, unlockFileAsync } from '@studio/common/lib/lockfile';
+} from '@siterun/common/constants';
+import { readConfig } from '@siterun/common/lib/config/store';
+import { isErrnoException } from '@siterun/common/lib/is-errno-exception';
+import { lockFileAsync, unlockFileAsync } from '@siterun/common/lib/lockfile';
 import { __, sprintf } from '@wordpress/i18n';
 import semver from 'semver';
 import { z } from 'zod';
@@ -35,7 +35,7 @@ import {
 	ManagerMessage,
 	childMessageFromProcessManagerSchema,
 } from 'cli/lib/types/wordpress-server-ipc';
-import type { SocketEvent } from '@studio/common/lib/cli-events';
+import type { SocketEvent } from '@siterun/common/lib/cli-events';
 
 const CONNECTION_TIMEOUT_MS = 10_000;
 const PROCESS_MANAGER_LOCKFILE_PATH = path.join( PROCESS_MANAGER_HOME, 'pm-connection.lock' );
@@ -53,7 +53,7 @@ export const EVENTS_SOCKET_PATHS = {
 	ui: eventsSocketPath( 'events-ui' ),
 } as const;
 
-// `studio mcp` runs once per agent session, so each process gets its own events
+// `siterun mcp` runs once per agent session, so each process gets its own events
 // socket, named after the pid of the `_events` command that owns it.
 const MCP_EVENTS_SOCKET = new RegExp( `^${ EVENTS_SOCKET_PREFIX }events-mcp-(\\d+)\\.sock$` );
 
@@ -325,7 +325,7 @@ async function ensureDaemonIsRunning(): Promise< string[] > {
 		return [];
 	}
 
-	if ( ! isDaemonOutdated( daemonVersion, __STUDIO_CLI_VERSION__ ) ) {
+	if ( ! isDaemonOutdated( daemonVersion, __SITERUN_CLI_VERSION__ ) ) {
 		return [];
 	}
 	return replaceDaemon();
@@ -529,7 +529,7 @@ export async function startProcess(
 		scriptPath,
 		env: options.env ?? process.env,
 		args: options.args ?? [],
-		// For daemons left running from older Studio versions; see the request schema.
+		// For daemons left running from older siterun versions; see the request schema.
 		runtime: 'native-php',
 	} );
 	return daemonStartProcessSuccessResponseSchema.parse( response ).process;

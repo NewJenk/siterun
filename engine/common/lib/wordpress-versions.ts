@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { DEFAULT_WORDPRESS_VERSION, MINIMUM_WORDPRESS_VERSION } from '@studio/common/constants';
+import { DEFAULT_WORDPRESS_VERSION, MINIMUM_WORDPRESS_VERSION } from '@siterun/common/constants';
 import {
 	isWordPressBetaVersion,
 	isWordPressDevVersion,
-} from '@studio/common/lib/wordpress-version-utils';
+} from '@siterun/common/lib/wordpress-version-utils';
 
 const WP_API_BASE_URL = 'https://api.wordpress.org/core/version-check/1.7/';
 

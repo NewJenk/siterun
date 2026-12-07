@@ -34,7 +34,7 @@ const renameProcessManagerHome: StartupTask = {
 				path.join( getConfigDirectory(), 'daemon' )
 			);
 		} catch ( error ) {
-			// Another Studio process renamed it first.
+			// Another siterun process renamed it first.
 			if ( ! fs.existsSync( path.join( getConfigDirectory(), 'daemon' ) ) ) {
 				throw error;
 			}

@@ -4,7 +4,7 @@ import {
 	managerMessageSchema,
 } from 'cli/lib/types/wordpress-server-ipc';
 
-export const SITE_PROCESS_PREFIX = 'studio-site-';
+export const SITE_PROCESS_PREFIX = 'siterun-site-';
 
 const processDescriptionSchemaBase = z.object( {
 	name: z.string(),
@@ -34,7 +34,7 @@ const daemonRequestStartProcessSchema = z.object( {
 	scriptPath: z.string(),
 	env: z.record( z.string(), z.union( [ z.string(), z.undefined() ] ) ).optional(),
 	args: z.array( z.string() ).optional(),
-	// Ignored by this daemon. Daemons from Studio versions that still ran Playground sites count a
+	// Ignored by this daemon. Daemons from siterun versions that still ran Playground sites count a
 	// site started without it as a Playground site, so they keep running across upgrades.
 	runtime: z.literal( 'native-php' ).optional(),
 } );

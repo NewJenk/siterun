@@ -7,7 +7,7 @@ import { promisify } from 'node:util';
 const execFilePromise = promisify( execFile );
 
 export const LINUX_SYSTEM_CA_BUNDLE = '/etc/ssl/certs/ca-certificates.crt';
-export const LINUX_TRUST_STORE_PATH = '/usr/local/share/ca-certificates/studio-ca.crt';
+export const LINUX_TRUST_STORE_PATH = '/usr/local/share/ca-certificates/siterun-ca.crt';
 export const LINUX_NSS_NICKNAME = 'siterun CA';
 
 export async function isCATrustedOnLinux( caPath: string ): Promise< boolean > {
@@ -19,7 +19,7 @@ export async function isCATrustedOnLinux( caPath: string ): Promise< boolean > {
 	}
 }
 
-// Returns true only when every expected NSS DB contains the Studio CA. Used by
+// Returns true only when every expected NSS DB contains the siterun CA. Used by
 // isRootCATrusted() so the **Trust Certificate** button reappears if a
 // Chromium-family browser (notably Snap-Chromium) is installed *after* the
 // initial system-bundle trust — that browser's sandboxed NSS DB starts empty
@@ -76,10 +76,10 @@ export async function importCAIntoUserNssDbsLinux( caPath: string ): Promise< vo
 				'-i',
 				caPath,
 			] );
-			console.log( `Imported Studio CA into NSS DB: ${ db }` );
+			console.log( `Imported siterun CA into NSS DB: ${ db }` );
 		} catch ( error ) {
 			const message = error instanceof Error ? error.message : String( error );
-			console.warn( `Could not import Studio CA into NSS DB ${ db }: ${ message }` );
+			console.warn( `Could not import siterun CA into NSS DB ${ db }: ${ message }` );
 		}
 	}
 }
@@ -162,10 +162,10 @@ export async function importCAIntoFirefoxProfilesLinux( caPath: string ): Promis
 				'-i',
 				caPath,
 			] );
-			console.log( `Imported Studio CA into Firefox profile: ${ db }` );
+			console.log( `Imported siterun CA into Firefox profile: ${ db }` );
 		} catch ( error ) {
 			const message = error instanceof Error ? error.message : String( error );
-			console.warn( `Could not import Studio CA into Firefox profile ${ db }: ${ message }` );
+			console.warn( `Could not import siterun CA into Firefox profile ${ db }: ${ message }` );
 		}
 	}
 }

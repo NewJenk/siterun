@@ -1,8 +1,8 @@
-import { getWordPressVersion } from '@studio/common/lib/get-wordpress-version';
-import { decodePassword } from '@studio/common/lib/passwords';
-import { getSiteFileAccess, SITE_FILE_ACCESS_ALL_FILES } from '@studio/common/lib/site-file-access';
-import { SiteCommandLoggerAction as LoggerAction } from '@studio/common/logger-actions';
-import { getSiteEmailDirectory } from '@studio/common/sites/site-email';
+import { getWordPressVersion } from '@siterun/common/lib/get-wordpress-version';
+import { decodePassword } from '@siterun/common/lib/passwords';
+import { getSiteFileAccess, SITE_FILE_ACCESS_ALL_FILES } from '@siterun/common/lib/site-file-access';
+import { SiteCommandLoggerAction as LoggerAction } from '@siterun/common/logger-actions';
+import { getSiteEmailDirectory } from '@siterun/common/sites/site-email';
 import { __, _n } from '@wordpress/i18n';
 import CliTable3 from 'cli-table3';
 import { getSiteByFolder, getSiteUrl } from 'cli/lib/cli-config/sites';
@@ -10,8 +10,8 @@ import { connectToDaemon, disconnectFromDaemon } from 'cli/lib/daemon-client';
 import { getPrettyPath } from 'cli/lib/utils';
 import { isServerRunning } from 'cli/lib/wordpress-server-manager';
 import { Logger, LoggerError } from 'cli/logger';
-import type { ConfigSite } from '@studio/common/lib/config/schema';
-import type { SiteStatus } from '@studio/common/types/site-status';
+import type { ConfigSite } from '@siterun/common/lib/config/schema';
+import type { SiteStatus } from '@siterun/common/types/site-status';
 import type { builder } from 'cli/commands/site/status.command';
 import type { CommandArgs } from 'cli/types';
 
@@ -22,7 +22,7 @@ export async function getSiteStatus( site: ConfigSite ): Promise< SiteStatus > {
 	const running = Boolean( await isServerRunning( site.id ) );
 	const url = new URL( getSiteUrl( site ) ).toString();
 	const autoLoginUrl = new URL( url );
-	autoLoginUrl.pathname = `/studio-auto-login`;
+	autoLoginUrl.pathname = `/siterun-auto-login`;
 	autoLoginUrl.searchParams.set( 'redirect_to', `/wp-admin/` );
 	return {
 		url,

@@ -1,5 +1,5 @@
 import fs from 'fs';
-import { readConfig, updateConfig } from '@studio/common/lib/config/store';
+import { readConfig, updateConfig } from '@siterun/common/lib/config/store';
 import semver from 'semver';
 import { installFromZip } from './install-from-zip';
 import { getBundledWordPressZipPath, getWordPressVersionPath, readBundledManifest } from './paths';
@@ -14,7 +14,7 @@ function installBundledWordPress( target: string ) {
 }
 
 // Compare the WordPress version bundled with the CLI (`wp-files/latest/wordpress.zip`) to
-// `~/.studio/server-files/wordpress-versions/latest`. If the bundled version is newer, rename the
+// `~/.siterun/server-files/wordpress-versions/latest`. If the bundled version is newer, rename the
 // old `wordpress-versions/latest` directory to `wordpress-versions/$VERSION` and unpack the bundled
 // one as `wordpress-versions/latest`.
 async function copyBundledLatestWpVersion() {

@@ -18,7 +18,7 @@ import type {
 	Preferences,
 	SiteSettingsPatch,
 	SqlMode,
-	StudioApi
+	SiterunApi
 } from '../shared/types';
 
 function subscribe< T >( channel: string, listener: ( payload: T ) => void ): () => void {
@@ -32,7 +32,7 @@ function subscribe< T >( channel: string, listener: ( payload: T ) => void ): ()
  * operation with validated arguments; the Electron event, the IPC channel and
  * the Node runtime are not reachable from the page.
  */
-const api: StudioApi = {
+const api: SiterunApi = {
 	getAppInfo: () => ipcRenderer.invoke( IPC.appInfo ),
 	getSites: () => ipcRenderer.invoke( IPC.sites ),
 	createSite: ( params: CreateSiteParams ) => ipcRenderer.invoke( IPC.siteCreate, params ),
@@ -111,4 +111,4 @@ const api: StudioApi = {
 		subscribe( IPC.previewState, listener )
 };
 
-contextBridge.exposeInMainWorld( 'studio', api );
+contextBridge.exposeInMainWorld( 'siterun', api );

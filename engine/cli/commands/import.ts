@@ -1,16 +1,16 @@
 import fs from 'fs';
 import path from 'path';
-import { SITE_EVENTS } from '@studio/common/lib/cli-events';
-import { isWordPressDirectory, recursiveCopyDirectory } from '@studio/common/lib/fs-utils';
+import { SITE_EVENTS } from '@siterun/common/lib/cli-events';
+import { isWordPressDirectory, recursiveCopyDirectory } from '@siterun/common/lib/fs-utils';
 import {
 	BackupExtractEvents,
 	ImporterEvents,
 	ImportEventTuple,
 	ImportIpcEvent,
 	ValidatorEvents,
-} from '@studio/common/lib/import-export-events';
-import { getServerFilesPath } from '@studio/common/lib/well-known-paths';
-import { SiteCommandLoggerAction as LoggerAction } from '@studio/common/logger-actions';
+} from '@siterun/common/lib/import-export-events';
+import { getServerFilesPath } from '@siterun/common/lib/well-known-paths';
+import { SiteCommandLoggerAction as LoggerAction } from '@siterun/common/logger-actions';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import {
 	clearSiteLatestCliPid,
@@ -30,7 +30,7 @@ import {
 	stopWordPressServer,
 } from 'cli/lib/wordpress-server-manager';
 import { Logger, LoggerError } from 'cli/logger';
-import type { ConfigSite } from '@studio/common/lib/config/schema';
+import type { ConfigSite } from '@siterun/common/lib/config/schema';
 import type { builder } from 'cli/commands/import.command';
 import type { CommandArgs } from 'cli/types';
 

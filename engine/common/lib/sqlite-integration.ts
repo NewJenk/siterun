@@ -1,14 +1,14 @@
 import fs from 'fs';
 import path from 'path';
 
-// Identifies a db.php that Studio generated from db.copy (see the auto-generated
+// Identifies a db.php that siterun generated from db.copy (see the auto-generated
 // header in that template). Stock drop-ins are refreshed on every run; custom,
 // SQLite-compatible drop-ins are preserved.
 const STOCK_DB_DROPIN_MARKER = 'This file is auto-generated and copied from the sqlite plugin.';
 
 // Since sqlite-database-integration 3.1, a database path that isn't configured
 // moves wp-content/database/.ht.sqlite into a randomized directory on first load.
-// Studio reads the database at the fixed path, so pin it unless the site
+// siterun reads the database at the fixed path, so pin it unless the site
 // configures its own location.
 const DB_PATH_DEFINITION = `if ( ! defined( 'DB_PATH' ) && ! defined( 'FQDB' ) && ! defined( 'FQDBDIR' ) && ! defined( 'DB_DIR' ) && ! defined( 'DB_FILE' ) ) {
 	define( 'DB_PATH', __DIR__ . '/database/.ht.sqlite' );
@@ -26,9 +26,9 @@ export abstract class SqliteIntegrationProvider {
 	}
 
 	/**
-	 * Whether Studio should (re)install the SQLite integration for this site.
+	 * Whether siterun should (re)install the SQLite integration for this site.
 	 *
-	 * A user can run Studio against their own database server (e.g. MySQL) by removing
+	 * A user can run siterun against their own database server (e.g. MySQL) by removing
 	 * the SQLite drop-in, database, and mu-plugin, then pointing wp-config.php at it
 	 * when a site was built against a MySQL server before being moved here.
 	 * We must not reinstall SQLite over that. But a SQLite site whose db.php drop-in went
@@ -50,15 +50,15 @@ export abstract class SqliteIntegrationProvider {
 	}
 
 	/**
-	 * Whether to overwrite the existing wp-content/db.php with Studio's stock SQLite
+	 * Whether to overwrite the existing wp-content/db.php with siterun's stock SQLite
 	 * drop-in instead of preserving it.
 	 *
-	 * A Studio site can only boot through a drop-in the local SQLite runtime understands,
+	 * A siterun site can only boot through a drop-in the local SQLite runtime understands,
 	 * so a db.php is preserved only when it is a custom SQLite-compatible drop-in, identified
 	 * by defining SQLITE_DB_DROPIN_VERSION (how the SQLite plugin recognizes it). Replace it
 	 * in every other case:
 	 *  - missing/unreadable → replace (recreate it so the site can connect)
-	 *  - Studio's own stock drop-in → replace (refresh its path and version)
+	 *  - siterun's own stock drop-in → replace (refresh its path and version)
 	 *  - a plugin-owned db.php restored from a hosted site backup, etc. → replace
 	 *  - a custom drop-in defining SQLITE_DB_DROPIN_VERSION → keep (e.g. markdown-database-integration)
 	 */

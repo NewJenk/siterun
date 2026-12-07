@@ -1,6 +1,6 @@
 import net from 'net';
 
-const basePortOverride = Number( process.env.STUDIO_BASE_PORT );
+const basePortOverride = Number( process.env.SITERUN_BASE_PORT );
 const DEFAULT_PORT =
 	Number.isInteger( basePortOverride ) && basePortOverride > 0 ? basePortOverride : 8881;
 

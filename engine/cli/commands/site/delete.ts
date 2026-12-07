@@ -1,10 +1,10 @@
 import fs from 'fs';
 import path from 'path';
-import { SITE_EVENTS } from '@studio/common/lib/cli-events';
-import { readConfig, updateConfig } from '@studio/common/lib/config/store';
-import { arePathsEqual, isWordPressDirectory } from '@studio/common/lib/fs-utils';
-import { SiteCommandLoggerAction as LoggerAction } from '@studio/common/logger-actions';
-import { getSiteEmailDirectory } from '@studio/common/sites/site-email';
+import { SITE_EVENTS } from '@siterun/common/lib/cli-events';
+import { readConfig, updateConfig } from '@siterun/common/lib/config/store';
+import { arePathsEqual, isWordPressDirectory } from '@siterun/common/lib/fs-utils';
+import { SiteCommandLoggerAction as LoggerAction } from '@siterun/common/logger-actions';
+import { getSiteEmailDirectory } from '@siterun/common/sites/site-email';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import trash from 'trash';
 import { deleteSiteCertificate } from 'cli/lib/certificate-manager';
@@ -15,7 +15,7 @@ import { stopProxyIfNoSitesNeedIt } from 'cli/lib/site-utils';
 import { untildify } from 'cli/lib/utils';
 import { isServerRunning, stopWordPressServer } from 'cli/lib/wordpress-server-manager';
 import { Logger, LoggerError } from 'cli/logger';
-import type { ConfigSite } from '@studio/common/lib/config/schema';
+import type { ConfigSite } from '@siterun/common/lib/config/schema';
 import type { builder } from 'cli/commands/site/delete.command';
 import type { CommandArgs } from 'cli/types';
 
@@ -382,7 +382,7 @@ async function deleteSite(
 
 	if ( deleteFiles ) {
 		// Imported sites have both a visible site directory and a
-		// hidden technical directory under ~/.studio/imports; delete
+		// hidden technical directory under ~/.siterun/imports; delete
 		// both if they exist.
 		if ( filePaths.length > 0 ) {
 			logger.reportStart( LoggerAction.DELETE_FILES, __( 'Moving site files to trash…' ) );

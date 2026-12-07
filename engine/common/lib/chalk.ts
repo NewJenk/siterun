@@ -4,7 +4,7 @@
  * Rationale: `chalk` is an extra dependency for a small feature set that Node
  * 20+ ships natively. See https://e18e.dev/docs/replacements/chalk.html
  *
- * Supports the subset of chalk's API used by Studio's CLI:
+ * Supports the subset of chalk's API used by siterun's CLI:
  *   - Named styles (foreground, background, modifiers) via `styleText`
  *   - Chained styles: `chalk.bold.red( text )`
  *   - `chalk.hex( '#rrggbb' )( text )` and `chalk.bgHex(...)` via raw

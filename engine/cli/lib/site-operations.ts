@@ -1,13 +1,13 @@
-import { SITE_EVENTS } from '@studio/common/lib/cli-events';
-import { readConfig, updateConfig } from '@studio/common/lib/config/store';
-import { SITE_BUSY_ERROR_CODE } from '@studio/common/lib/site-operation';
-import { getSiteOperationNoun } from '@studio/common/lib/site-operation-labels';
+import { SITE_EVENTS } from '@siterun/common/lib/cli-events';
+import { readConfig, updateConfig } from '@siterun/common/lib/config/store';
+import { SITE_BUSY_ERROR_CODE } from '@siterun/common/lib/site-operation';
+import { getSiteOperationNoun } from '@siterun/common/lib/site-operation-labels';
 import { __, sprintf } from '@wordpress/i18n';
 import { getSiteByFolder } from 'cli/lib/cli-config/sites';
 import { emitCliEvent } from 'cli/lib/daemon-client';
 import { LoggerError } from 'cli/logger';
-import type { ConfigSite } from '@studio/common/lib/config/schema';
-import type { SiteOperation, SiteOperationKind } from '@studio/common/lib/site-operation';
+import type { ConfigSite } from '@siterun/common/lib/config/schema';
+import type { SiteOperation, SiteOperationKind } from '@siterun/common/lib/site-operation';
 
 function siteBusyError( requested: SiteOperationKind, blockedBy: SiteOperationKind ): LoggerError {
 	return new LoggerError(
@@ -95,7 +95,7 @@ async function acquire( siteIds: string[], kind: SiteOperationKind ): Promise< S
 	}
 }
 
-// Polls without the config lock, which every Studio process shares, until no other process's
+// Polls without the config lock, which every siterun process shares, until no other process's
 // start holds one of the sites.
 async function waitForOtherStarts( siteIds: string[] ): Promise< void > {
 	const isStartedElsewhere = ( site: ConfigSite ) => {
@@ -133,7 +133,7 @@ function emitOperationsChanged( siteId: string ): Promise< void > {
 }
 
 /**
- * Runs `fn` while holding the site, so no other Studio operation can touch it
+ * Runs `fn` while holding the site, so no other siterun operation can touch it
  * concurrently. The operation is persisted on the site record, letting the UI
  * disable the actions it blocks and the agent read back why one was refused.
  *

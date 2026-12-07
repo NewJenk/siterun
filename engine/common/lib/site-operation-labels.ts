@@ -1,5 +1,5 @@
 import { __ } from '@wordpress/i18n';
-import type { SiteOperationKind } from '@studio/common/lib/site-operation';
+import type { SiteOperationKind } from '@siterun/common/lib/site-operation';
 
 // Kept out of `site-operation.ts` so the wire schema stays free of display
 // copy — `cli-events.ts` imports that module, and everything parsing a site

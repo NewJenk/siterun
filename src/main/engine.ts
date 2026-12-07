@@ -6,10 +6,10 @@ import { log } from './log';
 /**
  * Where the site engine keeps its runtime: the CLI's config, PHP binaries,
  * WordPress versions, daemon logs and email. Keeping it inside the app's own
- * data folder means the app does not write to a shared ~/.studio install.
+ * data folder means the app does not write to a shared ~/.siterun install.
  */
 export function engineDirectory(): string {
-	return process.env.STUDIO_CONFIG_DIR ?? path.join( app.getPath( 'userData' ), 'engine' );
+	return process.env.SITERUN_CONFIG_DIR ?? path.join( app.getPath( 'userData' ), 'engine' );
 }
 
 async function exists( candidate: string ): Promise< boolean > {
@@ -21,7 +21,7 @@ async function exists( candidate: string ): Promise< boolean > {
 	}
 }
 
-// Runtime data worth carrying over from a pre-existing Studio install. Logs,
+// Runtime data worth carrying over from an older install. Logs,
 // AI sessions, caches and previews are deliberately not copied. The config is
 // last, so an interrupted copy does not look complete on the next launch.
 const LEGACY_ENTRIES = [
@@ -34,12 +34,12 @@ const LEGACY_ENTRIES = [
 ];
 
 /**
- * One-time move of an existing Studio installation's engine data into this
- * app's folder. A fresh machine has nothing to copy, and an explicit
- * STUDIO_CONFIG_DIR is left alone.
+ * One-time move of an existing install's engine data into this app's folder.
+ * A fresh machine has nothing to copy, and an explicit SITERUN_CONFIG_DIR is
+ * left alone.
  */
 export async function migrateEngineData(): Promise< void > {
-	if ( process.env.STUDIO_CONFIG_DIR ) {
+	if ( process.env.SITERUN_CONFIG_DIR ) {
 		return;
 	}
 
@@ -48,7 +48,7 @@ export async function migrateEngineData(): Promise< void > {
 		return;
 	}
 
-	const legacy = path.join( app.getPath( 'home' ), '.studio' );
+	const legacy = path.join( app.getPath( 'home' ), '.studio' ); // Old shared data folder.
 	if ( ! ( await exists( path.join( legacy, 'config.json' ) ) ) ) {
 		await fs.mkdir( target, { recursive: true } );
 		return;

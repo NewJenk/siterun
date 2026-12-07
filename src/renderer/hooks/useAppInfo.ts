@@ -7,7 +7,7 @@ export function useAppInfo() {
 
 	const refresh = useCallback( async () => {
 		try {
-			setInfo( await window.studio.getAppInfo() );
+			setInfo( await window.siterun.getAppInfo() );
 			setError( null );
 		} catch ( failure ) {
 			setError( failure instanceof Error ? failure.message : String( failure ) );

@@ -2,8 +2,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { domainToASCII } from 'node:url';
-import { ROOT_CA_CERT_PATH as CA_CERT_PATH, trustRootCA } from '@studio/common/lib/root-ca-trust';
-import { getCertificatesPath } from '@studio/common/lib/well-known-paths';
+import { ROOT_CA_CERT_PATH as CA_CERT_PATH, trustRootCA } from '@siterun/common/lib/root-ca-trust';
+import { getCertificatesPath } from '@siterun/common/lib/well-known-paths';
 import forge from 'node-forge';
 
 /**
@@ -63,7 +63,7 @@ const CA_NAME = 'siterun CA';
 const CA_CERT_VALIDITY_DAYS = 3650; // 10 years
 const SITE_CERT_VALIDITY_DAYS = 825; // a little over 2 years
 const CERT_DIRECTORY = getCertificatesPath();
-const CA_KEY_PATH = path.join( CERT_DIRECTORY, 'studio-ca.key' );
+const CA_KEY_PATH = path.join( CERT_DIRECTORY, 'siterun-ca.key' );
 
 function initializeCertificatesDirectory() {
 	if ( ! fs.existsSync( path.join( CERT_DIRECTORY, 'domains' ) ) ) {

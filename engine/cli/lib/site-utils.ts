@@ -1,8 +1,8 @@
-import { PROXY_PROCESS_NAME } from '@studio/common/constants';
-import { readConfig } from '@studio/common/lib/config/store';
-import { getProxyPortConflictMessage } from '@studio/common/lib/domains';
-import { decodePassword } from '@studio/common/lib/passwords';
-import { SiteCommandLoggerAction as LoggerAction } from '@studio/common/logger-actions';
+import { PROXY_PROCESS_NAME } from '@siterun/common/constants';
+import { readConfig } from '@siterun/common/lib/config/store';
+import { getProxyPortConflictMessage } from '@siterun/common/lib/domains';
+import { decodePassword } from '@siterun/common/lib/passwords';
+import { SiteCommandLoggerAction as LoggerAction } from '@siterun/common/logger-actions';
 import { __ } from '@wordpress/i18n';
 import { openBrowser } from 'cli/lib/browser';
 import { generateSiteCertificate } from 'cli/lib/certificate-manager';
@@ -20,7 +20,7 @@ import {
 	subscribeForReadyOrExit,
 } from 'cli/lib/wordpress-server-manager';
 import { Logger, LoggerError } from 'cli/logger';
-import type { ConfigSite } from '@studio/common/lib/config/schema';
+import type { ConfigSite } from '@siterun/common/lib/config/schema';
 
 /**
  * Starts the HTTP proxy server if it's not already running
@@ -48,13 +48,13 @@ async function startProxyIfNeeded( logger: Logger< LoggerAction > ): Promise< vo
 }
 
 /**
- * Builds a `/studio-auto-login` URL for `siteUrl` that lands on
+ * Builds a `/siterun-auto-login` URL for `siteUrl` that lands on
  * `redirectTo` (absolute site URL, or omitted for a bare auto-login).
  * Centralised here so every caller agrees on the query-param shape
- * the studio-auto-login mu-plugin expects.
+ * the siterun-auto-login mu-plugin expects.
  */
 export function buildAutoLoginUrl( siteUrl: string, redirectTo?: string ): string {
-	const base = `${ siteUrl }/studio-auto-login`;
+	const base = `${ siteUrl }/siterun-auto-login`;
 	if ( ! redirectTo ) {
 		return base;
 	}

@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { ImportEvents } from '@studio/common/lib/import-export-events';
+import { ImportEvents } from '@siterun/common/lib/import-export-events';
 import { ImportExportEventEmitter } from '../../events';
 import { BackupHandler } from '../handlers/backup-handler-factory';
 import { BackupArchiveInfo } from '../types';

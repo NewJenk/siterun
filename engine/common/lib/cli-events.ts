@@ -4,10 +4,10 @@
  * surface in this engine.
  */
 import { z } from 'zod';
-import { siteFileAccessSchema } from '@studio/common/lib/site-file-access';
-import { siteOperationSchema } from '@studio/common/lib/site-operation';
-import { sitePhpWorkersSchema } from '@studio/common/lib/site-php-workers';
-import { wpEnvironmentTypeSchema } from '@studio/common/lib/wp-environment-type';
+import { siteFileAccessSchema } from '@siterun/common/lib/site-file-access';
+import { siteOperationSchema } from '@siterun/common/lib/site-operation';
+import { sitePhpWorkersSchema } from '@siterun/common/lib/site-php-workers';
+import { wpEnvironmentTypeSchema } from '@siterun/common/lib/wp-environment-type';
 
 export const siteDetailsSchema = z.object( {
 	id: z.string(),
@@ -76,4 +76,4 @@ export const socketEventSchema = siteSocketEventSchema;
 export type SocketEvent = z.infer< typeof socketEventSchema >;
 
 /** Set by the host when it starts a site, for the engine's timing. */
-export const SITE_START_REQUESTED_AT_ENV = 'STUDIO_SITE_START_REQUESTED_AT';
+export const SITE_START_REQUESTED_AT_ENV = 'SITERUN_SITE_START_REQUESTED_AT';

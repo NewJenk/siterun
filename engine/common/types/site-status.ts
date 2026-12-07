@@ -1,4 +1,4 @@
-import type { SiteFileAccess } from '@studio/common/lib/site-file-access';
+import type { SiteFileAccess } from '@siterun/common/lib/site-file-access';
 
 // A local site's details as `site status` reports them.
 export interface SiteStatus {

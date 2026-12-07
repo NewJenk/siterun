@@ -1,4 +1,4 @@
-import { createExportErrorPayload, ExportEvents } from '@studio/common/lib/import-export-events';
+import { createExportErrorPayload, ExportEvents } from '@siterun/common/lib/import-export-events';
 import { ImportExportEventEmitter } from '../../events';
 import { exportDatabaseToFile } from '../export-database';
 import { ExportOptions, Exporter } from '../types';

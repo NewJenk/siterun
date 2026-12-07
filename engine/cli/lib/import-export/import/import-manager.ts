@@ -5,7 +5,7 @@ import {
 	BackupExtractEvents,
 	ImporterEvents,
 	ValidatorEvents,
-} from '@studio/common/lib/import-export-events';
+} from '@siterun/common/lib/import-export-events';
 import { __, sprintf } from '@wordpress/i18n';
 import { resetSqliteJournalModeToRollback } from 'cli/lib/sqlite-journal-mode';
 import { LoggerError } from 'cli/logger';
@@ -29,7 +29,7 @@ import { SqlValidator } from './validators/sql-validator';
 import { Validator } from './validators/validator';
 import { WpressValidator } from './validators/wpress-validator';
 import { XmlValidator } from './validators/xml-validator';
-import type { ConfigSite } from '@studio/common/lib/config/schema';
+import type { ConfigSite } from '@siterun/common/lib/config/schema';
 
 interface ImporterOption {
 	validator: Validator;
@@ -96,7 +96,7 @@ class BackupImporter extends ImportExportEventEmitter implements Importer {
 		}
 
 		const extractionDirectory = await fs.promises.mkdtemp(
-			path.join( os.tmpdir(), 'studio_backup' )
+			path.join( os.tmpdir(), 'siterun_backup' )
 		);
 
 		try {

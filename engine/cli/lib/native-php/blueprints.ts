@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { getSettingsWpConfigConstants } from '@studio/common/lib/wp-config-constants';
+import { getSettingsWpConfigConstants } from '@siterun/common/lib/wp-config-constants';
 import { parse as parseShellCommand } from 'shell-quote';
 import {
 	getBlueprintsPharPath,
@@ -11,7 +11,7 @@ import { getFullyResolvedTmpDirPath } from 'cli/lib/native-php/tmp-dir';
 import { keepSqliteIntegrationUpdated } from 'cli/lib/sqlite-integration';
 import { getWpCliPhpIniArgs } from 'cli/lib/wp-cli-php-ini';
 import { PhpCommandError, runPhpCommand } from './php-process';
-import type { SupportedPHPVersion } from '@studio/common/types/php-versions';
+import type { SupportedPHPVersion } from '@siterun/common/types/php-versions';
 import type { ServerConfig } from 'cli/lib/types/wordpress-server-ipc';
 
 // blueprints.phar caps each download at 30 s in total, so large plugins (e.g. Gutenberg) fail
@@ -57,7 +57,7 @@ $GLOBALS['wp_filter']['blueprint.resolved'][10][] = array(
 
 function writeBlueprintRunnerPrependFile( wpCliCommand: string ): string {
 	const dir = fs.mkdtempSync(
-		path.join( getFullyResolvedTmpDirPath(), 'studio-blueprint-prepend-' )
+		path.join( getFullyResolvedTmpDirPath(), 'siterun-blueprint-prepend-' )
 	);
 	const prependPath = path.join( dir, 'prepend.php' );
 	fs.writeFileSync( prependPath, getBlueprintRunnerPrependContent( wpCliCommand ) );
@@ -72,7 +72,7 @@ function isWriteAccessError( error: unknown ): boolean {
 // blueprints.phar fails the whole Blueprint on an unknown feature rather than ignoring it.
 const RUNNER_SUPPORTED_FEATURES = [ 'networking' ];
 
-// Studio picks the PHP binary, installs WordPress, and ships Intl, so these are already decided.
+// siterun picks the PHP binary, installs WordPress, and ships Intl, so these are already decided.
 export function normalizeBlueprintForRunner( contents: Record< string, unknown > ): void {
 	delete contents.preferredVersions;
 
@@ -250,7 +250,7 @@ export async function runBlueprint(
 	// Co-locate the modified blueprint with the original so blueprints.phar can
 	// resolve sibling resources; fall back to a temp dir if that dir is read-only.
 	const serializedBlueprint = JSON.stringify( blueprint.contents );
-	const blueprintFilename = `studio-blueprint-${ config.siteId }.json`;
+	const blueprintFilename = `siterun-blueprint-${ config.siteId }.json`;
 	let fallbackTempDir: string | undefined;
 	let tmpPath = path.join( path.dirname( blueprint.uri ), blueprintFilename );
 	try {
@@ -260,7 +260,7 @@ export async function runBlueprint(
 			throw error;
 		}
 		fallbackTempDir = await fs.promises.mkdtemp(
-			path.join( getFullyResolvedTmpDirPath(), 'studio-blueprint-' )
+			path.join( getFullyResolvedTmpDirPath(), 'siterun-blueprint-' )
 		);
 		tmpPath = path.join( fallbackTempDir, blueprintFilename );
 		try {
@@ -273,7 +273,7 @@ export async function runBlueprint(
 		}
 	}
 
-	// blueprints.phar detects SQLite under plugins, while Studio installs it under mu-plugins.
+	// blueprints.phar detects SQLite under plugins, while siterun installs it under mu-plugins.
 	const muPluginsSqlite = path.join(
 		config.sitePath,
 		'wp-content',

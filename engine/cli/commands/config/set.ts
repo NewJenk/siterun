@@ -1,36 +1,36 @@
 import path from 'node:path';
-import { DEFAULT_WORDPRESS_VERSION } from '@studio/common/constants';
-import { SITE_EVENTS } from '@studio/common/lib/cli-events';
-import { readConfig, updateConfig } from '@studio/common/lib/config/store';
-import { getDomainNameValidationError } from '@studio/common/lib/domains';
-import { arePathsEqual, pathExists, recursiveCopyDirectory } from '@studio/common/lib/fs-utils';
+import { DEFAULT_WORDPRESS_VERSION } from '@siterun/common/constants';
+import { SITE_EVENTS } from '@siterun/common/lib/cli-events';
+import { readConfig, updateConfig } from '@siterun/common/lib/config/store';
+import { getDomainNameValidationError } from '@siterun/common/lib/domains';
+import { arePathsEqual, pathExists, recursiveCopyDirectory } from '@siterun/common/lib/fs-utils';
 import {
 	encodePassword,
 	validateAdminEmail,
 	validateAdminUsername,
-} from '@studio/common/lib/passwords';
+} from '@siterun/common/lib/passwords';
 import {
 	getSiteFileAccess,
 	siteFileAccessSchema,
 	SITE_FILE_ACCESS_ALL_FILES,
 	SITE_FILE_ACCESS_SITE_DIRECTORY,
 	type SiteFileAccess,
-} from '@studio/common/lib/site-file-access';
-import { siteNeedsRestart } from '@studio/common/lib/site-needs-restart';
+} from '@siterun/common/lib/site-file-access';
+import { siteNeedsRestart } from '@siterun/common/lib/site-needs-restart';
 import {
 	DEFAULT_SITE_PHP_WORKERS,
 	getSitePhpWorkers,
 	sitePhpWorkersSchema,
-} from '@studio/common/lib/site-php-workers';
-import { getWordPressVersionUrl } from '@studio/common/lib/wordpress-version-utils';
+} from '@siterun/common/lib/site-php-workers';
+import { getWordPressVersionUrl } from '@siterun/common/lib/wordpress-version-utils';
 import {
 	getWpEnvironmentType,
 	wpEnvironmentTypeSchema,
 	WP_ENVIRONMENT_TYPES,
 	type WpEnvironmentType,
-} from '@studio/common/lib/wp-environment-type';
-import { SiteCommandLoggerAction as LoggerAction } from '@studio/common/logger-actions';
-import { SupportedPHPVersions } from '@studio/common/types/php-versions';
+} from '@siterun/common/lib/wp-environment-type';
+import { SiteCommandLoggerAction as LoggerAction } from '@siterun/common/logger-actions';
+import { SupportedPHPVersions } from '@siterun/common/types/php-versions';
 import { __, sprintf } from '@wordpress/i18n';
 import { generateSiteCertificate } from 'cli/lib/certificate-manager';
 import { getSiteByFolder } from 'cli/lib/cli-config/sites';
@@ -50,8 +50,8 @@ import {
 import { summarizeWpCliStderr } from 'cli/lib/wp-cli-stderr';
 import { coerceWpVersionOption, getWpVersionOptionDescription } from 'cli/lib/wp-version-option';
 import { Logger, LoggerError } from 'cli/logger';
-import { StudioArgv } from 'cli/types';
-import type { ConfigSite } from '@studio/common/lib/config/schema';
+import { SiterunArgv } from 'cli/types';
+import type { ConfigSite } from '@siterun/common/lib/config/schema';
 
 const logger = new Logger< LoggerAction >();
 
@@ -466,7 +466,7 @@ async function restoreAdminCredentials(
 	} );
 }
 
-export const registerCommand = ( yargs: StudioArgv ) => {
+export const registerCommand = ( yargs: SiterunArgv ) => {
 	return yargs.command( {
 		command: 'set',
 		describe: __( 'Configure site settings' ),

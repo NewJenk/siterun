@@ -1,6 +1,6 @@
 import path from 'node:path';
-import { ConfigTooNewError, readConfig } from '@studio/common/lib/config/store';
-import { suppressPunycodeWarning } from '@studio/common/lib/suppress-punycode-warning';
+import { ConfigTooNewError, readConfig } from '@siterun/common/lib/config/store';
+import { suppressPunycodeWarning } from '@siterun/common/lib/suppress-punycode-warning';
 import { __, sprintf } from '@wordpress/i18n';
 import semver from 'semver';
 import yargs from 'yargs';
@@ -15,9 +15,9 @@ import { registerCommand as registerSiteStatusCommand } from 'cli/commands/site/
 import { registerCommand as registerSiteStopCommand } from 'cli/commands/site/stop.command';
 import { loadTranslations } from 'cli/lib/i18n';
 import { untildify } from 'cli/lib/utils';
-import { StudioArgv } from 'cli/types';
+import { SiterunArgv } from 'cli/types';
 
-const version = __STUDIO_CLI_VERSION__;
+const version = __SITERUN_CLI_VERSION__;
 
 suppressPunycodeWarning();
 
@@ -47,8 +47,8 @@ async function main() {
 		process.exit( 1 );
 	}
 
-	const studioArgv: StudioArgv = yargs( process.argv.slice( 2 ) )
-		.scriptName( 'studio' )
+	const siterunArgv: SiterunArgv = yargs( process.argv.slice( 2 ) )
+		.scriptName( 'siterun' )
 		.usage( __( 'siterun site engine' ) )
 		.locale( yargsLocale )
 		.version( version )
@@ -65,7 +65,7 @@ async function main() {
 			coerce: ( value ) => path.resolve( untildify( value ) )
 		} )
 		.middleware( async () => {
-			const { runStartupTasks } = await import( '@studio/common/lib/startup-tasks' );
+			const { runStartupTasks } = await import( '@siterun/common/lib/startup-tasks' );
 			const { installBundledDefaultPhp } = await import( 'cli/lib/install-bundled-default-php' );
 			await runStartupTasks( [ installBundledDefaultPhp ] );
 
@@ -78,18 +78,18 @@ async function main() {
 		} );
 
 	// Site management, at the top level: create, list, start, stop, status, delete.
-	registerSiteCreateCommand( studioArgv );
-	registerSiteListCommand( studioArgv );
-	registerSiteStartCommand( studioArgv );
-	registerSiteStopCommand( studioArgv );
-	registerSiteDeleteCommand( studioArgv );
-	registerSiteStatusCommand( studioArgv );
-	registerSiteRelinkCommand( studioArgv );
+	registerSiteCreateCommand( siterunArgv );
+	registerSiteListCommand( siterunArgv );
+	registerSiteStartCommand( siterunArgv );
+	registerSiteStopCommand( siterunArgv );
+	registerSiteDeleteCommand( siterunArgv );
+	registerSiteStatusCommand( siterunArgv );
+	registerSiteRelinkCommand( siterunArgv );
 
-	registerImportCommand( studioArgv );
-	registerExportCommand( studioArgv );
+	registerImportCommand( siterunArgv );
+	registerExportCommand( siterunArgv );
 
-	studioArgv.command( 'config', __( 'Manage site configuration' ), async ( configYargs ) => {
+	siterunArgv.command( 'config', __( 'Manage site configuration' ), async ( configYargs ) => {
 		const [
 			{ registerCommand: registerConfigGetCommand },
 			{ registerCommand: registerConfigSetCommand }
@@ -103,7 +103,7 @@ async function main() {
 		configYargs.version( false ).demandCommand( 1, __( 'You must provide a valid config command' ) );
 	} );
 
-	studioArgv.command( {
+	siterunArgv.command( {
 		command: 'wp',
 		describe: __( 'WP-CLI' ),
 		builder: ( wpYargs ) => wpYargs.help( false ).showHelpOnFail( false ).strict( false ).version( false ),
@@ -114,7 +114,7 @@ async function main() {
 	} );
 
 	// Used by the host app on quit. A host must be able to stop the process manager.
-	studioArgv.command( {
+	siterunArgv.command( {
 		command: '_daemon-stop',
 		describe: false,
 		handler: async () => {
@@ -123,9 +123,9 @@ async function main() {
 		}
 	} );
 
-	studioArgv.demandCommand( 1, __( 'You must provide a valid command' ) ).strict();
+	siterunArgv.demandCommand( 1, __( 'You must provide a valid command' ) ).strict();
 
-	await studioArgv.argv;
+	await siterunArgv.argv;
 
 	if ( process.connected && ! process.exitCode ) {
 		process.send?.( { action: 'done' } );

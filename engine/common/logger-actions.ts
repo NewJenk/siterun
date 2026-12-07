@@ -1,23 +1,5 @@
-// Store the actions in a separate file to avoid Webpack issues when importing them in the Studio
+// Store the actions in a separate file to avoid Webpack issues when importing them in the siterun
 // source code
-
-export enum AuthCommandLoggerAction {
-	LOGIN = 'login',
-	LOGOUT = 'logout',
-	STATUS_CHECK = 'status_check',
-}
-
-export enum PreviewCommandLoggerAction {
-	VALIDATE = 'validate',
-	ARCHIVE = 'archive',
-	LOAD = 'load',
-	DELETE = 'delete',
-	DELETE_ALL = 'deleteAll',
-	UPLOAD = 'upload',
-	READY = 'ready',
-	APPDATA = 'appdata',
-	SET = 'set',
-}
 
 export enum SiteCommandLoggerAction {
 	START_DAEMON = 'startDaemon',
@@ -53,40 +35,4 @@ export enum SiteCommandLoggerAction {
 	DELETE_FILES = 'deleteFiles',
 	CHECKING_DEPENDENCY_UPDATES = 'checkingDependencyUpdates',
 	ENSURE_PHP_BINARY = 'ensurePhpBinary',
-}
-
-export enum PullCommandLoggerAction {
-	LOAD_SITES = 'loadSites',
-	PREFLIGHT = 'preflight',
-	LOAD_WPCOM_SITES = 'loadWpComSites',
-	ABORT_IMPORT = 'abortImport',
-	CREATE_SITE = 'createSite',
-	DOWNLOAD_FILES = 'downloadFiles',
-	DOWNLOAD_SQL = 'downloadSql',
-	START_SITE = 'startSite',
-	IMPORT_SQL = 'importSql',
-	URL_REWRITE = 'urlRewrite',
-}
-
-export enum BlueprintCommandLoggerAction {
-	FETCH_BLUEPRINTS = 'fetchBlueprints',
-	FETCH_BLUEPRINT = 'fetchBlueprint',
-	DOWNLOAD_BUNDLE = 'downloadBundle',
-}
-
-export enum SyncCommandLoggerAction {
-	START_DAEMON = 'startDaemon',
-	STOP_SITE = 'stopSite',
-	LOAD_SITES = 'loadSites',
-	INSTALL_SQLITE = 'installSqlite',
-	FETCH_REMOTE_SITES = 'fetchRemoteSites',
-	ARCHIVE = 'archive',
-	UPLOAD = 'upload',
-	INITIATE_IMPORT = 'initiateImport',
-	POLL_IMPORT = 'pollImport',
-	INITIATE_BACKUP = 'initiateBackup',
-	POLL_BACKUP = 'pollBackup',
-	START_SITE = 'startSite',
-	DOWNLOAD = 'download',
-	IMPORT = 'import',
 }

@@ -1,19 +1,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_LOCALE } from '@studio/common/lib/locale';
-import { escapePhpSingleQuotedString } from '@studio/common/lib/mu-plugins';
+import { DEFAULT_LOCALE } from '@siterun/common/lib/locale';
+import { escapePhpSingleQuotedString } from '@siterun/common/lib/mu-plugins';
 import {
 	DEFAULT_ADMIN_EMAIL,
 	DEFAULT_ADMIN_USERNAME,
 	decodeAdminPassword,
-} from '@studio/common/lib/passwords';
-import { getSettingsWpConfigConstants } from '@studio/common/lib/wp-config-constants';
+} from '@siterun/common/lib/passwords';
+import { getSettingsWpConfigConstants } from '@siterun/common/lib/wp-config-constants';
 import { getWpCliPharPath } from 'cli/lib/dependency-management/paths';
 import { isSqliteIntegrationInstalled } from 'cli/lib/sqlite-integration';
 import { ensurePhpBinaryAvailable } from '../dependency-management/php-binary';
 import { runPhpCommand } from './php-process';
 import { getFullyResolvedTmpDirPath } from './tmp-dir';
-import type { SupportedPHPVersion } from '@studio/common/types/php-versions';
+import type { SupportedPHPVersion } from '@siterun/common/types/php-versions';
 import type { ServerConfig } from 'cli/lib/types/wordpress-server-ipc';
 
 const WP_CONFIG_TRANSFORMER_PATH = path.resolve(
@@ -115,7 +115,7 @@ export function writeSiteUrlPrependFile(
 	originalAutoPrependFile?: string
 ): string {
 	const dir = fs.mkdtempSync(
-		path.join( getFullyResolvedTmpDirPath(), 'studio-siteurl-prepend-' )
+		path.join( getFullyResolvedTmpDirPath(), 'siterun-siteurl-prepend-' )
 	);
 	const prependPath = path.join( dir, 'prepend.php' );
 	fs.writeFileSync( prependPath, getSiteUrlPrependContent( siteUrl, originalAutoPrependFile ) );
@@ -197,7 +197,7 @@ export async function installWordPress(
 	const password = decodeAdminPassword( config.adminPassword );
 	const email = config.adminEmail ?? DEFAULT_ADMIN_EMAIL;
 	const siteUrl = config.absoluteUrl ?? `http://localhost:${ config.port }`;
-	// WP-CLI defaults to en_US; Studio's DEFAULT_LOCALE of "en" is not a WP locale code.
+	// WP-CLI defaults to en_US; siterun's DEFAULT_LOCALE of "en" is not a WP locale code.
 	const locale =
 		config.siteLanguage && config.siteLanguage !== DEFAULT_LOCALE ? config.siteLanguage : undefined;
 
@@ -220,7 +220,7 @@ export async function installWordPress(
 	);
 
 	// `core install --locale` doesn't download translations, and WordPress only accepts a WPLANG
-	// whose pack is installed, so fetch the core pack when Studio didn't bundle it for this locale.
+	// whose pack is installed, so fetch the core pack when siterun didn't bundle it for this locale.
 	if ( locale && ! isCoreLanguagePackInstalled( config.sitePath, locale ) ) {
 		try {
 			await runPhpCommand(

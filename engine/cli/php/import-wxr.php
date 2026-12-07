@@ -7,9 +7,9 @@
  * Media caveat: attachments are downloaded over HTTP from the `attachment_url`
  * baked into the WXR, so they only import when that URL is reachable AND
  * trusted from the import runtime. Exports from a public site work. Exports
- * from another *local Studio* site only work while that site is running: their
+ * from another *local siterun* site only work while that site is running: their
  * URLs point at its local port or a `.wp.local` custom domain served through
- * Studio's proxy, and an HTTPS custom domain uses Studio's local certificate,
+ * siterun's proxy, and an HTTPS custom domain uses siterun's local certificate,
  * which isn't in PHP's CA bundle. Otherwise posts import but images keep
  * pointing at the source site. A future follow-up could stage
  * the source site's uploads locally and short-circuit the fetch via a
@@ -20,7 +20,7 @@
  *
  * Must be run via WP-CLI. Will not execute in a web context.
  *
- * @package Studio
+ * @package siterun
  */
 
 if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
@@ -75,7 +75,7 @@ $wp_import->fetch_attachments = true;
 
 // Skip intermediate image-size (thumbnail) generation during import. WP_Import
 // runs wp_generate_attachment_metadata per attachment, which regenerates every
-// registered size — for media-heavy sites (100s of images) this blows Studio's
+// registered size — for media-heavy sites (100s of images) this blows siterun's
 // 120s `start-server` IPC silence window before the import can finish. The
 // full-size image is imported regardless; thumbnails can be regenerated later
 // via `wp media regenerate` if needed.
@@ -84,7 +84,7 @@ add_filter( 'intermediate_image_sizes_advanced', '__return_empty_array' );
 // Heartbeat. The import below is wrapped in ob_start(), so WP_Import's own
 // per-item progress echo is captured into the buffer and never reaches the
 // WP-CLI channel until import() returns. A media-heavy WXR (100s of attachments)
-// then runs SILENTLY for well over Studio's 120s `start-server` IPC silence
+// then runs SILENTLY for well over siterun's 120s `start-server` IPC silence
 // window, so the daemon kills the wp-cli call mid-import. WP_CLI::log writes to
 // the STDOUT *handle*, which ob_start does NOT capture — so emitting one per N
 // imported items keeps the channel active without polluting the captured output.

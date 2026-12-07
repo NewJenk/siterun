@@ -15,7 +15,7 @@ export function useProgress( onFinished?: ( progress: OperationProgress ) => voi
 	}, [ onFinished ] );
 
 	useEffect( () => {
-		const off = window.studio.onProgress( ( progress ) => {
+		const off = window.siterun.onProgress( ( progress ) => {
 			setCurrent( progress.done ? null : progress );
 			if ( progress.done ) {
 				finished.current?.( progress );

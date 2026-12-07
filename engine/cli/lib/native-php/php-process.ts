@@ -3,7 +3,7 @@ import os from 'node:os';
 import { withoutOversizedEnvValues } from 'cli/lib/child-env';
 import { getPhpBinaryPath } from 'cli/lib/dependency-management/paths';
 import { getDefaultPhpArgs } from 'cli/lib/native-php/config';
-import type { SupportedPHPVersion } from '@studio/common/types/php-versions';
+import type { SupportedPHPVersion } from '@siterun/common/types/php-versions';
 
 type ErrorLogger = ( ...args: Parameters< typeof console.error > ) => void;
 
@@ -73,8 +73,8 @@ function formatCommandOutputTail( label: string, output: string ): string | unde
 	return `${ label }:\n${ tail }`;
 }
 
-// Studio runs WP-CLI on sites it manages, so it skips WP-CLI's root check like the Playground
-// runtime did; otherwise every WP-CLI call fails when Studio runs as root (Docker, Linux CI).
+// siterun runs WP-CLI on sites it manages, so it skips WP-CLI's root check like the Playground
+// runtime did; otherwise every WP-CLI call fails when siterun runs as root (Docker, Linux CI).
 export function getPhpChildEnv( env?: NodeJS.ProcessEnv ): NodeJS.ProcessEnv {
 	return withoutOversizedEnvValues( { ...process.env, WP_CLI_ALLOW_ROOT: '1', ...env } );
 }
@@ -185,7 +185,7 @@ export function killPhpProcessTree(
 
 // On SIGINT/SIGTERM, tears down the PHP child's tree and exits 128+signal so php.exe and its
 // grandchildren don't outlive the command. Returns a disposer to remove the handlers once the
-// command settles. (SIGKILL can't be caught — Studio's quit handler tree-kills for that.)
+// command settles. (SIGKILL can't be caught — siterun's quit handler tree-kills for that.)
 export function reapPhpTreeOnInterrupt( child: ChildProcess ): () => void {
 	const handleInterrupt = ( signal: NodeJS.Signals ) => {
 		// Forward the signal to the group so php shuts down like it would on a terminal Ctrl+C,

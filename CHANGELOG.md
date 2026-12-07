@@ -2,6 +2,17 @@
 
 Every user-visible change goes here. Keep the newest entry first and say what changed for the person using the app, not which files moved.
 
+## 0.3.0 — 2026-12-07
+
+### Changed
+
+- **One name.** The engine, its bundled CLI, its internal package names, the preview bridge, runtime files, URLs and environment variables now use siterun throughout. Studio names remain only where they are needed to adopt an existing install or site.
+- **Backup filenames.** Exports now start with `siterun-backup-` instead of `studio-backup-`.
+
+### Fixed
+
+- **Existing sites keep working.** On start, siterun replaces the old mu-plugin loader, reads the old admin username when no siterun one exists yet, and still imports old backups, `studio-error.log` files and `studio.json` metadata.
+
 ## 0.2.0 — 2026-11-30
 
 ### Added

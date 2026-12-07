@@ -1,15 +1,15 @@
-import { getWordPressVersion } from '@studio/common/lib/get-wordpress-version';
-import { decodePassword } from '@studio/common/lib/passwords';
-import { getSiteFileAccess } from '@studio/common/lib/site-file-access';
-import { getSitePhpWorkers } from '@studio/common/lib/site-php-workers';
-import { getWpEnvironmentType } from '@studio/common/lib/wp-environment-type';
-import { SiteCommandLoggerAction as LoggerAction } from '@studio/common/logger-actions';
+import { getWordPressVersion } from '@siterun/common/lib/get-wordpress-version';
+import { decodePassword } from '@siterun/common/lib/passwords';
+import { getSiteFileAccess } from '@siterun/common/lib/site-file-access';
+import { getSitePhpWorkers } from '@siterun/common/lib/site-php-workers';
+import { getWpEnvironmentType } from '@siterun/common/lib/wp-environment-type';
+import { SiteCommandLoggerAction as LoggerAction } from '@siterun/common/logger-actions';
 import { __, sprintf } from '@wordpress/i18n';
 import CliTable3 from 'cli-table3';
 import { getSiteByFolder } from 'cli/lib/cli-config/sites';
 import { Logger, LoggerError } from 'cli/logger';
-import { StudioArgv } from 'cli/types';
-import type { ConfigSite } from '@studio/common/lib/config/schema';
+import { SiterunArgv } from 'cli/types';
+import type { ConfigSite } from '@siterun/common/lib/config/schema';
 
 const logger = new Logger< LoggerAction >();
 
@@ -22,7 +22,7 @@ interface ConfigEntry {
 	secret?: boolean;
 }
 
-// The settable knobs exposed by `studio config set`, keyed and ordered to match
+// The settable knobs exposed by `siterun config set`, keyed and ordered to match
 // that command's flags so the output round-trips: every key here can be read
 // back with `config get <key>` and written with `config set --<key>`. This is
 // intentionally narrower than the runtime-oriented `status` output (no URLs, no
@@ -67,7 +67,7 @@ export async function runCommand(
 	const entries = getConfigEntries( site );
 
 	// Single-key lookup: print the raw value with no formatting so it can be
-	// consumed directly in scripts (e.g. `studio config get php`).
+	// consumed directly in scripts (e.g. `siterun config get php`).
 	if ( key !== undefined ) {
 		const entry = entries.find( ( candidate ) => candidate.key === key );
 		if ( ! entry ) {
@@ -110,7 +110,7 @@ export async function runCommand(
 	console.table( table.toString() );
 }
 
-export const registerCommand = ( yargs: StudioArgv ) => {
+export const registerCommand = ( yargs: SiterunArgv ) => {
 	return yargs.command( {
 		command: 'get [key]',
 		describe: __( 'Get site configuration' ),

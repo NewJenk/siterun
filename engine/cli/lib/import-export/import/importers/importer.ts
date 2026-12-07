@@ -1,16 +1,16 @@
 import fs from 'fs';
 import path from 'path';
 import { createInterface } from 'readline';
-import { generateBackupFilename } from '@studio/common/lib/generate-backup-filename';
-import { ImportEvents } from '@studio/common/lib/import-export-events';
-import { isErrnoException } from '@studio/common/lib/is-errno-exception';
-import { writeStudioMuPlugins } from '@studio/common/lib/mu-plugins';
-import { serializePlugins } from '@studio/common/lib/serialize-plugins';
+import { generateBackupFilename } from '@siterun/common/lib/generate-backup-filename';
+import { ImportEvents } from '@siterun/common/lib/import-export-events';
+import { isErrnoException } from '@siterun/common/lib/is-errno-exception';
+import { writeSiterunMuPlugins } from '@siterun/common/lib/mu-plugins';
+import { serializePlugins } from '@siterun/common/lib/serialize-plugins';
 import {
 	RecommendedPHPVersion,
 	SupportedPHPVersions,
 	type SupportedPHPVersion,
-} from '@studio/common/types/php-versions';
+} from '@siterun/common/types/php-versions';
 import { __, sprintf } from '@wordpress/i18n';
 import { move } from 'fs-extra';
 import semver from 'semver';
@@ -23,7 +23,7 @@ import { LoggerError } from 'cli/logger';
 import { ImportExportEventEmitter } from '../../events';
 import { BackupContents, MetaFileData } from '../types';
 import { updateSiteUrl } from '../update-site-url';
-import type { ConfigSite } from '@studio/common/lib/config/schema';
+import type { ConfigSite } from '@siterun/common/lib/config/schema';
 
 export interface ImporterResult extends Omit< BackupContents, 'metaFile' > {
 	meta?: MetaFileData;
@@ -307,7 +307,7 @@ abstract class BaseBackupImporter extends BaseImporter {
 		}
 
 		await keepSqliteIntegrationUpdated( site.path );
-		await writeStudioMuPlugins( site.path, site.isWpAutoUpdating, site.id );
+		await writeSiterunMuPlugins( site.path, site.isWpAutoUpdating, site.id );
 
 		this.emit( ImportEvents.IMPORT_WP_CONTENT_COMPLETE );
 	}
@@ -511,7 +511,7 @@ export class WpressImporter extends BaseBackupImporter {
 			`;
 		const sqliteSetThemePath = path.join(
 			this.backup.extractionDirectory,
-			'studio-wpress-theme.sql'
+			'siterun-wpress-theme.sql'
 		);
 		await fs.promises.writeFile( sqliteSetThemePath, themeUpdateSql );
 		sqlFiles.push( sqliteSetThemePath );
@@ -531,7 +531,7 @@ export class WpressImporter extends BaseBackupImporter {
 
 		const sqliteActivatePluginsPath = path.join(
 			this.backup.extractionDirectory,
-			'studio-wpress-activate-plugins.sql'
+			'siterun-wpress-activate-plugins.sql'
 		);
 		await fs.promises.writeFile( sqliteActivatePluginsPath, activatePluginsSql );
 		sqlFiles.push( sqliteActivatePluginsPath );

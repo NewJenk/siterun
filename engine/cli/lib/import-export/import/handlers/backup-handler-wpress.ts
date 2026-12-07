@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import { constants } from 'fs';
 import * as path from 'path';
-import { ImportEvents } from '@studio/common/lib/import-export-events';
+import { ImportEvents } from '@siterun/common/lib/import-export-events';
 import { __, sprintf } from '@wordpress/i18n';
 import * as fse from 'fs-extra';
 import { LoggerError } from 'cli/logger';

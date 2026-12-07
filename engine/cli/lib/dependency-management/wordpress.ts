@@ -2,10 +2,10 @@ import crypto from 'crypto';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { downloadFile } from '@studio/common/lib/download-file';
-import { extractZip } from '@studio/common/lib/extract-zip';
-import { recursiveCopyDirectory } from '@studio/common/lib/fs-utils';
-import { getWordPressVersionUrl } from '@studio/common/lib/wordpress-version-utils';
+import { downloadFile } from '@siterun/common/lib/download-file';
+import { extractZip } from '@siterun/common/lib/extract-zip';
+import { recursiveCopyDirectory } from '@siterun/common/lib/fs-utils';
+import { getWordPressVersionUrl } from '@siterun/common/lib/wordpress-version-utils';
 import semver from 'semver';
 import { getWordPressVersionPath } from './paths';
 

@@ -221,8 +221,8 @@ export interface DatabaseDropRequest {
 export type SqlMode = 'read' | 'write';
 
 
-/** The surface the preload script exposes on `window.studio`. */
-export interface StudioApi {
+/** The surface the preload script exposes on `window.siterun`. */
+export interface SiterunApi {
 	getAppInfo: () => Promise< AppInfo >;
 	getSites: () => Promise< Site[] >;
 	createSite: ( params: CreateSiteParams ) => Promise< Site >;

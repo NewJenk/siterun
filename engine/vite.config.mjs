@@ -63,7 +63,7 @@ export default defineConfig( {
 				entryFileNames: '[name].mjs',
 				chunkFileNames: '[name]-[hash].mjs',
 				banner: () =>
-					'import { createRequire as __studioCreateRequire } from "node:module"; var require = __studioCreateRequire(import.meta.url);'
+					'import { createRequire as __siterunCreateRequire } from "node:module"; var require = __siterunCreateRequire(import.meta.url);'
 			},
 			external: ( id ) => {
 				if ( id.startsWith( 'node:' ) || builtinModules.includes( id ) ) {
@@ -80,8 +80,8 @@ export default defineConfig( {
 	resolve: {
 		alias: {
 			cli: cliRoot,
-			'@studio/common': path.join( engineRoot, 'common' ),
-			'@studio/blueprints': path.join( engineRoot, 'blueprints' ),
+			'@siterun/common': path.join( engineRoot, 'common' ),
+			'@siterun/blueprints': path.join( engineRoot, 'blueprints' ),
 			'@wp-playground/blueprints/blueprint-schema-validator': path.resolve(
 				engineRoot,
 				'..',
@@ -98,6 +98,6 @@ export default defineConfig( {
 		__IS_PACKAGED_FOR_NPM__: false,
 		__IS_PACKAGED_FOR_STANDALONE__: false,
 		__MINIMUM_NODE_VERSION__: JSON.stringify( MINIMUM_NODE_VERSION ),
-		__STUDIO_CLI_VERSION__: JSON.stringify( packageJson.version )
+		__SITERUN_CLI_VERSION__: JSON.stringify( packageJson.version )
 	}
 } );

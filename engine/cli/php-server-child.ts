@@ -10,15 +10,15 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { writeStudioMuPlugins } from '@studio/common/lib/mu-plugins';
-import { resolveSupportedPhpVersion } from '@studio/common/lib/php-binary-metadata';
+import { writeSiterunMuPlugins } from '@siterun/common/lib/mu-plugins';
+import { resolveSupportedPhpVersion } from '@siterun/common/lib/php-binary-metadata';
 import {
 	getSiteFileAccess,
 	SITE_FILE_ACCESS_SITE_DIRECTORY,
-} from '@studio/common/lib/site-file-access';
-import { getSitePhpWorkers } from '@studio/common/lib/site-php-workers';
-import { getMuPluginsPath } from '@studio/common/lib/well-known-paths';
-import { getSiteEmailDirectory } from '@studio/common/sites/site-email';
+} from '@siterun/common/lib/site-file-access';
+import { getSitePhpWorkers } from '@siterun/common/lib/site-php-workers';
+import { getMuPluginsPath } from '@siterun/common/lib/well-known-paths';
+import { getSiteEmailDirectory } from '@siterun/common/sites/site-email';
 import { z } from 'zod';
 import {
 	managerMessageSchema,
@@ -479,11 +479,11 @@ export async function startServer( config: ServerConfig, signal: AbortSignal ): 
 	startupAbortController = new AbortController();
 	const stopSignal = AbortSignal.any( [ signal, startupAbortController.signal ] );
 
-	// Sites imported by `studio pull` arrive with WordPress already
+	// Sites imported by `siterun pull` arrive with WordPress already
 	// installed and a database already in place; a pulled site's auto_prepend_file
 	// owns their constants and SQLite wiring. So we skip wp-config rewriting,
 	// the WordPress installer, and Blueprint execution — running any of them
-	// against the imported database would be wrong — and just write Studio's
+	// against the imported database would be wrong — and just write siterun's
 	// mu-plugins before starting the workers.
 	const isImportedSite = Boolean( config.autoPrependFile );
 	const deferInstallCheck =
@@ -504,7 +504,7 @@ export async function startServer( config: ServerConfig, signal: AbortSignal ): 
 			stopSignal.throwIfAborted();
 		}
 
-		await writeStudioMuPlugins( config.sitePath, config.isWpAutoUpdating, config.siteId );
+		await writeSiterunMuPlugins( config.sitePath, config.isWpAutoUpdating, config.siteId );
 		stopSignal.throwIfAborted();
 
 		if ( ! isImportedSite && ! deferInstallCheck ) {
@@ -529,7 +529,7 @@ export async function startServer( config: ServerConfig, signal: AbortSignal ): 
 			staticOpenBasedirAllowlist.add( config.sitePath );
 			staticOpenBasedirAllowlist.add( ROUTER_PATH );
 			// The whole root, not this start's hashed folder: a WP-CLI run from another
-			// Studio version or with other settings can repoint the loader while the
+			// siterun version or with other settings can repoint the loader while the
 			// server runs.
 			staticOpenBasedirAllowlist.add( getMuPluginsPath() );
 			staticOpenBasedirAllowlist.add( os.tmpdir() );
@@ -850,7 +850,7 @@ async function ipcMessageHandler( packet: unknown ) {
 					abortController.signal,
 					blueprintConfig
 				);
-				await writeStudioMuPlugins(
+				await writeSiterunMuPlugins(
 					blueprintConfig.sitePath,
 					blueprintConfig.isWpAutoUpdating,
 					blueprintConfig.siteId

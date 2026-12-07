@@ -17,7 +17,7 @@ export interface MuPlugin {
 	content: string;
 }
 
-export const STUDIO_ERROR_LOG_FILENAME = 'studio-error.log';
+export const SITERUN_ERROR_LOG_FILENAME = 'siterun-error.log';
 
 export interface MuPluginOptions {
 	isWpAutoUpdating?: boolean;
@@ -32,15 +32,15 @@ export function escapePhpSingleQuotedString( value: string ): string {
 function getLoaderMuPluginContent( muPluginsDir: string, siteId?: string ): string {
 	const escapedMuPluginsDir = escapePhpSingleQuotedString( muPluginsDir );
 	const siteIdDefinition = siteId
-		? "if ( ! defined( 'STUDIO_SITE_ID' ) ) define( 'STUDIO_SITE_ID', '" +
+		? "if ( ! defined( 'SITERUN_SITE_ID' ) ) define( 'SITERUN_SITE_ID', '" +
 		  escapePhpSingleQuotedString( siteId ) +
 		  "' );"
 		: '';
 
 	return `<?php
 		/**
-		 * Studio MU-Plugins Loader
-		 * Loads Studio-specific mu-plugins from a Studio-managed directory.
+		 * siterun MU-Plugins Loader
+		 * Loads siterun-specific mu-plugins from a siterun-managed directory.
 		 */
 
 		// Define database constants if not already defined. It fixes the error
@@ -56,11 +56,11 @@ function getLoaderMuPluginContent( muPluginsDir: string, siteId?: string ): stri
 		// Set environment type to local if not already defined
 		if ( ! defined( 'WP_ENVIRONMENT_TYPE' ) ) define( 'WP_ENVIRONMENT_TYPE', 'local' );
 
-		$studio_mu_plugins_dir = '${ escapedMuPluginsDir }';
+		$siterun_mu_plugins_dir = '${ escapedMuPluginsDir }';
 		${ siteIdDefinition }
 
-		if ( is_dir( $studio_mu_plugins_dir ) ) {
-			$files = glob( $studio_mu_plugins_dir . '/*.php' );
+		if ( is_dir( $siterun_mu_plugins_dir ) ) {
+			$files = glob( $siterun_mu_plugins_dir . '/*.php' );
 			if ( $files ) {
 				// Sort files to ensure consistent loading order
 				sort( $files );
@@ -79,14 +79,14 @@ function getStandardMuPlugins( options: MuPluginOptions ): MuPlugin[] {
 	muPlugins.push( {
 		filename: '0-preview-shortcuts.php',
 		content: `<?php
-		function studio_preview_shortcuts() {
-			echo <<<'STUDIO_PREVIEW_SHORTCUTS'
+		function siterun_preview_shortcuts() {
+			echo <<<'SITERUN_PREVIEW_SHORTCUTS'
 <script>${ PREVIEW_SHORTCUTS_SCRIPT }</script>
-STUDIO_PREVIEW_SHORTCUTS;
+SITERUN_PREVIEW_SHORTCUTS;
 		}
-		add_action( 'wp_head', 'studio_preview_shortcuts' );
-		add_action( 'login_head', 'studio_preview_shortcuts' );
-		add_action( 'admin_head', 'studio_preview_shortcuts' );
+		add_action( 'wp_head', 'siterun_preview_shortcuts' );
+		add_action( 'login_head', 'siterun_preview_shortcuts' );
+		add_action( 'admin_head', 'siterun_preview_shortcuts' );
 		`,
 	} );
 
@@ -153,17 +153,17 @@ STUDIO_PREVIEW_SHORTCUTS;
 	muPlugins.push( {
 		filename: '0-thumbnails.php',
 		content: `<?php
-		$studio_browser_settings = json_decode( (string) @file_get_contents( '${ escapePhpSingleQuotedString(
+		$siterun_browser_settings = json_decode( (string) @file_get_contents( '${ escapePhpSingleQuotedString(
 			getMuPluginSettingsPath()
 		) }' ), true );
-		$studio_hide_admin_bar = is_array( $studio_browser_settings ) && ( $studio_browser_settings['hideFrontendAdminBar'] ?? false ) === true;
-		if ( defined( 'STUDIO_SITE_ID' ) && is_array( $studio_browser_settings['sites'] ?? null ) ) {
-			$studio_site_override = $studio_browser_settings['sites'][STUDIO_SITE_ID] ?? null;
-			if ( is_bool( $studio_site_override ) ) {
-				$studio_hide_admin_bar = $studio_site_override;
+		$siterun_hide_admin_bar = is_array( $siterun_browser_settings ) && ( $siterun_browser_settings['hideFrontendAdminBar'] ?? false ) === true;
+		if ( defined( 'SITERUN_SITE_ID' ) && is_array( $siterun_browser_settings['sites'] ?? null ) ) {
+			$siterun_site_override = $siterun_browser_settings['sites'][SITERUN_SITE_ID] ?? null;
+			if ( is_bool( $siterun_site_override ) ) {
+				$siterun_hide_admin_bar = $siterun_site_override;
 			}
 		}
-		if ( isset( $_GET['studio-hide-adminbar'] ) || $studio_hide_admin_bar ) {
+		if ( isset( $_GET['siterun-hide-adminbar'] ) || $siterun_hide_admin_bar ) {
 			add_filter( 'show_admin_bar', '__return_false', PHP_INT_MAX );
 		}
 		`,
@@ -247,8 +247,8 @@ STUDIO_PREVIEW_SHORTCUTS;
 		content: `<?php
 			// Disable Jetpack Protect so local auto-login is not blocked by 2FA.
 			// Disable Jetpack Stats so local previews and thumbnails do not bump remote site stats.
-			add_filter( 'jetpack_active_modules', 'studio_deactivate_jetpack_modules' );
-			function studio_deactivate_jetpack_modules( $active ) {
+			add_filter( 'jetpack_active_modules', 'siterun_deactivate_jetpack_modules' );
+			function siterun_deactivate_jetpack_modules( $active ) {
 				$disabled_modules = array( 'protect', 'stats' );
 				return array_values( array_diff( $active, $disabled_modules ) );
 			}
@@ -286,8 +286,8 @@ STUDIO_PREVIEW_SHORTCUTS;
 		content: `<?php
 			// This is a temporary fix for a page-optimize bug that causes spinner icons to show all the time in the plugins list auto-update column
 
-			add_action( 'admin_enqueue_scripts', 'studio_patch_auto_update_spinner_style', 999 );
-			function studio_patch_auto_update_spinner_style() {
+			add_action( 'admin_enqueue_scripts', 'siterun_patch_auto_update_spinner_style', 999 );
+			function siterun_patch_auto_update_spinner_style() {
 				$current_screen = get_current_screen();
 				if ( isset( $current_screen->id ) && 'plugins' === $current_screen->id ) {
 					wp_add_inline_style(
@@ -299,14 +299,14 @@ STUDIO_PREVIEW_SHORTCUTS;
 	`,
 	} );
 
-	// WP-CLI specific: Studio commands
+	// WP-CLI specific: siterun commands
 	muPlugins.push( {
-		filename: '0-studio-cli-commands.php',
+		filename: '0-siterun-cli-commands.php',
 		content: `<?php
 		/**
-		 * Studio WP-CLI Commands
+		 * siterun WP-CLI Commands
 		 *
-		 * Provides custom WP-CLI commands for Studio functionality.
+		 * Provides custom WP-CLI commands for siterun functionality.
 		 */
 		if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
 			return;
@@ -317,11 +317,11 @@ STUDIO_PREVIEW_SHORTCUTS;
 		 *
 		 * ## EXAMPLES
 		 *
-		 *     wp studio get-theme-details
+		 *     wp siterun get-theme-details
 		 *
 		 * @when after_wp_load
 		 */
-		WP_CLI::add_command( 'studio get-theme-details', function() {
+		WP_CLI::add_command( 'siterun get-theme-details', function() {
 			$theme = wp_get_theme();
 			$result = [
 				'name' => $theme->get( 'Name' ),
@@ -339,7 +339,7 @@ STUDIO_PREVIEW_SHORTCUTS;
 		 *
 		 * @when after_wp_load
 		 */
-		WP_CLI::add_command( 'studio get-global-styles', function() {
+		WP_CLI::add_command( 'siterun get-global-styles', function() {
 			if ( ! wp_is_block_theme() ) {
 				echo wp_json_encode( null );
 				return;
@@ -353,12 +353,12 @@ STUDIO_PREVIEW_SHORTCUTS;
 		`,
 	} );
 
-	// Studio Admin API: Persistent endpoint for admin operations
+	// siterun Admin API: Persistent endpoint for admin operations
 	muPlugins.push( {
-		filename: '0-studio-admin-api.php',
+		filename: '0-siterun-admin-api.php',
 		content: `<?php
 		/**
-		 * Studio Admin API
+		 * siterun Admin API
 		 *
 		 * Provides a persistent endpoint for admin operations that can reuse
 		 * the already-loaded WordPress instance, avoiding the overhead of
@@ -368,8 +368,8 @@ STUDIO_PREVIEW_SHORTCUTS;
 		 */
 
 		// Check if this is an API request before WordPress routing
-		$is_api_request = isset( $_GET['studio-admin-api'] ) ||
-		                  strpos( $_SERVER['REQUEST_URI'] ?? '', 'studio-admin-api' ) !== false;
+		$is_api_request = isset( $_GET['siterun-admin-api'] ) ||
+		                  strpos( $_SERVER['REQUEST_URI'] ?? '', 'siterun-admin-api' ) !== false;
 
 		if ( ! $is_api_request ) {
 			return;
@@ -404,9 +404,12 @@ STUDIO_PREVIEW_SHORTCUTS;
 					$user = get_user_by( 'login', $username );
 					$provided_email = ! empty( $_POST['email'] ) ? sanitize_email( $_POST['email'] ) : '';
 
-					// A new username renames the admin Studio manages: inserting a second
+					// A new username renames the admin siterun manages: inserting a second
 					// administrator would fail on the email it still owns.
-					$previous_username = get_option( 'studio_admin_username' );
+					$previous_username = get_option( 'siterun_admin_username' );
+					if ( ! $previous_username ) {
+						$previous_username = get_option( 'studio_admin_username' );
+					}
 					$previous_user = ! $user && $previous_username ? get_user_by( 'login', $previous_username ) : false;
 					if ( $previous_user ) {
 						global $wpdb;
@@ -462,7 +465,7 @@ STUDIO_PREVIEW_SHORTCUTS;
 							echo json_encode( [ 'error' => 'Password is required to create a new admin user' ] );
 							exit;
 						}
-						// No Studio-managed admin to rename (e.g. its database was replaced),
+						// No siterun-managed admin to rename (e.g. its database was replaced),
 						// so create one. Generate a unique email to avoid conflicts.
 						$email = $provided_email ? $provided_email : 'admin@localhost.com';
 						if ( ! $provided_email ) {
@@ -488,7 +491,7 @@ STUDIO_PREVIEW_SHORTCUTS;
 						}
 					}
 					// Store the admin username in options for auto-login to use
-					update_option( 'studio_admin_username', $username );
+					update_option( 'siterun_admin_username', $username );
 					$result = [ 'success' => true ];
 					break;
 
@@ -507,32 +510,32 @@ STUDIO_PREVIEW_SHORTCUTS;
 		`,
 	} );
 
-	// Studio's browser UI previews sites in an iframe on another localhost port,
+	// siterun's browser UI previews sites in an iframe on another localhost port,
 	// which core's same-origin framing headers would block for wp-admin and login.
 	muPlugins.push( {
 		filename: '0-allow-localhost-framing.php',
 		content: `<?php
-		function studio_send_frame_options_header() {
+		function siterun_send_frame_options_header() {
 			remove_action( current_action(), 'send_frame_options_header' );
 			if ( ! headers_sent() ) {
 				header( "Content-Security-Policy: frame-ancestors 'self' http://localhost:* http://127.0.0.1:*" );
 			}
 		}
-		add_action( 'admin_init', 'studio_send_frame_options_header', 0 );
-		add_action( 'login_init', 'studio_send_frame_options_header', 0 );
+		add_action( 'admin_init', 'siterun_send_frame_options_header', 0 );
+		add_action( 'login_init', 'siterun_send_frame_options_header', 0 );
 		`,
 	} );
 
-	// A hosted `studio serve` serves its sites to itself with a certificate from its own
+	// A hosted `siterun serve` serves its sites to itself with a certificate from its own
 	// authority, which WordPress's bundled certificates don't include.
-	if ( process.env.STUDIO_CA_BUNDLE ) {
+	if ( process.env.SITERUN_CA_BUNDLE ) {
 		muPlugins.push( {
 			filename: '0-machine-ca-bundle.php',
 			content: `<?php
-			$studio_ca_bundle = getenv( 'STUDIO_CA_BUNDLE' );
-			if ( $studio_ca_bundle && is_readable( $studio_ca_bundle ) ) {
-				add_filter( 'http_request_args', function ( $args ) use ( $studio_ca_bundle ) {
-					$args['sslcertificates'] = $studio_ca_bundle;
+			$siterun_ca_bundle = getenv( 'SITERUN_CA_BUNDLE' );
+			if ( $siterun_ca_bundle && is_readable( $siterun_ca_bundle ) ) {
+				add_filter( 'http_request_args', function ( $args ) use ( $siterun_ca_bundle ) {
+					$args['sslcertificates'] = $siterun_ca_bundle;
 					return $args;
 				} );
 			}
@@ -547,14 +550,14 @@ STUDIO_PREVIEW_SHORTCUTS;
 		/**
 		 * Auto-Login Endpoint
 		 *
-		 * Provides /studio-auto-login endpoint for automatic authentication
-		 * Usage: /studio-auto-login?redirect_to=/wp-admin/
+		 * Provides /siterun-auto-login endpoint for automatic authentication
+		 * Usage: /siterun-auto-login?redirect_to=/wp-admin/
 		 */
 
-		// Intercept requests to /studio-auto-login
+		// Intercept requests to /siterun-auto-login
 		add_action( 'init', function() {
 			$request_uri = $_SERVER['REQUEST_URI'] ?? '';
-			if ( strpos( $request_uri, '/studio-auto-login' ) === false ) {
+			if ( strpos( $request_uri, '/siterun-auto-login' ) === false ) {
 				return;
 			}
 
@@ -564,7 +567,10 @@ STUDIO_PREVIEW_SHORTCUTS;
 				exit;
 			}
 
-			$username = get_option( 'studio_admin_username', 'admin' );
+			$username = get_option( 'siterun_admin_username' );
+			if ( ! $username ) {
+				$username = get_option( 'studio_admin_username', 'admin' );
+			}
 			$user = get_user_by( 'login', $username );
 			if ( ! $user ) {
 				wp_die( 'Auto-login failed: admin user not found' );
@@ -618,7 +624,7 @@ async function writeFileIfChanged( filePath: string, content: string ): Promise<
 }
 
 /**
- * Write the Studio mu-plugins for a WordPress instance and return their directory.
+ * Write the siterun mu-plugins for a WordPress instance and return their directory.
  */
 export async function getMuPlugins( options: MuPluginOptions = {} ): Promise< string > {
 	await syncMuPluginSettings();
@@ -636,11 +642,11 @@ export async function getMuPlugins( options: MuPluginOptions = {} ): Promise< st
 }
 
 /**
- * Point the site's loader mu-plugin at the Studio mu-plugins. WordPress
- * auto-loads the loader, which requires the rest from the Studio-managed
+ * Point the site's loader mu-plugin at the siterun mu-plugins. WordPress
+ * auto-loads the loader, which requires the rest from the siterun-managed
  * directory, keeping the user's `wp-content/mu-plugins/` nearly empty.
  */
-export async function writeStudioMuPlugins(
+export async function writeSiterunMuPlugins(
 	siteFolder: string,
 	isWpAutoUpdating: MuPluginOptions[ 'isWpAutoUpdating' ],
 	siteId?: string
@@ -649,29 +655,29 @@ export async function writeStudioMuPlugins(
 	await mkdir( muPluginsDir, { recursive: true } );
 	await cleanupLegacyMuPlugins( siteFolder );
 
-	const studioMuPluginsDir = await getMuPlugins( { isWpAutoUpdating } );
+	const siterunMuPluginsDir = await getMuPlugins( { isWpAutoUpdating } );
 	await writeFileIfChanged(
-		path.join( muPluginsDir, STUDIO_LOADER_MU_PLUGIN_FILENAME ),
-		getLoaderMuPluginContent( studioMuPluginsDir, siteId )
+		path.join( muPluginsDir, SITERUN_LOADER_MU_PLUGIN_FILENAME ),
+		getLoaderMuPluginContent( siterunMuPluginsDir, siteId )
 	);
-	return studioMuPluginsDir;
+	return siterunMuPluginsDir;
 }
 
 /**
- * Filename of the loader mu-plugin that Studio drops into
- * the site's `wp-content/mu-plugins/`. It's the only Studio-managed file
+ * Filename of the loader mu-plugin that siterun drops into
+ * the site's `wp-content/mu-plugins/`. It's the only siterun-managed file
  * that ever lands on disk during normal operation, so archive and export
  * filters use this name to skip it.
  */
-export const STUDIO_LOADER_MU_PLUGIN_FILENAME = '99-studio-loader.php';
+export const SITERUN_LOADER_MU_PLUGIN_FILENAME = '99-siterun-loader.php';
 
 /**
- * Mu-plugin filenames that older Studio versions wrote directly into
- * `wp-content/mu-plugins/`. Newer versions keep these files in a Studio-managed
- * directory and load them through `STUDIO_LOADER_MU_PLUGIN_FILENAME`, so
+ * Mu-plugin filenames that older siterun versions wrote directly into
+ * `wp-content/mu-plugins/`. Newer versions keep these files in a siterun-managed
+ * directory and load them through `SITERUN_LOADER_MU_PLUGIN_FILENAME`, so
  * any on-disk copies are leftovers we should clean up at startup. The
  * list includes both currently-shipped and retired filenames so it can
- * scrub anything previously installed by Studio.
+ * scrub anything previously installed by siterun.
  */
 export const LEGACY_MU_PLUGIN_FILENAMES = [
 	'0-allowed-redirect-hosts.php',
@@ -688,6 +694,7 @@ export const LEGACY_MU_PLUGIN_FILENAMES = [
 	'0-sqlite-command.php',
 	'0-studio-admin-api.php',
 	'0-studio-cli-commands.php',
+	'99-studio-loader.php',
 	'0-suppress-dns-get-record-warnings.php',
 	'0-thumbnails.php',
 	'0-tmp-fix-hide-plugins-spinner.php',
@@ -700,10 +707,10 @@ export const LEGACY_MU_PLUGIN_FILENAMES = [
 ];
 
 /**
- * Remove legacy Studio mu-plugin files from a site's wp-content/mu-plugins/ directory.
+ * Remove legacy siterun mu-plugin files from a site's wp-content/mu-plugins/ directory.
  *
- * Older Studio versions wrote mu-plugin PHP files directly into the site directory.
- * Newer versions load them through `STUDIO_LOADER_MU_PLUGIN_FILENAME`. Having both
+ * Older siterun versions wrote mu-plugin PHP files directly into the site directory.
+ * Newer versions load them through `SITERUN_LOADER_MU_PLUGIN_FILENAME`. Having both
  * copies causes PHP fatal errors like "Cannot redeclare" because the same functions
  * are defined in both the on-disk file and the loaded one.
  */

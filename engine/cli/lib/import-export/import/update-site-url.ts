@@ -1,7 +1,7 @@
-import { DEFAULT_PHP_VERSION } from '@studio/common/constants';
+import { DEFAULT_PHP_VERSION } from '@siterun/common/constants';
 import { getSiteUrl } from 'cli/lib/cli-config/sites';
 import { runWpCliCommand } from 'cli/lib/run-wp-cli-command';
-import type { ConfigSite } from '@studio/common/lib/config/schema';
+import type { ConfigSite } from '@siterun/common/lib/config/schema';
 
 // Search the database for the old site URL and replace it with the new one
 export const updateSiteUrl = async ( site: ConfigSite ) => {

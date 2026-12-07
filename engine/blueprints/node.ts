@@ -96,7 +96,7 @@ const noCleanup = { [ Symbol.asyncDispose ]: async () => {} };
 async function inTempDir(
 	open: ( tempDir: string ) => Promise< Omit< OpenedBlueprint, typeof Symbol.asyncDispose > >
 ): Promise< OpenedBlueprint > {
-	const tempDir = await fs.promises.mkdtemp( path.join( os.tmpdir(), 'studio-blueprint-' ) );
+	const tempDir = await fs.promises.mkdtemp( path.join( os.tmpdir(), 'siterun-blueprint-' ) );
 	const remove = () => fs.promises.rm( tempDir, { recursive: true, force: true } );
 	try {
 		return { ...( await open( tempDir ) ), [ Symbol.asyncDispose ]: remove };

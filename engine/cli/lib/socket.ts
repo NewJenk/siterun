@@ -1,7 +1,7 @@
 import { EventEmitter } from 'events';
 import fs from 'fs';
 import net from 'net';
-import { isErrnoException } from '@studio/common/lib/is-errno-exception';
+import { isErrnoException } from '@siterun/common/lib/is-errno-exception';
 import { DaemonResponse } from 'cli/lib/types/process-manager-ipc';
 
 const DEFAULT_CONNECT_TIMEOUT_MS = 500;

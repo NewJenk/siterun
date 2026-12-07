@@ -8,23 +8,23 @@ type SiteProcess = { name: string; status: string };
 // Cap on concurrently running site processes, at roughly 120 MB of memory each.
 const MAX_RUNNING_SITES = 36;
 
-// A host can lower the caps for its users, as Studio Cloud does per plan.
+// A host can lower the caps for its users, as siterun Cloud does per plan.
 function limitFromEnvironment( name: string ): number | undefined {
 	const value = Number( process.env[ name ] );
 	return Number.isInteger( value ) && value > 0 ? value : undefined;
 }
 
-/** The limits the host set, without Studio's own defaults. */
+/** The limits the host set, without siterun's own defaults. */
 export function getHostSiteLimits(): { sites?: number; runningSites?: number; storageGb?: number } {
 	return {
-		sites: limitFromEnvironment( 'STUDIO_MAX_SITES' ),
-		runningSites: limitFromEnvironment( 'STUDIO_MAX_RUNNING_SITES' ),
-		storageGb: limitFromEnvironment( 'STUDIO_MAX_STORAGE_GB' ),
+		sites: limitFromEnvironment( 'SITERUN_MAX_SITES' ),
+		runningSites: limitFromEnvironment( 'SITERUN_MAX_RUNNING_SITES' ),
+		storageGb: limitFromEnvironment( 'SITERUN_MAX_STORAGE_GB' ),
 	};
 }
 
 function getRunningSiteLimit(): number {
-	return limitFromEnvironment( 'STUDIO_MAX_RUNNING_SITES' ) ?? MAX_RUNNING_SITES;
+	return limitFromEnvironment( 'SITERUN_MAX_RUNNING_SITES' ) ?? MAX_RUNNING_SITES;
 }
 
 export function assertSiteCapacity( processes: Iterable< SiteProcess > ): void {
@@ -42,9 +42,9 @@ export function assertSiteCapacity( processes: Iterable< SiteProcess > ): void {
 	}
 }
 
-/** Refuses a new site once the host's limit on sites (`STUDIO_MAX_SITES`) is reached. */
+/** Refuses a new site once the host's limit on sites (`SITERUN_MAX_SITES`) is reached. */
 export function assertSiteCountLimit( sites: readonly unknown[] ): void {
-	const limit = limitFromEnvironment( 'STUDIO_MAX_SITES' );
+	const limit = limitFromEnvironment( 'SITERUN_MAX_SITES' );
 	if ( limit !== undefined && sites.length >= limit ) {
 		throw new LoggerError(
 			sprintf(
@@ -61,14 +61,14 @@ export function assertSiteCountLimit( sites: readonly unknown[] ): void {
 }
 
 /**
- * Refuses work that needs more space than the host's storage limit (`STUDIO_MAX_STORAGE_GB`)
+ * Refuses work that needs more space than the host's storage limit (`SITERUN_MAX_STORAGE_GB`)
  * leaves on the disk holding `directory`. `needed` is only measured when there is a limit.
  */
 export async function assertStorageAvailable(
 	needed: () => number,
 	directory: string
 ): Promise< void > {
-	const limitGb = limitFromEnvironment( 'STUDIO_MAX_STORAGE_GB' );
+	const limitGb = limitFromEnvironment( 'SITERUN_MAX_STORAGE_GB' );
 	if ( limitGb === undefined ) {
 		return;
 	}

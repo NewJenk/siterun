@@ -1,4 +1,4 @@
-// Fields `studio list --format json` prints to stdout. Anything not listed here
+// Fields `siterun list --format json` prints to stdout. Anything not listed here
 // (admin passwords, internal bookkeeping, future secrets) is omitted by default.
 export const SITE_LIST_PUBLIC_FIELDS = [
 	'id',

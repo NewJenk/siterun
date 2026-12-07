@@ -1,9 +1,9 @@
 import path from 'path';
-import { readConfig, updateConfig } from '@studio/common/lib/config/store';
-import { arePathsEqual, isWordPressDirectory } from '@studio/common/lib/fs-utils';
+import { readConfig, updateConfig } from '@siterun/common/lib/config/store';
+import { arePathsEqual, isWordPressDirectory } from '@siterun/common/lib/fs-utils';
 import { __ } from '@wordpress/i18n';
 import { LoggerError } from 'cli/logger';
-import type { ConfigSite } from '@studio/common/lib/config/schema';
+import type { ConfigSite } from '@siterun/common/lib/config/schema';
 
 export async function getSiteByFolder( siteFolder: string ): Promise< ConfigSite > {
 	const config = await readConfig();
@@ -56,9 +56,9 @@ export function getSiteUrl( site: ConfigSite ): string {
 		return `${ protocol }://${ site.customDomain }`;
 	}
 
-	// Set by `studio serve` when the sites are reached at public addresses, such as on a cloud
+	// Set by `siterun serve` when the sites are reached at public addresses, such as on a cloud
 	// machine, where `{id}` names the site.
-	const template = process.env.STUDIO_SITE_URL_TEMPLATE;
+	const template = process.env.SITERUN_SITE_URL_TEMPLATE;
 	if ( template ) {
 		return template.replace( '{id}', site.id );
 	}

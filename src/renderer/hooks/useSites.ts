@@ -16,7 +16,7 @@ export function useSites() {
 	const refresh = useCallback( async () => {
 		const request = ++latest.current;
 		try {
-			const next = await window.studio.getSites();
+			const next = await window.siterun.getSites();
 			if ( request === latest.current ) {
 				setSites( next );
 				setError( null );
@@ -34,7 +34,7 @@ export function useSites() {
 
 	useEffect( () => {
 		void refresh();
-		const off = window.studio.onSitesChanged( () => void refresh() );
+		const off = window.siterun.onSitesChanged( () => void refresh() );
 		const timer = window.setInterval( () => {
 			if ( document.visibilityState === 'visible' ) {
 				void refresh();

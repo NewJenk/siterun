@@ -1,5 +1,5 @@
 // This file can be used in React and Node
-import { localeDataDictionary } from '@studio/common/translations';
+import { localeDataDictionary } from '@siterun/common/translations';
 
 export const DEFAULT_LOCALE = 'en';
 

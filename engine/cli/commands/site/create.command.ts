@@ -1,8 +1,8 @@
 import {
 	SITE_FILE_ACCESS_ALL_FILES,
 	SITE_FILE_ACCESS_SITE_DIRECTORY,
-} from '@studio/common/lib/site-file-access';
-import { RecommendedPHPVersion, SupportedPHPVersions } from '@studio/common/types/php-versions';
+} from '@siterun/common/lib/site-file-access';
+import { RecommendedPHPVersion, SupportedPHPVersions } from '@siterun/common/types/php-versions';
 import { __ } from '@wordpress/i18n';
 import {
 	CLI_AUTO_UPDATE_WP_VERSION,
@@ -10,7 +10,7 @@ import {
 	getWpVersionOptionDescription,
 } from 'cli/lib/wp-version-option';
 import { ValidationError } from 'cli/lib/validation-error';
-import { StudioArgv } from 'cli/types';
+import { SiterunArgv } from 'cli/types';
 
 function coerceSiteId( value: string ) {
 	// Validate UUID format (8-4-4-4-12 hex characters)
@@ -21,7 +21,7 @@ function coerceSiteId( value: string ) {
 	return value;
 }
 
-export const builder = ( yargs: StudioArgv ) => {
+export const builder = ( yargs: SiterunArgv ) => {
 	return yargs
 		.option( 'id', {
 			type: 'string',
@@ -97,7 +97,7 @@ export const builder = ( yargs: StudioArgv ) => {
 		} );
 };
 
-export const registerCommand = ( yargs: StudioArgv ) => {
+export const registerCommand = ( yargs: SiterunArgv ) => {
 	return yargs.command( {
 		command: 'create',
 		describe: __( 'Create a new site' ),

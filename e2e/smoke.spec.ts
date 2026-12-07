@@ -39,10 +39,10 @@ test( 'the window opens into a usable first screen', async () => {
 			await page.getByRole( 'heading', { name: 'Settings' } ).waitFor();
 			await page.getByRole( 'button', { name: 'Done' } ).click();
 		} else {
-			await page.evaluate( () => window.studio.setPreferences( { theme: 'dark' } ) );
+			await page.evaluate( () => window.siterun.setPreferences( { theme: 'dark' } ) );
 			await page.waitForTimeout( 300 );
 			await page.screenshot( { path: 'test-results/startup-dark.png', fullPage: true } );
-			await page.evaluate( () => window.studio.setPreferences( { theme: 'system' } ) );
+			await page.evaluate( () => window.siterun.setPreferences( { theme: 'system' } ) );
 		}
 
 		if ( await emptyState.isVisible() ) {

@@ -2,8 +2,8 @@ import fs from 'fs';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import path from 'path';
 import { readFile, writeFile } from 'atomically';
-import { LOCKFILE_STALE_TIME, LOCKFILE_WAIT_TIME } from '@studio/common/constants';
-import { migrateConfig } from '@studio/common/lib/config/migrations';
+import { LOCKFILE_STALE_TIME, LOCKFILE_WAIT_TIME } from '@siterun/common/constants';
+import { migrateConfig } from '@siterun/common/lib/config/migrations';
 import {
 	CONFIG_LISTS,
 	CONFIG_SECTIONS,
@@ -12,11 +12,11 @@ import {
 	reportOnce,
 	type Config,
 	type ConfigSectionName,
-} from '@studio/common/lib/config/schema';
-import { hideDirectoryOnWindows } from '@studio/common/lib/hide-dir-windows';
-import { isErrnoException } from '@studio/common/lib/is-errno-exception';
-import { lockFileAsync, unlockFileAsync } from '@studio/common/lib/lockfile';
-import { getConfigDirectory } from '@studio/common/lib/well-known-paths';
+} from '@siterun/common/lib/config/schema';
+import { hideDirectoryOnWindows } from '@siterun/common/lib/hide-dir-windows';
+import { isErrnoException } from '@siterun/common/lib/is-errno-exception';
+import { lockFileAsync, unlockFileAsync } from '@siterun/common/lib/lockfile';
+import { getConfigDirectory } from '@siterun/common/lib/well-known-paths';
 
 /**
  * The engine's config file. Reads take no lock; `updateConfig` is the only way to write, so every

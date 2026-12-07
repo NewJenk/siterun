@@ -1,8 +1,8 @@
-import type { StudioApi } from '../shared/types';
+import type { SiterunApi } from '../shared/types';
 
 declare global {
 	interface Window {
-		studio: StudioApi;
+		siterun: SiterunApi;
 	}
 }
 

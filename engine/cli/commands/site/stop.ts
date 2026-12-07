@@ -1,5 +1,5 @@
-import { readConfig, updateConfig } from '@studio/common/lib/config/store';
-import { SiteCommandLoggerAction as LoggerAction } from '@studio/common/logger-actions';
+import { readConfig, updateConfig } from '@siterun/common/lib/config/store';
+import { SiteCommandLoggerAction as LoggerAction } from '@siterun/common/logger-actions';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { clearSiteLatestCliPid, getSiteByFolder } from 'cli/lib/cli-config/sites';
 import {
@@ -15,7 +15,7 @@ import {
 	stopWordPressServer,
 } from 'cli/lib/wordpress-server-manager';
 import { Logger, LoggerError } from 'cli/logger';
-import type { ConfigSite } from '@studio/common/lib/config/schema';
+import type { ConfigSite } from '@siterun/common/lib/config/schema';
 import type { builder } from 'cli/commands/site/stop.command';
 import type { CommandArgs } from 'cli/types';
 

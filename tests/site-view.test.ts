@@ -13,8 +13,8 @@ test( 'formatPath shows the home folder as a tilde', () => {
 	assert.equal( formatPath( '/Users/sam', '/Users/sam' ), '~' );
 	assert.equal( formatPath( '/Users/sam', '/opt/acme' ), '/opt/acme' );
 	assert.equal(
-		formatPath( 'C:\\Users\\sam', 'C:\\Users\\sam\\Studio\\acme' ),
-		'~\\Studio\\acme'
+		formatPath( 'C:\\Users\\sam', 'C:\\Users\\sam\\siterun\\acme' ),
+		'~\\siterun\\acme'
 	);
 	assert.equal( formatPath( null, '/opt/acme' ), '/opt/acme' );
 } );

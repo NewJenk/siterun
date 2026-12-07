@@ -1,8 +1,8 @@
 import fs from 'fs';
 import path from 'path';
-import { getConfiguredPhpBinaryPackageId } from '@studio/common/lib/php-binary-metadata';
-import { getConfigDirectory, getServerFilesPath } from '@studio/common/lib/well-known-paths';
-import { isSupportedPHPVersion, type SupportedPHPVersion } from '@studio/common/types/php-versions';
+import { getConfiguredPhpBinaryPackageId } from '@siterun/common/lib/php-binary-metadata';
+import { getConfigDirectory, getServerFilesPath } from '@siterun/common/lib/well-known-paths';
+import { isSupportedPHPVersion, type SupportedPHPVersion } from '@siterun/common/types/php-versions';
 
 const PHP_BINARY_FILENAME = process.platform === 'win32' ? 'php.exe' : 'php';
 
@@ -96,7 +96,7 @@ export function getBundledWxrImportScriptPath(): string {
 	return path.join( getBundledPhpPath(), 'import-wxr.php' );
 }
 
-// The `sendmail_path` script that saves the email a site sends (see `@studio/common/sites/site-email`).
+// The `sendmail_path` script that saves the email a site sends (see `@siterun/common/sites/site-email`).
 export function getBundledSendmailScriptPath(): string {
 	return path.join( getBundledPhpPath(), 'sendmail.php' );
 }

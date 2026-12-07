@@ -1,10 +1,10 @@
-import { getSiteEmailDirectory } from '@studio/common/sites/site-email';
+import { getSiteEmailDirectory } from '@siterun/common/sites/site-email';
 import { getSiteUrl } from 'cli/lib/cli-config/sites';
 import { getLiveSiteOperation } from 'cli/lib/site-operations';
-import type { ConfigSite } from '@studio/common/lib/config/schema';
+import type { ConfigSite } from '@siterun/common/lib/config/schema';
 
-// A site as Studio shows it, built once for both `site list` and the events
-// Studio applies to its list, so the two can't drift apart.
+// A site as siterun shows it, built once for both `site list` and the events
+// siterun applies to its list, so the two can't drift apart.
 export function getSiteDetails( {
 	...site
 }: ConfigSite ) {

@@ -1,8 +1,8 @@
 import fs from 'fs';
 import path from 'path';
-import { DEFAULT_PHP_VERSION } from '@studio/common/constants';
-import { extractZip } from '@studio/common/lib/extract-zip';
-import { ImportEvents } from '@studio/common/lib/import-export-events';
+import { DEFAULT_PHP_VERSION } from '@siterun/common/constants';
+import { extractZip } from '@siterun/common/lib/extract-zip';
+import { ImportEvents } from '@siterun/common/lib/import-export-events';
 import { __, sprintf } from '@wordpress/i18n';
 import {
 	getBundledWordPressImporterZipPath,
@@ -13,11 +13,11 @@ import { LoggerError } from 'cli/logger';
 import { ImportExportEventEmitter } from '../../events';
 import { BackupContents } from '../types';
 import { ensureDir, Importer, ImporterResult } from './importer';
-import type { ConfigSite } from '@studio/common/lib/config/schema';
+import type { ConfigSite } from '@siterun/common/lib/config/schema';
 
 // Files staged into the site for the import are placed under this directory (at the
 // site root) so they don't collide with real site content and are easy to clean up.
-const IMPORT_STAGING_SUBDIR = '.studio-wxr-import';
+const IMPORT_STAGING_SUBDIR = '.siterun-wxr-import';
 
 // The wordpress-importer plugin ships in the CLI bundle (downloaded at build time, see
 // `getBundledWordPressImporterZipPath`) and is installed here so the WXR import works offline
@@ -55,7 +55,7 @@ export class WxrImporter extends ImportExportEventEmitter implements Importer {
 		try {
 			await this.ensureWordPressImporterPlugin( site );
 
-			// Studio's wp-cli can't `eval-file` arbitrary host paths — the file must live
+			// siterun's wp-cli can't `eval-file` arbitrary host paths — the file must live
 			// inside the site VFS (mounted at /wordpress). Stage the WXR and the driver
 			// script under the site root and reference them with paths relative to it.
 			await ensureDir( stagingDir );

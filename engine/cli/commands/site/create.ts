@@ -6,42 +6,42 @@ import {
 	inspectBlueprint,
 	validateBlueprint,
 	type Blueprint,
-} from '@studio/blueprints';
-import { DEFAULT_WORDPRESS_VERSION } from '@studio/common/constants';
-import { SITE_EVENTS } from '@studio/common/lib/cli-events';
-import { readConfig, updateConfig } from '@studio/common/lib/config/store';
-import { getDomainNameValidationError } from '@studio/common/lib/domains';
+} from '@siterun/blueprints';
+import { DEFAULT_WORDPRESS_VERSION } from '@siterun/common/constants';
+import { SITE_EVENTS } from '@siterun/common/lib/cli-events';
+import { readConfig, updateConfig } from '@siterun/common/lib/config/store';
+import { getDomainNameValidationError } from '@siterun/common/lib/domains';
 import {
 	arePathsEqual,
 	isEmptyDir,
 	isWordPressDirectory,
 	pathExists,
 	recursiveCopyDirectory,
-} from '@studio/common/lib/fs-utils';
-import { normalizeLandingPage } from '@studio/common/lib/landing-page';
-import { DEFAULT_LOCALE } from '@studio/common/lib/locale';
-import { isNetworkError } from '@studio/common/lib/network-utils';
+} from '@siterun/common/lib/fs-utils';
+import { normalizeLandingPage } from '@siterun/common/lib/landing-page';
+import { DEFAULT_LOCALE } from '@siterun/common/lib/locale';
+import { isNetworkError } from '@siterun/common/lib/network-utils';
 import {
 	createPassword,
 	encodePassword,
 	validateAdminEmail,
 	validateAdminUsername,
-} from '@studio/common/lib/passwords';
-import { portFinder } from '@studio/common/lib/port-finder';
+} from '@siterun/common/lib/passwords';
+import { portFinder } from '@siterun/common/lib/port-finder';
 import {
 	hasDefaultDbBlock,
 	removeDbConstants,
-} from '@studio/common/lib/remove-default-db-constants';
-import { type SiteFileAccess } from '@studio/common/lib/site-file-access';
-import { sortSites } from '@studio/common/lib/sort-sites';
-import { getServerFilesPath } from '@studio/common/lib/well-known-paths';
-import { fetchWordPressVersions } from '@studio/common/lib/wordpress-versions';
-import { SiteCommandLoggerAction as LoggerAction } from '@studio/common/logger-actions';
+} from '@siterun/common/lib/remove-default-db-constants';
+import { type SiteFileAccess } from '@siterun/common/lib/site-file-access';
+import { sortSites } from '@siterun/common/lib/sort-sites';
+import { getServerFilesPath } from '@siterun/common/lib/well-known-paths';
+import { fetchWordPressVersions } from '@siterun/common/lib/wordpress-versions';
+import { SiteCommandLoggerAction as LoggerAction } from '@siterun/common/logger-actions';
 import {
 	RecommendedPHPVersion,
 	SupportedPHPVersions,
 	type SupportedPHPVersion,
-} from '@studio/common/types/php-versions';
+} from '@siterun/common/types/php-versions';
 import { __, sprintf } from '@wordpress/i18n';
 import { openBlueprintSource } from 'cli/lib/blueprint-source';
 import { getSiteUrl, removeSiteFromConfig } from 'cli/lib/cli-config/sites';
@@ -66,7 +66,7 @@ import { untildify } from 'cli/lib/utils';
 import { setUpSite, startWordPressServer } from 'cli/lib/wordpress-server-manager';
 import {} from 'cli/lib/wp-version-option';
 import { Logger, LoggerError } from 'cli/logger';
-import type { ConfigSite } from '@studio/common/lib/config/schema';
+import type { ConfigSite } from '@siterun/common/lib/config/schema';
 import type { builder } from 'cli/commands/site/create.command';
 import type { CommandArgs } from 'cli/types';
 
@@ -389,7 +389,7 @@ export async function runCommand(
 			if ( ! options.skipLogDetails ) {
 				logSiteDetails( siteDetails );
 			}
-			console.log( __( 'Run "studio start" to start the site.' ) );
+			console.log( __( 'Run "siterun start" to start the site.' ) );
 		}
 
 		logger.reportResult( {

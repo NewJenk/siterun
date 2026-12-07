@@ -1,18 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_PHP_VERSION } from '@studio/common/constants';
+import { DEFAULT_PHP_VERSION } from '@siterun/common/constants';
 import {
 	getConfiguredPhpBinaryPackageId,
 	resolveSupportedPhpVersion,
-} from '@studio/common/lib/php-binary-metadata';
+} from '@siterun/common/lib/php-binary-metadata';
 import { getPhpBinaryPath } from 'cli/lib/dependency-management/paths';
-import type { StartupTask } from '@studio/common/lib/startup-tasks';
+import type { StartupTask } from '@siterun/common/lib/startup-tasks';
 
 const PHP_BINARY_FILENAME = process.platform === 'win32' ? 'php.exe' : 'php';
 
 function getBundledPhpBinaryRoot(): string {
 	return (
-		process.env.STUDIO_BUNDLED_PHP_BIN_ROOT ?? path.resolve( import.meta.dirname, '..', 'php-bin' )
+		process.env.SITERUN_BUNDLED_PHP_BIN_ROOT ?? path.resolve( import.meta.dirname, '..', 'php-bin' )
 	);
 }
 
@@ -37,7 +37,7 @@ function bundledDefaultPhpExists(): boolean {
 	return fs.existsSync( getBundledDefaultPhpPath() );
 }
 
-// Packaged Studio builds include the default PHP package in app resources.
+// Packaged siterun builds include the default PHP package in app resources.
 // Copy it into the writable PHP cache so first native-PHP startup works offline.
 // The Desktop app starts several CLI processes at once on first launch, so each
 // copies into its own staging folder and renames it into place: the destination

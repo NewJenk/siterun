@@ -6,7 +6,7 @@ export function usePreferences() {
 
 	useEffect( () => {
 		let alive = true;
-		void window.studio
+		void window.siterun
 			.getPreferences()
 			.then( ( next ) => {
 				if ( alive ) {
@@ -14,7 +14,7 @@ export function usePreferences() {
 				}
 			} )
 			.catch( () => undefined );
-		const off = window.studio.onPreferencesChanged( setPreferences );
+		const off = window.siterun.onPreferencesChanged( setPreferences );
 		return () => {
 			alive = false;
 			off();
@@ -22,7 +22,7 @@ export function usePreferences() {
 	}, [] );
 
 	const update = useCallback( async ( patch: Partial< Preferences > ) => {
-		const next = await window.studio.setPreferences( patch );
+		const next = await window.siterun.setPreferences( patch );
 		setPreferences( next );
 		return next;
 	}, [] );

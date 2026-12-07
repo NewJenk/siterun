@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { extractZip } from '@studio/common/lib/extract-zip';
+import { extractZip } from '@siterun/common/lib/extract-zip';
 
 const RENAME_ATTEMPTS = 5;
 

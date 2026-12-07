@@ -8,7 +8,7 @@
 
 // A failure makes `mail()` return false. The reason goes to stderr: stdout is the
 // sending process's own, such as WP-CLI's output.
-function studio_sendmail_fail( string $reason ): void {
+function siterun_sendmail_fail( string $reason ): void {
 	fwrite( STDERR, "siterun could not save the email: $reason\n" );
 	exit( 1 );
 }
@@ -16,10 +16,10 @@ function studio_sendmail_fail( string $reason ): void {
 $directory = $argv[1] ?? '';
 $message   = stream_get_contents( STDIN );
 if ( '' === $directory || false === $message ) {
-	studio_sendmail_fail( 'no email folder or message' );
+	siterun_sendmail_fail( 'no email folder or message' );
 }
 if ( ! is_dir( $directory ) && ! @mkdir( $directory, 0700, true ) && ! is_dir( $directory ) ) {
-	studio_sendmail_fail( "cannot create $directory" );
+	siterun_sendmail_fail( "cannot create $directory" );
 }
 
 $now  = microtime( true );
@@ -28,7 +28,7 @@ $name = sprintf( '%s-%06d-%s.eml', gmdate( 'Ymd-His', (int) $now ), ( $now - flo
 $partial = $directory . '/.' . $name;
 if ( false === @file_put_contents( $partial, $message ) || ! @rename( $partial, $directory . '/' . $name ) ) {
 	@unlink( $partial );
-	studio_sendmail_fail( "cannot write to $directory" );
+	siterun_sendmail_fail( "cannot write to $directory" );
 }
 
 $messages = glob( $directory . '/*.eml' );

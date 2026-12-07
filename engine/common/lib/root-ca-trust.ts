@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import sudo from '@vscode/sudo-prompt';
-import { CERT_UNTRUSTED_ROOT, SERVER_AUTH_OID } from '@studio/common/constants';
+import { CERT_UNTRUSTED_ROOT, SERVER_AUTH_OID } from '@siterun/common/constants';
 import {
 	areAllFirefoxProfilesTrustedLinux,
 	buildLinuxTrustInstallCommand,
@@ -11,12 +11,12 @@ import {
 	importCAIntoUserNssDbsLinux,
 	isCAImportedInUserNssDbsLinux,
 	isCATrustedOnLinux,
-} from '@studio/common/lib/linux-trust-store';
-import { getCertificatesPath } from '@studio/common/lib/well-known-paths';
+} from '@siterun/common/lib/linux-trust-store';
+import { getCertificatesPath } from '@siterun/common/lib/well-known-paths';
 
 const execFilePromise = promisify( execFile );
 
-export const ROOT_CA_CERT_PATH = path.join( getCertificatesPath(), 'studio-ca.crt' );
+export const ROOT_CA_CERT_PATH = path.join( getCertificatesPath(), 'siterun-ca.crt' );
 
 /**
  * Checks if the root CA certificate is already trusted by the system
@@ -67,7 +67,7 @@ export async function isRootCATrusted(): Promise< boolean > {
 	return false;
 }
 
-// True when Studio has a root certificate the OS doesn't trust. Before the
+// True when siterun has a root certificate the OS doesn't trust. Before the
 // first HTTPS site there is none: the CLI creates it then and asks to trust it.
 export async function hasUntrustedRootCA(): Promise< boolean > {
 	return fs.existsSync( ROOT_CA_CERT_PATH ) && ! ( await isRootCATrusted() );

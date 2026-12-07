@@ -47,7 +47,7 @@ async function defineValue( sitePath: string, name: string ): Promise< string | 
 }
 
 /**
- * Where this site's SQLite file lives. Studio's default is
+ * Where this site's SQLite file lives. siterun's default is
  * `wp-content/database/.ht.sqlite`; the config can move it, and older sites
  * may have picked a different file name in the same folder.
  */

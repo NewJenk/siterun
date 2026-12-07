@@ -4,13 +4,13 @@ import path from 'path';
 export function getConfigDirectory(): string {
 	// A host app can own the engine's data instead of a shared home folder. The
 	// host sets this for every engine child.
-	if ( process.env.STUDIO_CONFIG_DIR ) {
-		return process.env.STUDIO_CONFIG_DIR;
+	if ( process.env.SITERUN_CONFIG_DIR ) {
+		return process.env.SITERUN_CONFIG_DIR;
 	}
 	if ( process.env.DEV_CONFIG_DIR ) {
 		return process.env.DEV_CONFIG_DIR;
 	}
-	return path.join( os.homedir(), '.studio' );
+	return path.join( os.homedir(), '.siterun' );
 }
 
 export function getCertificatesPath(): string {

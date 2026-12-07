@@ -12,9 +12,9 @@
 
 // PHP <= 8.3's built-in server doesn't apply auto_prepend_file to the router
 // script (PHP bug #64566; fixed in 8.4), so apply it ourselves.
-$studio_auto_prepend = ini_get( 'auto_prepend_file' );
-if ( $studio_auto_prepend && is_file( $studio_auto_prepend ) ) {
-	require_once $studio_auto_prepend;
+$siterun_auto_prepend = ini_get( 'auto_prepend_file' );
+if ( $siterun_auto_prepend && is_file( $siterun_auto_prepend ) ) {
+	require_once $siterun_auto_prepend;
 }
 
 $root = realpath( $_SERVER['DOCUMENT_ROOT'] ?? '' ) ?: getcwd();
@@ -24,16 +24,16 @@ $file = $root . $path;
 // phpMyAdmin ships outside the site root, so map the public URL prefix to the
 // bundled directory explicitly instead of letting the built-in server resolve it.
 $phpmyadmin_prefix = '/phpmyadmin';
-$phpmyadmin_root   = getenv( 'STUDIO_PHPMYADMIN_PATH' ) ?: '';
+$phpmyadmin_root   = getenv( 'SITERUN_PHPMYADMIN_PATH' ) ?: '';
 
 if (
 	$phpmyadmin_root
 	&& ( $path === $phpmyadmin_prefix || str_starts_with( $path, $phpmyadmin_prefix . '/' ) )
 ) {
-	if ( getenv( 'STUDIO_PHPMYADMIN_SUPPORTED' ) === '0' ) {
+	if ( getenv( 'SITERUN_PHPMYADMIN_SUPPORTED' ) === '0' ) {
 		http_response_code( 403 );
 		header( 'Content-Type: text/plain; charset=utf-8' );
-		echo 'Studio’s phpMyAdmin supports SQLite only. Use a separate database client for external MySQL.';
+		echo 'siterun’s phpMyAdmin supports SQLite only. Use a separate database client for external MySQL.';
 		return true;
 	}
 

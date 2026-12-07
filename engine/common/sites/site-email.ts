@@ -1,5 +1,5 @@
 /**
- * The email a Studio site sends.
+ * The email a siterun site sends.
  *
  * PHP's `mail()`, which `wp_mail()` uses, pipes each message to the `sendmail_path`
  * command. Left at PHP's default, that is a sendmail no local machine has set up, so
@@ -59,7 +59,7 @@ function resolveEntry( directory: string, name: string ): string | null {
 	return entry;
 }
 
-// Under Studio's own directory rather than the site's, so a site's email is never
+// Under siterun's own directory rather than the site's, so a site's email is never
 // committed, pushed or synced with its files.
 export function getSiteEmailDirectory( siteId: string ): string {
 	// Deleting a site removes this folder, so it must be one site's, not the root or elsewhere.

@@ -152,7 +152,7 @@ export class ProcessManagerDaemon {
 			case 'ping':
 				return {
 					type: 'result',
-					payload: { version: __STUDIO_CLI_VERSION__ },
+					payload: { version: __SITERUN_CLI_VERSION__ },
 				};
 			case 'start-process': {
 				const processDesc = await this.startProcess(

@@ -1,5 +1,5 @@
-import { checkMaintenanceFile } from '@studio/common/lib/maintenance-file';
-import { SiteCommandLoggerAction as LoggerAction } from '@studio/common/logger-actions';
+import { checkMaintenanceFile } from '@siterun/common/lib/maintenance-file';
+import { SiteCommandLoggerAction as LoggerAction } from '@siterun/common/logger-actions';
 import { __, sprintf } from '@wordpress/i18n';
 import {
 	getSiteByFolder,
@@ -9,8 +9,8 @@ import {
 import { connectToDaemon, disconnectFromDaemon } from 'cli/lib/daemon-client';
 import { getSiteDetails } from 'cli/lib/site-details';
 import { withSiteOperation } from 'cli/lib/site-operations';
-import { portFinder } from '@studio/common/lib/port-finder';
-import { readConfig } from '@studio/common/lib/config/store';
+import { portFinder } from '@siterun/common/lib/port-finder';
+import { readConfig } from '@siterun/common/lib/config/store';
 import { logSiteDetails, openSiteInBrowser, setupCustomDomain } from 'cli/lib/site-utils';
 import { keepSqliteIntegrationUpdated } from 'cli/lib/sqlite-integration';
 import { isServerRunning, startWordPressServer } from 'cli/lib/wordpress-server-manager';

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Studio-initiated operations that hold a site while they run. One at a time:
+ * siterun-initiated operations that hold a site while they run. One at a time:
  * each owns the site's server process, its files, or removes the site outright.
  *
  * Syncs hold the site only while they touch it locally (`import` while

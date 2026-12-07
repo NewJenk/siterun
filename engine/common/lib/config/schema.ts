@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { siteDetailsSchema } from '@studio/common/lib/cli-events';
-import { siteOperationSchema } from '@studio/common/lib/site-operation';
+import { siteDetailsSchema } from '@siterun/common/lib/cli-events';
+import { siteOperationSchema } from '@siterun/common/lib/site-operation';
 
 /**
  * The shape of the engine config file. Each top-level key is a section, parsed on its own so a

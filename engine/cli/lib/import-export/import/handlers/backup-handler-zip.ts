@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { promisify } from 'util';
-import { ImportEvents } from '@studio/common/lib/import-export-events';
+import { ImportEvents } from '@siterun/common/lib/import-export-events';
 import fse from 'fs-extra';
 import yauzl from 'yauzl';
 import { ImportExportEventEmitter } from '../../events';

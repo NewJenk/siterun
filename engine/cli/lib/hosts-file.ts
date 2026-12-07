@@ -3,7 +3,7 @@ import { domainToASCII } from 'node:url';
 import { platform, tmpdir } from 'os';
 import path from 'path';
 import { promisify } from 'util';
-import { escapeRegex } from '@studio/common/lib/escape-regex';
+import { escapeRegex } from '@siterun/common/lib/escape-regex';
 import { sudoExec } from 'cli/lib/sudo-exec';
 
 const readFile = promisify( fs.readFile );
@@ -97,7 +97,7 @@ export const addDomainToHosts = async ( domain: string, port: number ): Promise<
 		const hostsContent = await readHostsFile();
 		const encodedDomain = domainToASCII( domain );
 
-		const newContent = updateStudioBlock( hostsContent, ( entries ) => {
+		const newContent = updateSiterunBlock( hostsContent, ( entries ) => {
 			const pattern = createHostsEntryPattern( encodedDomain );
 			const desired = createHostsEntries( encodedDomain, port );
 			const existing = entries.filter( ( entry ) => entry.match( pattern ) );
@@ -133,7 +133,7 @@ export const removeDomainFromHosts = async ( domain: string ): Promise< void > =
 		const encodedDomain = domainToASCII( domain );
 
 		const pattern = createHostsEntryPattern( encodedDomain );
-		const newContent = updateStudioBlock( hostsContent, ( entries ) =>
+		const newContent = updateSiterunBlock( hostsContent, ( entries ) =>
 			entries.filter( ( entry ) => ! entry.match( pattern ) )
 		);
 
@@ -174,7 +174,7 @@ export const updateDomainInHosts = async (
 		const encodedOldDomain = domainToASCII( oldDomain as string );
 		const encodedNewDomain = domainToASCII( newDomain as string );
 		const oldPattern = createHostsEntryPattern( encodedOldDomain );
-		const newContent = updateStudioBlock( hostsContent, ( entries ) => {
+		const newContent = updateSiterunBlock( hostsContent, ( entries ) => {
 			const filtered = entries.filter( ( entry ) => ! entry.match( oldPattern ) );
 			return [ ...filtered, ...createHostsEntries( encodedNewDomain, port ) ];
 		} );
@@ -198,7 +198,7 @@ export const updateDomainInHosts = async (
  * @param content  - Content of the hosts file
  * @param updateFn - Function to map/filter over hosts entries
  */
-function updateStudioBlock( content: string, updateFn: ( entries: string[] ) => string[] ): string {
+function updateSiterunBlock( content: string, updateFn: ( entries: string[] ) => string[] ): string {
 	/**
 	 * Regular expression matching a block of entries demarcated as follows:
 	 *
@@ -207,10 +207,10 @@ function updateStudioBlock( content: string, updateFn: ( entries: string[] ) => 
 	 * 	127.0.0.1 bar.wp.cloud
 	 * 	# END siterun
 	 */
-	const STUDIO_BLOCK_PATTERN =
+	const SITERUN_BLOCK_PATTERN =
 		/(^|\n)(# BEGIN siterun)([\s\S]*?)\n(# END siterun)/;
 
-	const match = content.match( STUDIO_BLOCK_PATTERN );
+	const match = content.match( SITERUN_BLOCK_PATTERN );
 
 	// Edit the existing "block" of siterun entries
 	if ( match ) {

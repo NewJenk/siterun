@@ -2,17 +2,17 @@ import crypto from 'crypto';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { downloadFile } from '@studio/common/lib/download-file';
-import { extractZip } from '@studio/common/lib/extract-zip';
-import { isErrnoException } from '@studio/common/lib/is-errno-exception';
+import { downloadFile } from '@siterun/common/lib/download-file';
+import { extractZip } from '@siterun/common/lib/extract-zip';
+import { isErrnoException } from '@siterun/common/lib/is-errno-exception';
 import {
 	getPhpBinaryDownloadInfo,
 	resolveSupportedPhpVersion,
 	type PhpBinaryDownloadInfo,
-} from '@studio/common/lib/php-binary-metadata';
+} from '@siterun/common/lib/php-binary-metadata';
 import { ensureNativePhpIniFiles } from 'cli/lib/native-php/config';
 import { getPhpBinaryPath } from './paths';
-import type { SupportedPHPVersion } from '@studio/common/types/php-versions';
+import type { SupportedPHPVersion } from '@siterun/common/types/php-versions';
 
 const WAIT_POLL_INTERVAL_MS = 1_000;
 const WAIT_TIMEOUT_MS = 5 * 60 * 1_000;
@@ -67,7 +67,7 @@ async function downloadAndInstall(
 	const destDir = path.dirname( destPath );
 	const phpBinRoot = path.dirname( destDir );
 
-	// Ensure ~/.studio/php-bin/ exists before attempting the exclusive mkdir.
+	// Ensure ~/.siterun/php-bin/ exists before attempting the exclusive mkdir.
 	fs.mkdirSync( phpBinRoot, { recursive: true } );
 
 	// Atomically claim this version's install slot. If another process already

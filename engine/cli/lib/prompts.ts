@@ -1,7 +1,7 @@
 import type * as Prompts from '@inquirer/prompts';
 
 // `@inquirer/prompts` loads every prompt type, each with its own copy of `@inquirer/core`,
-// so these load it when a prompt is shown instead of when `studio` starts.
+// so these load it when a prompt is shown instead of when `siterun` starts.
 
 export async function confirm( ...args: Parameters< typeof Prompts.confirm > ) {
 	const { confirm: prompt } = await import( '@inquirer/prompts' );

@@ -1,4 +1,4 @@
-import { decodeAdminPassword } from '@studio/common/lib/passwords';
+import { decodeAdminPassword } from '@siterun/common/lib/passwords';
 import { ServerConfig } from 'cli/lib/types/wordpress-server-ipc';
 
 type AdminCredentialsConfig = Pick<
@@ -6,7 +6,7 @@ type AdminCredentialsConfig = Pick<
 	'adminUsername' | 'adminPassword' | 'adminEmail'
 >;
 
-const ADMIN_API_PATH = '/?studio-admin-api';
+const ADMIN_API_PATH = '/?siterun-admin-api';
 
 type SetAdminCredentialsRequestBody = {
 	action: 'set_admin_password';

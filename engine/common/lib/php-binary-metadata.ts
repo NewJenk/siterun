@@ -9,7 +9,7 @@ import {
 } from '../types/php-versions.ts';
 import phpBinaryCdnMetadataModule from './php-binary-cdn-metadata.mjs';
 
-// Maps a stored or requested PHP version to one Studio ships: older versions run with the closest
+// Maps a stored or requested PHP version to one siterun ships: older versions run with the closest
 // supported one, and an empty version means the latest.
 export function resolveSupportedPhpVersion( version: string ): SupportedPHPVersion {
 	if ( isSupportedPHPVersion( version ) ) {

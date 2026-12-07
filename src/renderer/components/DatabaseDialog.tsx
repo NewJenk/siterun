@@ -164,7 +164,7 @@ export function DatabaseDialog( { site, open, initialTab, onClose, onRefreshSite
 	}, [ initialTab ] );
 
 	const reloadSummary = useCallback( async () => {
-		const next = await window.studio.refreshDatabase( site.id );
+		const next = await window.siterun.refreshDatabase( site.id );
 		setSummary( next );
 		setSelectedTable( ( current ) =>
 			current && next.tables.some( ( entry ) => entry.name === current )
@@ -203,7 +203,7 @@ export function DatabaseDialog( { site, open, initialTab, onClose, onRefreshSite
 		setDirection( 'asc' );
 
 		let alive = true;
-		void window.studio
+		void window.siterun
 			.openDatabase( site.id )
 			.then( ( next ) => {
 				if ( ! alive ) {
@@ -221,7 +221,7 @@ export function DatabaseDialog( { site, open, initialTab, onClose, onRefreshSite
 		return () => {
 			alive = false;
 			if ( openSiteId.current ) {
-				void window.studio.closeDatabase( openSiteId.current );
+				void window.siterun.closeDatabase( openSiteId.current );
 			}
 		};
 	}, [ open, site.id ] );
@@ -233,7 +233,7 @@ export function DatabaseDialog( { site, open, initialTab, onClose, onRefreshSite
 		let alive = true;
 		setRowsLoading( true );
 		setRowsError( null );
-		void window.studio
+		void window.siterun
 			.databaseRows( site.id, selectedTable, {
 				offset,
 				limit: PAGE_SIZE,
@@ -296,7 +296,7 @@ export function DatabaseDialog( { site, open, initialTab, onClose, onRefreshSite
 	};
 
 	const copy = ( value: string, label: string ) => {
-		void window.studio
+		void window.siterun
 			.copyText( value )
 			.then( () => toast( label, 'success' ) )
 			.catch( ( error ) => toast( messageFrom( error ), 'error' ) );
@@ -313,7 +313,7 @@ export function DatabaseDialog( { site, open, initialTab, onClose, onRefreshSite
 		setQueryRunning( true );
 		setQueryError( null );
 		try {
-			const next = await window.studio.runDatabaseQuery(
+			const next = await window.siterun.runDatabaseQuery(
 				site.id,
 				statement,
 				write ? 'write' : 'read'
@@ -368,7 +368,7 @@ export function DatabaseDialog( { site, open, initialTab, onClose, onRefreshSite
 	const stopForWrite = async () => {
 		setSiteBusy( true );
 		try {
-			await window.studio.stopSite( site.id );
+			await window.siterun.stopSite( site.id );
 			await onRefreshSite();
 			setStoppedForWrite( true );
 			toast( __( 'Site stopped.', 'siterun' ), 'success' );
@@ -382,7 +382,7 @@ export function DatabaseDialog( { site, open, initialTab, onClose, onRefreshSite
 	const startAfterWrite = async () => {
 		setSiteBusy( true );
 		try {
-			await window.studio.startSite( site.id );
+			await window.siterun.startSite( site.id );
 			await onRefreshSite();
 			setStoppedForWrite( false );
 			toast( __( 'Site started.', 'siterun' ), 'success' );
@@ -426,7 +426,7 @@ export function DatabaseDialog( { site, open, initialTab, onClose, onRefreshSite
 			),
 			confirmLabel: __( 'Save backup and enable', 'siterun' ),
 			action: async () => {
-				const next = await window.studio.enableDatabaseWrite( site.id );
+				const next = await window.siterun.enableDatabaseWrite( site.id );
 				setBackup( next );
 				setWriteMode( true );
 				toast( __( 'Write mode is on. A backup was saved.', 'siterun' ), 'success' );
@@ -437,7 +437,7 @@ export function DatabaseDialog( { site, open, initialTab, onClose, onRefreshSite
 	const disableWrite = async () => {
 		setWriteBusy( true );
 		try {
-			await window.studio.disableDatabaseWrite( site.id );
+			await window.siterun.disableDatabaseWrite( site.id );
 			setWriteMode( false );
 			setBackup( null );
 			toast( __( 'Write mode is off.', 'siterun' ), 'success' );
@@ -452,7 +452,7 @@ export function DatabaseDialog( { site, open, initialTab, onClose, onRefreshSite
 	const backupNow = async () => {
 		setFooterBusy( true );
 		try {
-			const next = await window.studio.backupDatabase( site.id );
+			const next = await window.siterun.backupDatabase( site.id );
 			setBackup( next );
 			toast(
 				sprintf(
@@ -472,13 +472,13 @@ export function DatabaseDialog( { site, open, initialTab, onClose, onRefreshSite
 	const saveCopy = async () => {
 		setFooterBusy( true );
 		try {
-			const destination = await window.studio.chooseDatabaseDestination(
+			const destination = await window.siterun.chooseDatabaseDestination(
 				`${ slugify( site.name ) }.sqlite`
 			);
 			if ( ! destination ) {
 				return;
 			}
-			await window.studio.exportDatabase( { siteId: site.id, destination } );
+			await window.siterun.exportDatabase( { siteId: site.id, destination } );
 			toast(
 				sprintf(
 					/* translators: %s: where the database copy was saved. */
@@ -500,7 +500,7 @@ export function DatabaseDialog( { site, open, initialTab, onClose, onRefreshSite
 		}
 		setConfirmBusy( true );
 		try {
-			await window.studio.dropDatabaseTable( {
+			await window.siterun.dropDatabaseTable( {
 				siteId: site.id,
 				table: drop.table,
 				confirmation: drop.value

@@ -1,7 +1,7 @@
 import fs from 'fs';
 import zlib from 'zlib';
-import { isGzipFile } from '@studio/common/lib/archive-format';
-import { ImportEvents } from '@studio/common/lib/import-export-events';
+import { isGzipFile } from '@siterun/common/lib/archive-format';
+import { ImportEvents } from '@siterun/common/lib/import-export-events';
 import * as tar from 'tar';
 import { ImportExportEventEmitter } from '../../events';
 import { BackupArchiveInfo } from '../types';

@@ -1,14 +1,14 @@
 import path from 'path';
-import { DEFAULT_PHP_VERSION } from '@studio/common/constants';
-import { generateBackupFilename } from '@studio/common/lib/generate-backup-filename';
-import { parseJsonFromPhpOutput } from '@studio/common/lib/php-output-parser';
+import { DEFAULT_PHP_VERSION } from '@siterun/common/constants';
+import { generateBackupFilename } from '@siterun/common/lib/generate-backup-filename';
+import { parseJsonFromPhpOutput } from '@siterun/common/lib/php-output-parser';
 import { __, sprintf } from '@wordpress/i18n';
 import { move } from 'fs-extra';
 import { runWpCliCommand } from 'cli/lib/run-wp-cli-command';
 import { replaceMysql8OnlyCollations } from 'cli/lib/sqlite-collations';
 import { summarizeWpCliStderr } from 'cli/lib/wp-cli-stderr';
 import { LoggerError } from 'cli/logger';
-import type { ConfigSite } from '@studio/common/lib/config/schema';
+import type { ConfigSite } from '@siterun/common/lib/config/schema';
 
 async function createDatabaseExportError(
 	message: string,

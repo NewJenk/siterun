@@ -14,28 +14,28 @@ export const PREVIEW_SHORTCUTS_SCRIPT = `(() => {
 	let navigationId;
 	const reportAdminBar = () => {
 		if (!hostOrigin) return;
-		window.parent.postMessage({ type: 'studio:preview:admin-bar-state', visible: ${ READ_ADMIN_BAR_VISIBILITY_SCRIPT }, url: location.href, title: document.title, navigationId }, hostOrigin);
+		window.parent.postMessage({ type: 'siterun:preview:admin-bar-state', visible: ${ READ_ADMIN_BAR_VISIBILITY_SCRIPT }, url: location.href, title: document.title, navigationId }, hostOrigin);
 	};
 	window.addEventListener('pagehide', () => {
-		if (hostOrigin) window.parent.postMessage({ type: 'studio:preview:navigating', navigationId }, hostOrigin);
+		if (hostOrigin) window.parent.postMessage({ type: 'siterun:preview:navigating', navigationId }, hostOrigin);
 	});
 	window.addEventListener('pageshow', reportAdminBar);
 	window.addEventListener('hashchange', reportAdminBar);
 	window.addEventListener('popstate', reportAdminBar);
 	window.addEventListener('message', (event) => {
 		if (event.source !== window.parent) return;
-		if (event.data?.type === 'studio:preview:read-admin-bar') {
+		if (event.data?.type === 'siterun:preview:read-admin-bar') {
 			if (event.origin === hostOrigin) reportAdminBar();
 			return;
 		}
-		if (event.data?.type === 'studio:preview:login') {
+		if (event.data?.type === 'siterun:preview:login') {
 			if (!hostOrigin || event.origin !== hostOrigin || location.pathname.split('/').some((part) => ['wp-admin', 'wp-login.php', 'wp-signup.php', 'wp-activate.php'].includes(part))) return;
-			const login = new URL('/studio-auto-login', location.href);
+			const login = new URL('/siterun-auto-login', location.href);
 			login.searchParams.set('redirect_to', location.href);
 			location.assign(login.toString());
 			return;
 		}
-		if (event.data?.type !== 'studio:preview-shortcuts:init') return;
+		if (event.data?.type !== 'siterun:preview-shortcuts:init') return;
 		if ((!event.origin.startsWith('http://') && !event.origin.startsWith('https://')) || typeof event.data.apple !== 'boolean') return;
 		hostOrigin = event.origin;
 		apple = event.data.apple;
@@ -49,6 +49,6 @@ export const PREVIEW_SHORTCUTS_SCRIPT = `(() => {
 		if (event.code !== 'KeyK') return;
 		event.preventDefault();
 		event.stopPropagation();
-		window.parent.postMessage({ type: 'studio:preview-shortcuts:command-palette' }, hostOrigin);
+		window.parent.postMessage({ type: 'siterun:preview-shortcuts:command-palette' }, hostOrigin);
 	}, true);
 })();`;

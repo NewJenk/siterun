@@ -1,5 +1,5 @@
 import { EventEmitter } from 'events';
-import type { ImportEventTuple, ExportEventTuple } from '@studio/common/lib/import-export-events';
+import type { ImportEventTuple, ExportEventTuple } from '@siterun/common/lib/import-export-events';
 
 type ImportExportEventTuple = ImportEventTuple | ExportEventTuple;
 type ImportExportEventType = ImportExportEventTuple[ 0 ];

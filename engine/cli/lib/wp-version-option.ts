@@ -1,8 +1,8 @@
-import { DEFAULT_WORDPRESS_VERSION, MINIMUM_WORDPRESS_VERSION } from '@studio/common/constants';
+import { DEFAULT_WORDPRESS_VERSION, MINIMUM_WORDPRESS_VERSION } from '@siterun/common/constants';
 import {
 	isValidWordPressVersion,
 	isWordPressVersionAtLeast,
-} from '@studio/common/lib/wordpress-version-utils';
+} from '@siterun/common/lib/wordpress-version-utils';
 import { __, sprintf } from '@wordpress/i18n';
 import { ValidationError } from 'cli/lib/validation-error';
 

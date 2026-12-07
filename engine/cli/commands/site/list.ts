@@ -1,6 +1,6 @@
-import { type SiteDetails } from '@studio/common/lib/cli-events';
-import { readConfig } from '@studio/common/lib/config/store';
-import { SiteCommandLoggerAction as LoggerAction } from '@studio/common/logger-actions';
+import { type SiteDetails } from '@siterun/common/lib/cli-events';
+import { readConfig } from '@siterun/common/lib/config/store';
+import { SiteCommandLoggerAction as LoggerAction } from '@siterun/common/logger-actions';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import CliTable3 from 'cli-table3';
 import { getSiteUrl } from 'cli/lib/cli-config/sites';
@@ -10,7 +10,7 @@ import { pickPublicSiteFields } from 'cli/lib/site-public-fields';
 import { getSitesRunningStatus } from 'cli/lib/site-utils';
 import { getColumnWidths, getPrettyPath } from 'cli/lib/utils';
 import { Logger, LoggerError } from 'cli/logger';
-import type { ConfigSite } from '@studio/common/lib/config/schema';
+import type { ConfigSite } from '@siterun/common/lib/config/schema';
 import type { builder } from 'cli/commands/site/list.command';
 import type { CommandArgs } from 'cli/types';
 

@@ -3,10 +3,10 @@ import https from 'https';
 import { stat } from 'node:fs/promises';
 import { createSecureContext } from 'node:tls';
 import { domainToASCII } from 'node:url';
-import { getConfigPath, readConfig } from '@studio/common/lib/config/store';
+import { getConfigPath, readConfig } from '@siterun/common/lib/config/store';
 import httpProxy from 'http-proxy';
 import { generateSiteCertificate } from 'cli/lib/certificate-manager';
-import type { ConfigSite } from '@studio/common/lib/config/schema';
+import type { ConfigSite } from '@siterun/common/lib/config/schema';
 
 let httpProxyServer: http.Server | null = null;
 let httpsProxyServer: https.Server | null = null;
@@ -78,7 +78,7 @@ async function handleProxyRequest(
 	res: http.ServerResponse,
 	isHttps: boolean
 ) {
-	if ( req.url === '/__studio_health' ) {
+	if ( req.url === '/__siterun_health' ) {
 		return handleHealthCheck( res );
 	}
 
@@ -241,7 +241,7 @@ async function stopProxyServers(): Promise< void > {
 
 /**
  * Start the proxy servers
- * This is called by the `studio proxy start` command
+ * This is called by the `siterun proxy start` command
  */
 export async function startProxyServers(): Promise< void > {
 	console.log( '[Proxy] Starting siterun Proxy Server…' );

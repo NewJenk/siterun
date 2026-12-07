@@ -1,10 +1,10 @@
-import { readConfig } from '@studio/common/lib/config/store';
+import { readConfig } from '@siterun/common/lib/config/store';
 import {
 	SupportedLocale,
 	getLocaleData,
 	DEFAULT_LOCALE,
 	isSupportedLocale,
-} from '@studio/common/lib/locale';
+} from '@siterun/common/lib/locale';
 import { defaultI18n } from '@wordpress/i18n';
 
 async function getLocaleFromSharedConfig(): Promise< SupportedLocale | undefined > {

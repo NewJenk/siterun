@@ -1,5 +1,5 @@
-import { siteFileAccessSchema } from '@studio/common/lib/site-file-access';
-import { wpEnvironmentTypeSchema } from '@studio/common/lib/wp-environment-type';
+import { siteFileAccessSchema } from '@siterun/common/lib/site-file-access';
+import { wpEnvironmentTypeSchema } from '@siterun/common/lib/wp-environment-type';
 import { z } from 'zod';
 
 // Zod schemas for validating IPC messages from wordpress-server-manager

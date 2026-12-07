@@ -52,7 +52,7 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 			timeout: 5 * 60 * 1000
 		} );
 		createdSiteId = await page.evaluate( async ( siteName ) => {
-			const sites = await window.studio.getSites();
+			const sites = await window.siterun.getSites();
 			return sites.find( ( site ) => site.name === siteName )?.id ?? null;
 		}, name );
 
@@ -65,7 +65,7 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 			throw new Error( 'The site was not created.' );
 		}
 		const beforePort = await page.evaluate( async ( id ) => {
-			const sites = await window.studio.getSites();
+			const sites = await window.siterun.getSites();
 			return sites.find( ( site ) => site.id === id )?.port ?? 0;
 		}, siteId );
 
@@ -83,7 +83,7 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 				.poll(
 					async () =>
 						page.evaluate( async ( id ) => {
-							const sites = await window.studio.getSites();
+							const sites = await window.siterun.getSites();
 							return sites.find( ( site ) => site.id === id )?.port ?? 0;
 						}, siteId ),
 					{ timeout: 30_000 }
@@ -100,13 +100,13 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 		await expect( page.getByRole( 'button', { name: 'Open site' } ) ).toBeVisible();
 		await page.waitForTimeout( 1200 );
 
-		await page.evaluate( () => window.studio.setPreferences( { theme: 'light' } ) );
+		await page.evaluate( () => window.siterun.setPreferences( { theme: 'light' } ) );
 		await page.waitForTimeout( 300 );
 		await page.screenshot( { path: 'test-results/quiet-view-light.png', fullPage: true } );
-		await page.evaluate( () => window.studio.setPreferences( { theme: 'dark' } ) );
+		await page.evaluate( () => window.siterun.setPreferences( { theme: 'dark' } ) );
 		await page.waitForTimeout( 300 );
 		await page.screenshot( { path: 'test-results/quiet-view-dark.png', fullPage: true } );
-		await page.evaluate( () => window.studio.setPreferences( { theme: 'system' } ) );
+		await page.evaluate( () => window.siterun.setPreferences( { theme: 'system' } ) );
 
 		// The mode outlives both a preview round trip and the window. The file
 		// is what the next launch reads.
@@ -179,13 +179,13 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 		await expect( loginDialog.getByRole( 'heading', { name: 'Site login' } ) ).toBeVisible();
 		await page.waitForTimeout( 500 );
 
-		await page.evaluate( () => window.studio.setPreferences( { theme: 'light' } ) );
+		await page.evaluate( () => window.siterun.setPreferences( { theme: 'light' } ) );
 		await page.waitForTimeout( 300 );
 		await page.screenshot( { path: 'test-results/login-light.png' } );
-		await page.evaluate( () => window.studio.setPreferences( { theme: 'dark' } ) );
+		await page.evaluate( () => window.siterun.setPreferences( { theme: 'dark' } ) );
 		await page.waitForTimeout( 300 );
 		await page.screenshot( { path: 'test-results/login-dark.png' } );
-		await page.evaluate( () => window.studio.setPreferences( { theme: 'system' } ) );
+		await page.evaluate( () => window.siterun.setPreferences( { theme: 'system' } ) );
 
 		await loginDialog.getByRole( 'button', { name: 'Sign in', exact: true } ).click();
 		await expect( previewAddress ).toHaveValue( /wp-admin/, { timeout: 30_000 } );
@@ -244,13 +244,13 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 		await expect(
 			credentialsDialog.getByRole( 'heading', { name: 'Edit sign-in details' } )
 		).toBeVisible();
-		await page.evaluate( () => window.studio.setPreferences( { theme: 'light' } ) );
+		await page.evaluate( () => window.siterun.setPreferences( { theme: 'light' } ) );
 		await page.waitForTimeout( 300 );
 		await page.screenshot( { path: 'test-results/credentials-light.png' } );
-		await page.evaluate( () => window.studio.setPreferences( { theme: 'dark' } ) );
+		await page.evaluate( () => window.siterun.setPreferences( { theme: 'dark' } ) );
 		await page.waitForTimeout( 300 );
 		await page.screenshot( { path: 'test-results/credentials-dark.png' } );
-		await page.evaluate( () => window.studio.setPreferences( { theme: 'system' } ) );
+		await page.evaluate( () => window.siterun.setPreferences( { theme: 'system' } ) );
 		await credentialsDialog.getByLabel( 'Username' ).fill( newUsername );
 		await credentialsDialog.getByLabel( 'Password' ).fill( newPassword );
 		await credentialsDialog.getByRole( 'button', { name: 'Save details' } ).click();
@@ -260,7 +260,7 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 		await expect( page.getByText( newUsername, { exact: true } ) ).toBeVisible();
 
 		const storedCredentials = await page.evaluate( async ( id ) => {
-			const site = ( await window.studio.getSites() ).find( ( candidate ) => candidate.id === id );
+			const site = ( await window.siterun.getSites() ).find( ( candidate ) => candidate.id === id );
 			return { username: site?.adminUsername, password: site?.adminPassword };
 		}, siteId );
 		expect( storedCredentials ).toEqual( { username: newUsername, password: newPassword } );
@@ -278,8 +278,8 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 		// Export through the same IPC the dialog uses; the destination picker
 		// is a native dialog that a test cannot drive.
 		const exported = await page.evaluate( async ( destination ) => {
-			const [ site ] = await window.studio.getSites();
-			return window.studio.exportSite( { siteId: site.id, mode: 'full', destination } );
+			const [ site ] = await window.siterun.getSites();
+			return window.siterun.exportSite( { siteId: site.id, mode: 'full', destination } );
 		}, backup );
 		expect( exported ).toBe( backup );
 
@@ -289,7 +289,7 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 		await expect( page.getByRole( 'button', { name: 'Start site' } ).first() ).toBeVisible();
 
 		const sitePath = await page.evaluate( async ( id ) => {
-			const sites = await window.studio.getSites();
+			const sites = await window.siterun.getSites();
 			return sites.find( ( site ) => site.id === id )?.path ?? null;
 		}, siteId );
 		if ( ! sitePath ) {
@@ -298,13 +298,13 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 
 		const movedPath = `${ sitePath }-moved`;
 		renameSync( sitePath, movedPath );
-		await page.evaluate( async ( id ) => window.studio.updateSite( id, {} ), siteId );
+		await page.evaluate( async ( id ) => window.siterun.updateSite( id, {} ), siteId );
 		await expect(
 			page.getByText( new RegExp( `${ path.basename( movedPath ) }$` ) ).first()
 		).toBeVisible( { timeout: 30_000 } );
 
 		const healedPath = await page.evaluate( async ( id ) => {
-			const sites = await window.studio.getSites();
+			const sites = await window.siterun.getSites();
 			return sites.find( ( site ) => site.id === id )?.path ?? null;
 		}, siteId );
 		expect( healedPath ).toBe( movedPath );
@@ -312,18 +312,18 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 		const movedAgainPath = `${ movedPath }-again`;
 		renameSync( movedPath, movedAgainPath );
 		rmSync( path.join( movedAgainPath, '.siterun' ), { recursive: true, force: true } );
-		await page.evaluate( async ( id ) => window.studio.updateSite( id, {} ), siteId );
+		await page.evaluate( async ( id ) => window.siterun.updateSite( id, {} ), siteId );
 		await expect( page.getByText( "This site's folder is missing" ) ).toBeVisible();
-		await page.evaluate( () => window.studio.setPreferences( { theme: 'light' } ) );
+		await page.evaluate( () => window.siterun.setPreferences( { theme: 'light' } ) );
 		await page.waitForTimeout( 300 );
 		await page.screenshot( { path: 'test-results/site-missing-light.png' } );
-		await page.evaluate( () => window.studio.setPreferences( { theme: 'dark' } ) );
+		await page.evaluate( () => window.siterun.setPreferences( { theme: 'dark' } ) );
 		await page.waitForTimeout( 300 );
 		await page.screenshot( { path: 'test-results/site-missing-dark.png' } );
-		await page.evaluate( () => window.studio.setPreferences( { theme: 'system' } ) );
+		await page.evaluate( () => window.siterun.setPreferences( { theme: 'system' } ) );
 
 		const located = await page.evaluate(
-			async ( [ id, folder ] ) => window.studio.locateSite( id, folder ),
+			async ( [ id, folder ] ) => window.siterun.locateSite( id, folder ),
 			[ siteId, movedAgainPath ]
 		);
 		expect( located.relinked ).toBe( 1 );
@@ -346,9 +346,9 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 		if ( createdSiteId ) {
 			await page
 				.evaluate( async ( id ) => {
-					const sites = await window.studio.getSites();
+					const sites = await window.siterun.getSites();
 					if ( sites.some( ( site ) => site.id === id ) ) {
-						await window.studio.deleteSite( id, true );
+						await window.siterun.deleteSite( id, true );
 					}
 				}, createdSiteId )
 				.catch( () => undefined );

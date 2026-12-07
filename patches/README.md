@@ -4,6 +4,8 @@ The engine in [`engine/`](../engine) is adapted from the Studio CLI. Three chang
 
 The copies also make the changes reviewable: each file shows exactly what differs from the Studio CLI it came from.
 
+These diffs are against Automattic's Studio, so they keep Studio's names, including `STUDIO_CONFIG_DIR`. The copied engine in this repository uses `SITERUN_*` for the same hooks.
+
 ## `studio-cli-daemon-stop.patch`
 
 Adds the hidden `_daemon-stop` command. The process manager is started by the engine rather than by the desktop app, so stopping every site is not enough on quit: the daemon can outlive the window. The app calls `_daemon-stop` after `stop --all`, which makes "no process after quit" true.

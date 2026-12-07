@@ -1,4 +1,4 @@
-# @studio/blueprints
+# @siterun/blueprints
 
 WordPress Blueprints in siterun: checking a Blueprint, reading and changing what it asks for, and opening one from a file, folder, zip or URL. The engine goes through it, so a Blueprint is handled the same way wherever it comes from. It imports no other workspace package.
 
@@ -11,12 +11,12 @@ node.ts       openBlueprint, the Node entry
 
 ## Two entries
 
-- **`@studio/blueprints`** is browser-safe and runs in Node too.
-- **`@studio/blueprints/node`** reads and writes files. The engine imports it.
+- **`@siterun/blueprints`** is browser-safe and runs in Node too.
+- **`@siterun/blueprints/node`** reads and writes files. The engine imports it.
 
 ```ts
-import { inspectBlueprint, validateBlueprint } from '@studio/blueprints';
-import { openBlueprint } from '@studio/blueprints/node';
+import { inspectBlueprint, validateBlueprint } from '@siterun/blueprints';
+import { openBlueprint } from '@siterun/blueprints/node';
 ```
 
 ## Checking and reading a Blueprint
