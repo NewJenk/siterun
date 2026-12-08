@@ -1,7 +1,6 @@
 import { readConfig } from '@siterun/common/lib/config/store';
 import {
 	SupportedLocale,
-	getLocaleData,
 	DEFAULT_LOCALE,
 	isSupportedLocale,
 } from '@siterun/common/lib/locale';
@@ -46,13 +45,6 @@ export async function getAppLocale(): Promise< SupportedLocale > {
 
 export async function loadTranslations() {
 	const locale = await getAppLocale();
-	const translations = getLocaleData( locale )?.messages;
-
-	if ( translations ) {
-		defaultI18n.setLocaleData( translations );
-	} else {
-		defaultI18n.resetLocaleData();
-	}
-
+	defaultI18n.resetLocaleData();
 	return mapToYargsLocale( locale );
 }

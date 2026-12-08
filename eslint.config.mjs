@@ -43,9 +43,9 @@ export default [
 	},
 
 	{
-		// The engine is Studio's CLI, kept close to upstream so its patches stay
-		// portable. It prints progress to stdout rather than the console API,
-		// and its strings are translated upstream, so those rules stay off here.
+		// The engine is adapted from an upstream CLI, kept close to it so patches
+		// stay portable. It prints progress to stdout rather than the console API,
+		// and its translator comments follow the upstream style, so those rules stay off here.
 		files: [ 'engine/**/*.ts' ],
 		rules: {
 			'no-console': 'off',

@@ -1,9 +1,32 @@
 // This file can be used in React and Node
-import { localeDataDictionary } from '@siterun/common/translations';
-
 export const DEFAULT_LOCALE = 'en';
 
-export type SupportedLocale = keyof typeof localeDataDictionary;
+const SUPPORTED_LOCALES = [
+	'ar',
+	'ckb',
+	'de',
+	'en',
+	'es',
+	'fr',
+	'he',
+	'hu',
+	'id',
+	'it',
+	'ja',
+	'ko',
+	'nl',
+	'pl',
+	'pt-br',
+	'ru',
+	'sv',
+	'tr',
+	'uk',
+	'vi',
+	'zh-cn',
+	'zh-tw',
+] as const;
+
+export type SupportedLocale = ( typeof SUPPORTED_LOCALES )[ number ];
 
 export const supportedLocaleNames: Record< SupportedLocale, string > = {
 	ar: 'العربية',
@@ -30,18 +53,13 @@ export const supportedLocaleNames: Record< SupportedLocale, string > = {
 	'zh-tw': '繁體中文',
 };
 
-export const supportedLocales = Object.keys( supportedLocaleNames ).filter( isSupportedLocale );
+const supportedLocaleSet = new Set< string >( SUPPORTED_LOCALES );
 
-export function getLocaleData( locale: string ) {
-	if ( isSupportedLocale( locale ) ) {
-		return localeDataDictionary[ locale ];
-	}
-	return null;
-}
+export const supportedLocales = SUPPORTED_LOCALES.filter( isSupportedLocale );
 
 export function isSupportedLocale( locale: string | undefined ): locale is SupportedLocale {
 	if ( ! locale ) {
 		return false;
 	}
-	return Object.prototype.hasOwnProperty.call( localeDataDictionary, locale );
+	return supportedLocaleSet.has( locale );
 }

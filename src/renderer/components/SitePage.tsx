@@ -197,7 +197,7 @@ export function SitePage( props: Props ) {
 								</Text>
 								<Text variant="body-md" className="muted">
 									{ __(
-										'Siterun looks for the site at the path below. If you renamed or moved the site folder, choose its new location. If you moved the folder that holds all your sites, choose that folder and siterun will find the sites inside it.',
+										'siterun looks for the site at the path below. If you renamed or moved the site folder, choose its new location. If you moved the folder that holds all your sites, choose that folder and siterun will find the sites inside it.',
 										'siterun'
 									) }
 								</Text>
