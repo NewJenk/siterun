@@ -33,21 +33,15 @@ export function normalizePreferences( value: unknown ): Preferences {
 	const theme = value.theme;
 	const defaultSiteDirectory = value.defaultSiteDirectory;
 	const lastSiteId = value.lastSiteId;
-	// Earlier builds defaulted to a folder named after the old product. Treat
-	// that value as unset so the current default takes over.
-	const previousDefault = path.join( app.getPath( 'home' ), 'Studio' );
-	const chosenSiteDirectory =
-		defaultSiteDirectory === previousDefault ? undefined : defaultSiteDirectory;
-
 	return {
 		theme: THEMES.includes( theme as ThemePreference ) ? ( theme as ThemePreference ) : base.theme,
 		checkForUpdates:
 			typeof value.checkForUpdates === 'boolean' ? value.checkForUpdates : base.checkForUpdates,
 		defaultSiteDirectory:
-			typeof chosenSiteDirectory === 'string' &&
-			path.isAbsolute( chosenSiteDirectory ) &&
-			! chosenSiteDirectory.includes( '\0' )
-				? chosenSiteDirectory
+			typeof defaultSiteDirectory === 'string' &&
+			path.isAbsolute( defaultSiteDirectory ) &&
+			! defaultSiteDirectory.includes( '\0' )
+				? defaultSiteDirectory
 				: base.defaultSiteDirectory,
 		lastSiteId: typeof lastSiteId === 'string' && lastSiteId ? lastSiteId : null,
 		quietMode: typeof value.quietMode === 'boolean' ? value.quietMode : base.quietMode

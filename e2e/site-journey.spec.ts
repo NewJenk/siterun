@@ -283,6 +283,17 @@ test( 'a site can be created, used, backed up and deleted', async () => {
 		}, backup );
 		expect( exported ).toBe( backup );
 
+		// Restore the same archive. This exercises the metadata the exporter
+		// wrote and leaves the site running for the rename check below.
+		const imported = await page.evaluate(
+			async ( [ id, file ] ) => window.siterun.importSite( id, file ),
+			[ siteId, backup ]
+		);
+		expect( imported?.id ).toBe( siteId );
+		await expect( page.getByRole( 'button', { name: 'Stop site' } ) ).toBeVisible( {
+			timeout: 60_000
+		} );
+
 		// A folder renamed outside siterun is followed by its marker. A folder
 		// with no marker is not guessed at, and is repaired through Locate.
 		await page.getByRole( 'button', { name: 'Stop site' } ).click();

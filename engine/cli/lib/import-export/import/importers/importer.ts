@@ -14,7 +14,7 @@ import {
 import { __, sprintf } from '@wordpress/i18n';
 import { move } from 'fs-extra';
 import semver from 'semver';
-import trash from 'trash';
+import { moveToTrash } from 'cli/lib/trash';
 import { ensureWpConfig } from 'cli/lib/native-php/site-setup';
 import { runWpCliCommand } from 'cli/lib/run-wp-cli-command';
 import { keepSqliteIntegrationUpdated } from 'cli/lib/sqlite-integration';
@@ -49,7 +49,7 @@ export async function ensureDir( dir: string ): Promise< void > {
 		try {
 			const stat = await fs.promises.stat( dir );
 			if ( ! stat.isDirectory() ) {
-				await trash( dir );
+				await moveToTrash( dir );
 				console.warn( `ensureDir: moved non-directory blocker at ${ dir } to trash` );
 			}
 		} catch ( e ) {
@@ -212,7 +212,7 @@ abstract class BaseBackupImporter extends BaseImporter {
 		if ( ! fs.existsSync( dbPath ) ) {
 			return;
 		}
-		await trash( dbPath );
+		await moveToTrash( dbPath );
 	}
 
 	protected async moveExistingWpContentToTrash( rootPath: string ): Promise< void > {

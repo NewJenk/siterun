@@ -2,9 +2,7 @@ import path from 'node:path';
 import { app, BrowserWindow, Menu, nativeImage, nativeTheme, session } from 'electron';
 import { IPC } from '@shared/ipc';
 import type { MenuCommand } from '@shared/types';
-import { migrateAppData } from './app-data';
 import { killCliChildren, runCli } from './cli';
-import { migrateEngineData } from './engine';
 import { registerIpc } from './ipc';
 import { log } from './log';
 import { buildMenu } from './menu';
@@ -113,14 +111,6 @@ app.whenReady().then( async () => {
 			log( 'info', 'app', 'Dock icon set from the development build.' );
 		}
 	}
-
-	await migrateAppData().catch( ( error ) => {
-		log( 'warn', 'app', `Could not move the app's data: ${ String( error ) }` );
-	} );
-
-	await migrateEngineData().catch( ( error ) => {
-		log( 'warn', 'engine', `Could not prepare the engine folder: ${ String( error ) }` );
-	} );
 
 	const stored = await preferences.get();
 	nativeTheme.themeSource = stored.theme;

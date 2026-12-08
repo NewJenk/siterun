@@ -6,7 +6,7 @@ import { arePathsEqual, isWordPressDirectory } from '@siterun/common/lib/fs-util
 import { SiteCommandLoggerAction as LoggerAction } from '@siterun/common/logger-actions';
 import { getSiteEmailDirectory } from '@siterun/common/sites/site-email';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import trash from 'trash';
+import { moveToTrash } from 'cli/lib/trash';
 import { deleteSiteCertificate } from 'cli/lib/certificate-manager';
 import { connectToDaemon, disconnectFromDaemon, emitCliEvent } from 'cli/lib/daemon-client';
 import { removeDomainFromHosts } from 'cli/lib/hosts-file';
@@ -391,7 +391,7 @@ async function deleteSite(
 			// keeps showing a site that no longer exists.
 			let trashError: unknown;
 			try {
-				await trash( filePaths );
+				await moveToTrash( filePaths );
 			} catch ( error ) {
 				trashError = error;
 			}

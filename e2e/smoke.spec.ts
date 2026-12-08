@@ -115,3 +115,29 @@ test( 'a menu command reopens the window and shows its dialog', async () => {
 		await app.close();
 	}
 } );
+
+test( 'preferences survive a restart', async () => {
+	const first = await launch();
+	let original: boolean | null = null;
+
+	try {
+		const preferences = await first.page.evaluate( () => window.siterun.getPreferences() );
+		original = preferences.quietMode;
+		await first.page.evaluate( () => window.siterun.setPreferences( { quietMode: true } ) );
+		await first.app.close();
+
+		const second = await launch();
+		try {
+			const saved = await second.page.evaluate( () => window.siterun.getPreferences() );
+			expect( saved.quietMode ).toBe( true );
+			await second.page.evaluate(
+				( quiet ) => window.siterun.setPreferences( { quietMode: quiet } ),
+				original
+			);
+		} finally {
+			await second.app.close();
+		}
+	} finally {
+		await first.app.close().catch( () => undefined );
+	}
+} );

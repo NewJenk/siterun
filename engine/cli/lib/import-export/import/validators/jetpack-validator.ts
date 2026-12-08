@@ -50,7 +50,7 @@ export class JetpackValidator extends ImportExportEventEmitter implements Valida
 				! file.startsWith( 'wp-content/database/' )
 			) {
 				extractedBackup.wpContentFiles.push( fullPath );
-			} else if ( ( file === 'siterun.json' || file === 'studio.json' || file === 'meta.json' ) ) {
+			} else if ( file === 'meta.json' ) {
 				extractedBackup.metaFile = fullPath;
 			}
 		}

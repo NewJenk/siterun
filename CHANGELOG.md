@@ -6,13 +6,15 @@ Every user-visible change goes here. Keep the newest entry first and say what ch
 
 ### Changed
 
-- **One name.** The engine, its bundled CLI, its internal package names, the preview bridge, runtime files, URLs and environment variables now use siterun throughout. Studio names remain only where they are needed to adopt an existing install or site.
+- **One name.** The engine, its bundled CLI, its internal package names, the preview bridge, runtime files, URLs and environment variables now use siterun throughout. Studio names remain only in third-party build paths, the upstream patch copies and the attribution notices.
 - **Backup filenames.** Exports now start with `siterun-backup-` instead of `studio-backup-`.
 - **English only for now.** The engine no longer ships Studio's old translation catalogue, which covered AI, sync and publishing features siterun does not have. The app and CLI use English strings.
+- **A clean start.** The app no longer carries migrations from Studio's data folders or the compatibility names from 0.2.0. New sites and the current site library are unaffected.
 
 ### Fixed
 
-- **Existing sites keep working.** On start, siterun replaces the old mu-plugin loader, reads the old admin username when no siterun one exists yet, and still imports old backups, `studio-error.log` files and `studio.json` metadata.
+- **Restore from backup.** Importing a backup no longer fails while moving the old database aside.
+- **Delete with files.** Deleting a site and its files now moves the folder to the Trash reliably.
 
 ## 0.2.0 — 2026-11-30
 

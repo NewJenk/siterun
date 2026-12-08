@@ -6,7 +6,6 @@ import { ARCHIVER_OPTIONS, DEFAULT_PHP_VERSION } from '@siterun/common/constants
 import { generateBackupFilename } from '@siterun/common/lib/generate-backup-filename';
 import { createExportErrorPayload, ExportEvents } from '@siterun/common/lib/import-export-events';
 import {
-	LEGACY_MU_PLUGIN_FILENAMES,
 	SITERUN_ERROR_LOG_FILENAME,
 	SITERUN_LOADER_MU_PLUGIN_FILENAME,
 } from '@siterun/common/lib/mu-plugins';
@@ -36,10 +35,6 @@ import {
 } from '../types';
 import type { ConfigSite } from '@siterun/common/lib/config/schema';
 
-const prefixedLegacyMuPluginNames = LEGACY_MU_PLUGIN_FILENAMES.map(
-	( name ) => `wp-content/mu-plugins/${ name }`
-);
-
 export class DefaultExporter extends ImportExportEventEmitter implements Exporter {
 	private archiveBuilder!: Archiver;
 	private backup: BackupContents;
@@ -53,8 +48,6 @@ export class DefaultExporter extends ImportExportEventEmitter implements Exporte
 			'wp-content/debug.log',
 			'wp-content/cache',
 			`wp-content/${ SITERUN_ERROR_LOG_FILENAME }`,
-			'wp-content/studio-error.log',
-			...prefixedLegacyMuPluginNames,
 			`wp-content/mu-plugins/${ SITERUN_LOADER_MU_PLUGIN_FILENAME }`,
 		];
 		const normalizedPath = path.normalize( pathToCheck );

@@ -6,7 +6,7 @@
  */
 
 import { createHash, randomUUID } from 'crypto';
-import { mkdir, readdir, readFile, rename, rm, unlink, writeFile } from 'fs/promises';
+import { mkdir, readFile, rename, rm, writeFile } from 'fs/promises';
 import path from 'path';
 import { syncMuPluginSettings } from './mu-plugin-settings.ts';
 import { PREVIEW_SHORTCUTS_SCRIPT } from './preview-shortcuts-script.ts';
@@ -407,9 +407,6 @@ SITERUN_PREVIEW_SHORTCUTS;
 					// A new username renames the admin siterun manages: inserting a second
 					// administrator would fail on the email it still owns.
 					$previous_username = get_option( 'siterun_admin_username' );
-					if ( ! $previous_username ) {
-						$previous_username = get_option( 'studio_admin_username' );
-					}
 					$previous_user = ! $user && $previous_username ? get_user_by( 'login', $previous_username ) : false;
 					if ( $previous_user ) {
 						global $wpdb;
@@ -567,10 +564,7 @@ SITERUN_PREVIEW_SHORTCUTS;
 				exit;
 			}
 
-			$username = get_option( 'siterun_admin_username' );
-			if ( ! $username ) {
-				$username = get_option( 'studio_admin_username', 'admin' );
-			}
+			$username = get_option( 'siterun_admin_username', 'admin' );
 			$user = get_user_by( 'login', $username );
 			if ( ! $user ) {
 				wp_die( 'Auto-login failed: admin user not found' );
@@ -653,7 +647,6 @@ export async function writeSiterunMuPlugins(
 ): Promise< string > {
 	const muPluginsDir = path.join( siteFolder, 'wp-content', 'mu-plugins' );
 	await mkdir( muPluginsDir, { recursive: true } );
-	await cleanupLegacyMuPlugins( siteFolder );
 
 	const siterunMuPluginsDir = await getMuPlugins( { isWpAutoUpdating } );
 	await writeFileIfChanged(
@@ -670,71 +663,3 @@ export async function writeSiterunMuPlugins(
  * filters use this name to skip it.
  */
 export const SITERUN_LOADER_MU_PLUGIN_FILENAME = '99-siterun-loader.php';
-
-/**
- * Mu-plugin filenames that older siterun versions wrote directly into
- * `wp-content/mu-plugins/`. Newer versions keep these files in a siterun-managed
- * directory and load them through `SITERUN_LOADER_MU_PLUGIN_FILENAME`, so
- * any on-disk copies are leftovers we should clean up at startup. The
- * list includes both currently-shipped and retired filenames so it can
- * scrub anything previously installed by siterun.
- */
-export const LEGACY_MU_PLUGIN_FILENAMES = [
-	'0-allowed-redirect-hosts.php',
-	'0-auto-login.php',
-	'0-check-theme-availability.php',
-	'0-clear-stat-cache-before-upgrade.php',
-	'0-deactivate-jetpack-modules.php',
-	'0-disable-auto-updates.php',
-	'0-enable-auto-updates.php',
-	'0-http-request-timeout.php',
-	'0-https-for-reverse-proxy.php',
-	'0-permalinks.php',
-	'0-redirect-to-siteurl-constant.php',
-	'0-sqlite-command.php',
-	'0-studio-admin-api.php',
-	'0-studio-cli-commands.php',
-	'99-studio-loader.php',
-	'0-suppress-dns-get-record-warnings.php',
-	'0-thumbnails.php',
-	'0-tmp-fix-hide-plugins-spinner.php',
-	'0-tmp-fix-qm-plugin-sapi.php',
-	'0-wp-admin-trailing-slash.php',
-	'0-32bit-integer-warnings.php',
-	'0-dns-functions.php',
-	'0-sqlite.php',
-	'0-wp-config-constants-polyfill.php',
-];
-
-/**
- * Remove legacy siterun mu-plugin files from a site's wp-content/mu-plugins/ directory.
- *
- * Older siterun versions wrote mu-plugin PHP files directly into the site directory.
- * Newer versions load them through `SITERUN_LOADER_MU_PLUGIN_FILENAME`. Having both
- * copies causes PHP fatal errors like "Cannot redeclare" because the same functions
- * are defined in both the on-disk file and the loaded one.
- */
-export async function cleanupLegacyMuPlugins( sitePath: string ): Promise< void > {
-	const muPluginsDir = path.join( sitePath, 'wp-content', 'mu-plugins' );
-
-	let entries: string[];
-	try {
-		entries = await readdir( muPluginsDir );
-	} catch {
-		// Directory doesn't exist or can't be read – nothing to clean up
-		return;
-	}
-
-	const legacySet = new Set( LEGACY_MU_PLUGIN_FILENAMES );
-	const filesToRemove = entries.filter( ( name ) => legacySet.has( name ) );
-
-	await Promise.all(
-		filesToRemove.map( async ( name ) => {
-			try {
-				await unlink( path.join( muPluginsDir, name ) );
-			} catch {
-				// Best-effort: file may already be gone or locked
-			}
-		} )
-	);
-}
