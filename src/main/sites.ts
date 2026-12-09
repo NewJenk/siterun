@@ -147,6 +147,7 @@ interface Reporter {
 	onProgress: ( progress: CliProgress ) => void;
 	/** Always called, so the window never stays in a working state. */
 	finish: ( message?: string ) => void;
+	fail: ( message: string ) => void;
 }
 
 export function progressReporter( label: string, siteId: string | null, sink?: ProgressSink ): Reporter {
@@ -165,7 +166,8 @@ export function progressReporter( label: string, siteId: string | null, sink?: P
 			}
 			emit( status, progress.message, status === 'error' );
 		},
-		finish: ( message = '' ) => emit( 'success', message, true )
+		finish: ( message = '' ) => emit( 'success', message, true ),
+		fail: ( message: string ) => emit( 'error', message, true )
 	};
 }
 
@@ -256,27 +258,32 @@ export async function createSite( params: CreateSiteParams, sink?: ProgressSink 
 		args.push( '--blueprint', params.source.filePath );
 	}
 
-	await runCli< CliSite >( args, { onProgress: reporter.onProgress } );
+	try {
+		await runCli< CliSite >( args, { onProgress: reporter.onProgress } );
 
-	if ( params.source.kind === 'backup' ) {
-		const importReporter = progressReporter( 'Importing the backup', siteId, sink );
-		try {
-			await runCli( [ 'import', params.source.backupPath, '--path', params.path, '--start-server' ], {
-				onProgress: importReporter.onProgress
-			} );
-		} catch ( error ) {
-			const message = error instanceof Error ? error.message : String( error );
-			throw new CliError( {
-				message: `The site was created, but the backup could not be imported: ${ message}`
-			} );
-		} finally {
-			importReporter.finish();
+		if ( params.source.kind === 'backup' ) {
+			const importReporter = progressReporter( 'Importing the backup', siteId, sink );
+			try {
+				await runCli( [ 'import', params.source.backupPath, '--path', params.path, '--start-server' ], {
+					onProgress: importReporter.onProgress
+				} );
+			} catch ( error ) {
+				const message = error instanceof Error ? error.message : String( error );
+				throw new CliError( {
+					message: `The site was created, but the backup could not be imported: ${ message}`
+				} );
+			} finally {
+				importReporter.finish();
+			}
 		}
-	}
 
-	const site = await findSite( siteId );
-	reporter.finish( `${ site.name } is ready.` );
-	return site;
+		const site = await findSite( siteId );
+		reporter.finish( `${ site.name } is ready.` );
+		return site;
+	} catch ( error ) {
+		reporter.fail( error instanceof Error ? error.message : 'The site could not be created.' );
+		throw error;
+	}
 }
 
 export async function startSite( siteId: string, sink?: ProgressSink ): Promise< Site > {

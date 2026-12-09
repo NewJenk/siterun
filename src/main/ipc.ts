@@ -32,6 +32,7 @@ import type { PreferencesStore } from './preferences';
 import { openExternalUrl } from './security';
 import { PreviewController } from './preview/preview-controller';
 import { shareSite } from './share';
+import { openStaticScope, staticscopeStatus } from './staticscope';
 import { openFolder, openTerminal } from './shell';
 import { locateSite, repairMovedSites } from './site-locate';
 import { ensureSiteMarkers } from './site-location';
@@ -185,22 +186,30 @@ export function registerIpc( { window, preferences, onRendererReady }: Options )
 		if ( ! isRecord( params ) ) {
 			throw new Error( 'The package details were not understood.' );
 		}
-		const result = await joinSite(
-			{
-				packagePath: String( params.packagePath ?? '' ),
-				name: String( params.name ?? '' ),
-				path: String( params.path ?? '' ),
-				licenceKey: typeof params.licenceKey === 'string' ? params.licenceKey : null,
-				gitToken: typeof params.gitToken === 'string' ? params.gitToken : null,
-				productZips: Array.isArray( params.productZips )
-					? params.productZips.filter( ( zip ): zip is string => typeof zip === 'string' ).slice( 0, 20 )
-					: []
-			},
-			progress
-		);
-		sitesChanged();
-		return result;
+		try {
+			return await joinSite(
+				{
+					packagePath: String( params.packagePath ?? '' ),
+					name: String( params.name ?? '' ),
+					path: String( params.path ?? '' ),
+					licenceKey: typeof params.licenceKey === 'string' ? params.licenceKey : null,
+					gitToken: typeof params.gitToken === 'string' ? params.gitToken : null,
+					productZips: Array.isArray( params.productZips )
+						? params.productZips
+								.filter( ( zip ): zip is string => typeof zip === 'string' )
+								.slice( 0, 20 )
+						: []
+				},
+				progress
+			);
+		} finally {
+			// A join can create the site and then stop. The list must show it.
+			sitesChanged();
+		}
 	} );
+
+	handle( IPC.staticscopeStatus, ( siteId: string ) => staticscopeStatus( String( siteId ) ) );
+	handle( IPC.staticscopeOpen, ( siteId: string ) => openStaticScope( String( siteId ) ) );
 
 	handle( IPC.shareSite, ( params: ShareSiteParams ) => {
 		if ( ! isRecord( params ) ) {

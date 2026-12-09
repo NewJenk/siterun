@@ -14,6 +14,8 @@ export const IPC = {
 	joinInspect: 'join:inspect',
 	joinCreate: 'join:create',
 	shareSite: 'staticscope:share',
+	staticscopeStatus: 'staticscope:status',
+	staticscopeOpen: 'staticscope:open',
 	shareDestination: 'dialog:share-destination',
 	joinFile: 'dialog:join-package',
 	productZips: 'dialog:product-zips',

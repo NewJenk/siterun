@@ -320,8 +320,28 @@ export interface JoinSiteResult {
 	site: Site;
 	/** What still needs a person, such as a plugin with no known source. */
 	warnings: string[];
+	/** Whether the package named a content repository at all. */
+	content: boolean;
+	/** Whether StaticScope and Content Sync ended up on the site. */
+	staticscope: boolean;
+	sync: boolean;
 	connected: boolean;
 	synced: boolean;
+}
+
+/** What the StaticScope plugin and its Content Sync add-on are doing. */
+export interface StaticScopeStatus {
+	installed: boolean;
+	active: boolean;
+	syncInstalled: boolean;
+	syncActive: boolean;
+	configured: boolean;
+	repository: string | null;
+	branch: string | null;
+	changes: number;
+	conflicts: number;
+	lastSynced: string | null;
+	error: string | null;
 }
 
 export interface ShareSiteParams {
@@ -347,6 +367,8 @@ export interface SiterunApi {
 	inspectJoinPackage: ( packagePath: string ) => Promise< JoinPreview >;
 	joinSite: ( params: JoinSiteParams ) => Promise< JoinSiteResult >;
 	shareSite: ( params: ShareSiteParams ) => Promise< string >;
+	staticscopeStatus: ( siteId: string ) => Promise< StaticScopeStatus >;
+	openStaticScope: ( siteId: string ) => Promise< void >;
 	chooseJoinPackage: () => Promise< string | null >;
 	chooseProductZips: () => Promise< string[] >;
 	chooseShareDestination: ( suggestedName: string ) => Promise< string | null >;

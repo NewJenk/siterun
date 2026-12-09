@@ -395,6 +395,18 @@ code {
 	min-width: 0;
 }
 
+.join-warnings {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-dimension-gap-xs);
+	margin: 0;
+	padding-inline-start: var(--wpds-dimension-padding-lg);
+}
+
+.site-team-card {
+	margin-block-end: var(--wpds-dimension-gap-lg);
+}
+
 .wp-cli-output {
 	min-height: calc(var(--wpds-dimension-size-lg) * 3);
 	max-height: calc(var(--wpds-dimension-size-lg) * 10);

@@ -11,12 +11,14 @@ import {
 	Stack,
 	Text
 } from '@wordpress/ui';
-import { chevronDown } from '@wordpress/icons';
+import { check, chevronDown } from '@wordpress/icons';
 import type {
 	JoinPlanItem,
 	JoinPreview,
 	JoinSiteParams,
-	OperationProgress
+	JoinSiteResult,
+	OperationProgress,
+	Site
 } from '@shared/types';
 import { ProgressNotice } from './ProgressNotice';
 import { proposedSitePath } from '../lib/create-site';
@@ -28,7 +30,9 @@ interface Props {
 	defaultParent: string | null;
 	existingPaths: string[];
 	onInspect: ( packagePath: string ) => Promise< JoinPreview >;
-	onJoin: ( params: JoinSiteParams ) => void;
+	onJoin: ( params: JoinSiteParams ) => Promise< JoinSiteResult >;
+	onOpenSite: ( site: Site ) => void;
+	onOpenStaticScope: ( siteId: string ) => void;
 	onClose: () => void;
 	onPickPackage: () => Promise< string | null >;
 	onPickProductZips: () => Promise< string[] >;
@@ -114,6 +118,55 @@ function planSummary( plan: JoinPlanItem[] ): string {
 	return notes.length > 0 ? `${ base }. ${ notes.join( ', ' ) }.` : base;
 }
 
+function resultHeading( result: JoinSiteResult ): string {
+	if ( result.warnings.length > 0 ) {
+		return sprintf(
+			/* translators: %s: site name. */
+			__( '%s is ready, with a few things to fix.', 'siterun' ),
+			result.site.name
+		);
+	}
+
+	return sprintf(
+		/* translators: %s: site name. */
+		__( '%s is ready.', 'siterun' ),
+		result.site.name
+	);
+}
+
+function resultMessage( result: JoinSiteResult ): string {
+	if ( result.synced ) {
+		return __( 'The content is in and content sync is on.', 'siterun' );
+	}
+	if ( result.connected ) {
+		return __( 'Content sync is connected. The first sync did not finish yet.', 'siterun' );
+	}
+	if ( result.content ) {
+		return __( 'The site is set up, but content sync is not connected yet.', 'siterun' );
+	}
+	return __( 'The site is set up and ready to use.', 'siterun' );
+}
+
+function resultGuidance( result: JoinSiteResult ): string {
+	if ( result.synced ) {
+		return __( 'You can change any of this later in StaticScope.', 'siterun' );
+	}
+	if ( result.content && result.staticscope && result.sync ) {
+		return __( 'Connect content sync in StaticScope when you are ready.', 'siterun' );
+	}
+	if ( result.content && result.staticscope ) {
+		return __( 'Install StaticScope Content Sync when you are ready to bring content down.', 'siterun' );
+	}
+	if ( result.content ) {
+		return __( 'StaticScope is not on this site. Add it when you are ready to sync content.', 'siterun' );
+	}
+	return __( 'Open the site to start working.', 'siterun' );
+}
+
+function canConnectSync( result: JoinSiteResult ): boolean {
+	return result.content && result.staticscope && result.sync && ! result.connected;
+}
+
 function baseName( filePath: string | null ): string {
 	return filePath?.split( /[\\/]/ ).pop() ?? '';
 }
@@ -125,6 +178,8 @@ export function JoinSiteDialog( {
 	existingPaths,
 	onInspect,
 	onJoin,
+	onOpenSite,
+	onOpenStaticScope,
 	onClose,
 	onPickPackage,
 	onPickProductZips,
@@ -136,6 +191,10 @@ export function JoinSiteDialog( {
 	const [ inspecting, setInspecting ] = useState( false );
 	const [ error, setError ] = useState< string | null >( null );
 	const [ submitted, setSubmitted ] = useState( false );
+	const [ result, setResult ] = useState< JoinSiteResult | null >( null );
+	const [ joinError, setJoinError ] = useState< string | null >( null );
+	const [ joining, setJoining ] = useState( false );
+	const [ lockedPath, setLockedPath ] = useState< string | null >( null );
 
 	useEffect( () => {
 		if ( open ) {
@@ -144,14 +203,22 @@ export function JoinSiteDialog( {
 			setInspecting( false );
 			setError( null );
 			setSubmitted( false );
+			setResult( null );
+			setJoinError( null );
+			setJoining( false );
+			setLockedPath( null );
 		}
 	}, [ open, defaultParent ] );
 
 	const update = < K extends keyof FormState >( key: K, value: FormState[ K ] ) => {
+		if ( key === 'name' || key === 'parentDirectory' ) {
+			setLockedPath( null );
+		}
 		setForm( ( current ) => ( { ...current, [ key ]: value } ) );
 	};
 
-	const blocked = Boolean( busy ) || inspecting;
+	const blocked = Boolean( busy ) || inspecting || joining;
+	const cannotClose = Boolean( busy ) || joining;
 	const sitePath = useMemo(
 		() =>
 			form.parentDirectory && form.name.trim()
@@ -160,6 +227,9 @@ export function JoinSiteDialog( {
 		[ form.parentDirectory, form.name, existingPaths ]
 	);
 
+	// A failed join must keep the path it used, so a second click cannot quietly
+	// create a duplicate site beside the one that already exists.
+	const targetPath = lockedPath ?? sitePath;
 	const needsKey = preview?.plan.some( ( item ) => item.status === 'key' ) ?? false;
 	const needsToken = preview?.needsToken ?? false;
 
@@ -177,9 +247,10 @@ export function JoinSiteDialog( {
 		try {
 			const next = await onInspect( chosen );
 			setPreview( next );
+			setLockedPath( null );
 			setForm( ( current ) => ( {
 				...current,
-				name: current.name.trim() || next.manifest.site?.title || '',
+				name: next.manifest.site?.title || current.name,
 				parentDirectory: current.parentDirectory || defaultParent || ''
 			} ) );
 		} catch ( inspectError ) {
@@ -218,20 +289,31 @@ export function JoinSiteDialog( {
 		return found;
 	}, [ form.packagePath, form.name, form.parentDirectory ] );
 
-	const submit = () => {
+	const submit = async () => {
 		setSubmitted( true );
-		if ( ! preview || ! form.packagePath || ! sitePath || messages.length > 0 ) {
+		if ( ! preview || ! form.packagePath || ! targetPath || messages.length > 0 ) {
 			return;
 		}
 
-		onJoin( {
-			packagePath: form.packagePath,
-			name: form.name.trim(),
-			path: sitePath,
-			licenceKey: form.licenceKey.trim() || null,
-			gitToken: form.gitToken.trim() || null,
-			productZips: form.productZips
-		} );
+		setLockedPath( targetPath );
+		setJoining( true );
+		setJoinError( null );
+
+		try {
+			const joined = await onJoin( {
+				packagePath: form.packagePath,
+				name: form.name.trim(),
+				path: targetPath,
+				licenceKey: form.licenceKey.trim() || null,
+				gitToken: form.gitToken.trim() || null,
+				productZips: form.productZips
+			} );
+			setResult( joined );
+		} catch ( joinFailure ) {
+			setJoinError( messageFrom( joinFailure ) );
+		} finally {
+			setJoining( false );
+		}
 	};
 
 	return (
@@ -241,7 +323,7 @@ export function JoinSiteDialog( {
 				if ( next ) {
 					return;
 				}
-				if ( blocked ) {
+				if ( cannotClose ) {
 					details.cancel();
 					return;
 				}
@@ -250,15 +332,55 @@ export function JoinSiteDialog( {
 		>
 			<Dialog.Popup size="medium" className="join-site-dialog">
 				<Dialog.Header>
-					<Dialog.Title>{ __( 'Join a StaticScope site', 'siterun' ) }</Dialog.Title>
-					{ blocked ? null : <Dialog.CloseIcon /> }
+					<Dialog.Title>
+						{ result ? __( 'Site ready', 'siterun' ) : __( 'Join a StaticScope site', 'siterun' ) }
+					</Dialog.Title>
+					{ cannotClose ? null : <Dialog.CloseIcon /> }
 				</Dialog.Header>
 				<Dialog.Content>
+					{ result ? (
+						<Stack direction="column" gap="lg">
+							<Stack direction="column" gap="sm">
+								<Stack direction="row" gap="sm" align="center">
+									<Icon icon={ check } size={ 20 } />
+									<Text variant="heading-lg">
+										{ resultHeading( result ) }
+									</Text>
+								</Stack>
+								<Text variant="body-md" className="muted">
+									{ resultMessage( result ) }
+								</Text>
+							</Stack>
+
+							{ result.warnings.length > 0 ? (
+								<Notice.Root intent="warning">
+									<Notice.Description>
+										<Stack direction="column" gap="sm">
+											<Text variant="body-md">
+												{ __( 'A few things still need a hand:', 'siterun' ) }
+											</Text>
+											<ul className="join-warnings">
+												{ result.warnings.map( ( warning ) => (
+													<li key={ warning }>
+														<Text variant="body-sm">{ warning }</Text>
+													</li>
+												) ) }
+											</ul>
+										</Stack>
+									</Notice.Description>
+								</Notice.Root>
+							) : null }
+
+							<Text variant="body-sm" className="muted">
+								{ resultGuidance( result ) }
+							</Text>
+						</Stack>
+					) : (
 					<form
 						id={ formId }
 						onSubmit={ ( event ) => {
 							event.preventDefault();
-							submit();
+							void submit();
 						} }
 						noValidate
 					>
@@ -268,6 +390,12 @@ export function JoinSiteDialog( {
 							{ error ? (
 								<Notice.Root intent="error" role="alert">
 									<Notice.Description>{ error }</Notice.Description>
+								</Notice.Root>
+							) : null }
+
+							{ joinError ? (
+								<Notice.Root intent="error" role="alert">
+									<Notice.Description>{ joinError }</Notice.Description>
 								</Notice.Root>
 							) : null }
 
@@ -376,9 +504,9 @@ export function JoinSiteDialog( {
 										</div>
 									</Stack>
 
-									{ sitePath ? (
+									{ targetPath ? (
 										<Text variant="body-sm" className="muted">
-											{ __( 'The site will be created at', 'siterun' ) } <code>{ sitePath }</code>
+											{ __( 'The site will be created at', 'siterun' ) } <code>{ targetPath }</code>
 										</Text>
 									) : null }
 
@@ -439,24 +567,48 @@ export function JoinSiteDialog( {
 							) }
 						</Stack>
 					</form>
+					) }
 				</Dialog.Content>
 				<Dialog.Footer>
-					<Button variant="minimal" tone="neutral" disabled={ blocked } onClick={ onClose }>
-						{ __( 'Cancel', 'siterun' ) }
-					</Button>
-					<Button
-						type="submit"
-						form={ formId }
-						disabled={ ! preview || messages.length > 0 }
-						loading={ Boolean( busy ) }
-						loadingAnnouncement={ sprintf(
-							/* translators: %s: the site name. */
-							__( 'Joining %s', 'siterun' ),
-							form.name || __( 'the site', 'siterun' )
-						) }
-					>
-						{ __( 'Join site', 'siterun' ) }
-					</Button>
+					{ result ? (
+						<>
+							<Button variant="minimal" tone="neutral" onClick={ onClose }>
+								{ __( 'Done', 'siterun' ) }
+							</Button>
+							{ canConnectSync( result ) ? (
+								<Button
+									variant="solid"
+									tone="brand"
+									onClick={ () => onOpenStaticScope( result.site.id ) }
+								>
+									{ __( 'Connect content sync', 'siterun' ) }
+								</Button>
+							) : (
+								<Button variant="solid" tone="brand" onClick={ () => onOpenSite( result.site ) }>
+									{ __( 'Open site', 'siterun' ) }
+								</Button>
+							) }
+						</>
+					) : (
+						<>
+							<Button variant="minimal" tone="neutral" disabled={ cannotClose } onClick={ onClose }>
+								{ __( 'Cancel', 'siterun' ) }
+							</Button>
+							<Button
+								type="submit"
+								form={ formId }
+								disabled={ ! preview || messages.length > 0 }
+								loading={ Boolean( busy ) }
+								loadingAnnouncement={ sprintf(
+									/* translators: %s: the site name. */
+									__( 'Joining %s', 'siterun' ),
+									form.name || __( 'the site', 'siterun' )
+								) }
+							>
+								{ __( 'Join site', 'siterun' ) }
+							</Button>
+						</>
+					) }
 				</Dialog.Footer>
 			</Dialog.Popup>
 		</Dialog.Root>

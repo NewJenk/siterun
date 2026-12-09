@@ -52,6 +52,8 @@ const api: SiterunApi = {
 	inspectJoinPackage: ( packagePath: string ) => ipcRenderer.invoke( IPC.joinInspect, packagePath ),
 	joinSite: ( params: JoinSiteParams ) => ipcRenderer.invoke( IPC.joinCreate, params ),
 	shareSite: ( params: ShareSiteParams ) => ipcRenderer.invoke( IPC.shareSite, params ),
+	staticscopeStatus: ( siteId: string ) => ipcRenderer.invoke( IPC.staticscopeStatus, siteId ),
+	openStaticScope: ( siteId: string ) => ipcRenderer.invoke( IPC.staticscopeOpen, siteId ),
 
 	chooseJoinPackage: () => ipcRenderer.invoke( IPC.joinFile ),
 	chooseProductZips: () => ipcRenderer.invoke( IPC.productZips ),

@@ -33,7 +33,8 @@ const WORDPRESS_API: Record< 'plugin' | 'theme', string > = {
 
 /**
  * Whether WordPress.org already publishes this slug. An unreachable API
- * answers yes, so a network blip cannot leave custom code out of the package.
+ * answers no, so a network blip puts custom code in the package rather than
+ * leaving it out.
  */
 async function publishedOnWordPressOrg( kind: 'plugin' | 'theme', slug: string ): Promise< boolean > {
 	const url = new URL( WORDPRESS_API[ kind ] );
@@ -42,12 +43,11 @@ async function publishedOnWordPressOrg( kind: 'plugin' | 'theme', slug: string )
 
 	try {
 		const response = await fetch( url, { signal: AbortSignal.timeout( 6000 ) } );
-		if ( response.status === 404 ) {
-			return false;
-		}
-		return true;
+		// Only a clear 404 says WordPress.org does not publish it. Any other
+		// failure means carry the code, so a bad response cannot leave it out.
+		return response.ok;
 	} catch {
-		return true;
+		return false;
 	}
 }
 
@@ -108,38 +108,53 @@ export async function shareSite( params: ShareSiteParams, sink?: Sink ): Promise
 		const themes: PackageParts[ 'themes' ] = [];
 		const plugins: PackageParts[ 'plugins' ] = [];
 
-		const addTheme = async ( stylesheet: string ) => {
-			if ( ! isStylesheet( stylesheet ) ) {
-				return;
-			}
-			if ( await publishedOnWordPressOrg( 'theme', stylesheet ) ) {
-				return;
-			}
-			const folder = path.join( site.path, 'wp-content', 'themes', stylesheet );
-			if ( await directoryExists( folder ) ) {
-				themes.push( { stylesheet, directory: folder } );
-			}
-		};
+		reporter.onProgress( {
+			action: 'code',
+			status: 'inprogress',
+			message: 'Checking which code WordPress.org already publishes'
+		} );
 
-		await addTheme( manifest.theme.stylesheet );
-		if ( manifest.theme.parent ) {
-			await addTheme( manifest.theme.parent.stylesheet );
+		const stylesheets = [
+			manifest.theme.stylesheet,
+			manifest.theme.parent?.stylesheet ?? ''
+		].filter( ( stylesheet, index, all ) => isStylesheet( stylesheet ) && all.indexOf( stylesheet ) === index );
+
+		const themeChecks = await Promise.all(
+			stylesheets.map( async ( stylesheet ) => ( {
+				stylesheet,
+				published: await publishedOnWordPressOrg( 'theme', stylesheet )
+			} ) )
+		);
+
+		for ( const check of themeChecks ) {
+			if ( check.published ) {
+				continue;
+			}
+			const folder = path.join( site.path, 'wp-content', 'themes', check.stylesheet );
+			if ( await directoryExists( folder ) ) {
+				themes.push( { stylesheet: check.stylesheet, directory: folder } );
+			}
 		}
 
-		for ( const plugin of manifest.plugins ) {
-			if ( plugin.source?.type === 'licensed' ) {
+		const pluginNames = manifest.plugins
+			.filter( ( plugin ) => plugin.source?.type !== 'licensed' )
+			.map( ( plugin ) => plugin.file.split( '/' )[ 0 ] ?? '' )
+			.filter( ( name, index, all ) => isStylesheet( name ) && all.indexOf( name ) === index );
+
+		const pluginChecks = await Promise.all(
+			pluginNames.map( async ( name ) => ( {
+				name,
+				published: await publishedOnWordPressOrg( 'plugin', name )
+			} ) )
+		);
+
+		for ( const check of pluginChecks ) {
+			if ( check.published ) {
 				continue;
 			}
-			const name = plugin.file.split( '/' )[ 0 ] ?? '';
-			if ( ! isStylesheet( name ) ) {
-				continue;
-			}
-			if ( await publishedOnWordPressOrg( 'plugin', name ) ) {
-				continue;
-			}
-			const folder = path.join( site.path, 'wp-content', 'plugins', name );
+			const folder = path.join( site.path, 'wp-content', 'plugins', check.name );
 			if ( await directoryExists( folder ) ) {
-				plugins.push( { directory: folder, name } );
+				plugins.push( { directory: folder, name: check.name } );
 			}
 		}
 
@@ -156,7 +171,8 @@ export async function shareSite( params: ShareSiteParams, sink?: Sink ): Promise
 			const scrubbedPath = path.join( directory, 'site-starter.zip' );
 
 			await runCli( [ 'export', exportPath, '--path', site.path, '--mode', 'full' ], {
-				timeoutMs: 10 * 60 * 1000
+				timeoutMs: 10 * 60 * 1000,
+				onProgress: reporter.onProgress
 			} );
 			await scrubStarterBackup( exportPath, scrubbedPath );
 			await fs.rm( exportPath, { force: true } );
@@ -181,7 +197,11 @@ export async function shareSite( params: ShareSiteParams, sink?: Sink ): Promise
 		reporter.finish( 'The package is ready to share.' );
 		return params.destination;
 	} catch ( error ) {
-		reporter.finish();
+		reporter.onProgress( {
+			action: null,
+			status: 'fail',
+			message: error instanceof Error ? error.message : 'The package could not be written.'
+		} );
 		throw error;
 	} finally {
 		await fs.rm( directory, { recursive: true, force: true } ).catch( () => undefined );

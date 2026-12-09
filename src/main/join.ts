@@ -16,18 +16,24 @@ import {
 	isPluginFile,
 	isStylesheet
 } from '@shared/join-schema';
+import {
+	buildPlan,
+	isWordPressVersion,
+	phpShortVersion,
+	pickPhpVersion,
+	pickWordPressVersion,
+	pluginDirectory
+} from '@shared/join-plan';
 import type {
 	JoinManifest,
 	JoinPackageFiles,
 	JoinPackageSummary,
-	JoinPlanItem,
 	JoinPreview,
 	JoinSiteParams,
 	JoinSiteResult,
 	OperationProgress,
 	SiteSource
 } from '@shared/types';
-import { CliError, runCli } from './cli';
 import {
 	closeJoinPackage,
 	openJoinPackage,
@@ -39,9 +45,8 @@ import {
 	normalizeLicenceKey
 } from './licence';
 import { createSite, findSite, validateSiteName } from './sites';
+import { pluginList, wp } from './wp-cli';
 
-const SUPPORTED_PHP = [ '8.5', '8.4', '8.3', '8.2' ];
-const WORDPRESS_VERSION = /^(latest|nightly|\d+\.\d+(\.\d+)?([.-][\w.-]+)?)$/;
 const SYNC_PLUGIN_DIR = 'staticscope-addon-sync';
 const CORE_PLUGIN_FILE = 'staticscope/staticscope.php';
 
@@ -49,132 +54,22 @@ type Sink = ( progress: OperationProgress ) => void;
 
 function step( siteId: string, sink?: Sink ) {
 	const id = randomUUID();
-	return ( message: string, done = false ) => {
+	const emit = ( status: OperationProgress[ 'status' ], message: string, done: boolean ) => {
 		sink?.( {
 			id,
 			siteId,
 			label: 'Joining the site',
 			message,
-			status: done ? 'success' : 'progress',
+			status,
 			done
 		} );
 	};
-}
 
-function pluginDirectory( file: string ): string {
-	return file.split( '/' )[ 0 ] ?? '';
-}
-
-function themeSourceLabel( source: JoinManifest[ 'theme' ][ 'source' ] ): JoinPlanItem[ 'status' ] {
-	if ( source?.type === 'wordpress.org' ) {
-		return 'install';
-	}
-	if ( source?.type === 'licensed' ) {
-		return 'key';
-	}
-	return 'manual';
-}
-
-function buildPlan( manifest: JoinManifest, files: JoinPackageFiles ): JoinPlanItem[] {
-	const plan: JoinPlanItem[] = [];
-	const bundledThemes = new Set( files.themes );
-	const bundledPlugins = new Set( files.plugins );
-
-	const themeVersion = manifest.theme.version ? ` ${ manifest.theme.version }` : '';
-	const themeBundled = bundledThemes.has( manifest.theme.stylesheet );
-	let themeDetail = 'Ask the team for the theme';
-
-	if ( themeBundled ) {
-		themeDetail = 'Bundled with the package';
-	} else if ( manifest.theme.source?.type === 'wordpress.org' ) {
-		themeDetail = `WordPress.org${ themeVersion }`;
-	} else if ( manifest.theme.source?.type === 'licensed' ) {
-		themeDetail = 'Comes with your StaticScope licence';
-	}
-
-	plan.push( {
-		kind: 'theme',
-		name: manifest.theme.name || manifest.theme.stylesheet,
-		detail: themeDetail,
-		status: themeBundled ? 'included' : themeSourceLabel( manifest.theme.source )
-	} );
-
-	const parent = manifest.theme.parent;
-	if ( parent ) {
-		const parentBundled = bundledThemes.has( parent.stylesheet );
-		plan.push( {
-			kind: 'theme',
-			name: parent.name || parent.stylesheet,
-			detail: parentBundled ? 'Bundled parent theme' : 'Needed by the child theme',
-			status: parentBundled ? 'included' : 'install'
-		} );
-	}
-
-	for ( const plugin of manifest.plugins ) {
-		const directory = pluginDirectory( plugin.file );
-		const bundled = bundledPlugins.has( directory );
-		const source = plugin.source;
-		let status: JoinPlanItem[ 'status' ] = 'manual';
-		let detail = 'No source in the package';
-
-		if ( bundled ) {
-			status = 'included';
-			detail = 'Bundled with the package';
-		} else if ( source?.type === 'licensed' ) {
-			status = 'key';
-			detail = 'Comes with your StaticScope licence';
-		} else if ( source?.type === 'wordpress.org' ) {
-			status = 'install';
-			detail = `WordPress.org${ plugin.version ? ` ${ plugin.version }` : '' }`;
-		} else if ( source?.type === 'url' ) {
-			status = 'manual';
-			detail = 'Not downloaded by siterun yet';
-		}
-
-		plan.push( {
-			kind: 'plugin',
-			name: plugin.name || directory,
-			detail,
-			status
-		} );
-	}
-
-	if ( files.starter ) {
-		plan.push( {
-			kind: 'starter',
-			name: 'Starter site',
-			detail: 'Users, menus and settings are imported once',
-			status: 'included'
-		} );
-	}
-
-	plan.push( {
-		kind: 'wordpress',
-		name: `WordPress ${ manifest.wordpress ?? 'latest' }`,
-		detail: 'Created at the team’s version when it is supported',
-		status: 'install'
-	} );
-
-	if ( manifest.php ) {
-		const supported = SUPPORTED_PHP.includes( manifest.php.split( '.' ).slice( 0, 2 ).join( '.' ) );
-		plan.push( {
-			kind: 'php',
-			name: `PHP ${ manifest.php }`,
-			detail: supported ? 'Bundled with siterun' : 'Uses the closest PHP siterun bundles',
-			status: supported ? 'install' : 'manual'
-		} );
-	}
-
-	if ( manifest.content?.repo ) {
-		plan.push( {
-			kind: 'content',
-			name: 'Content sync',
-			detail: `${ manifest.content.repo }${ manifest.content.branch ? ` (${ manifest.content.branch })` : '' }`,
-			status: 'install'
-		} );
-	}
-
-	return plan;
+	return {
+		update: ( message: string ) => emit( 'progress', message, false ),
+		done: ( message: string ) => emit( 'success', message, true ),
+		fail: ( message: string ) => emit( 'error', message, true )
+	};
 }
 
 export async function inspectJoinPackage( packagePath: string ): Promise< JoinPreview > {
@@ -185,57 +80,6 @@ export async function inspectJoinPackage( packagePath: string ): Promise< JoinPr
 		plan: buildPlan( summary.manifest, summary.files ),
 		needsToken: Boolean( summary.manifest.content?.repo )
 	};
-}
-
-function pickWordPressVersion( value: string | undefined ): string {
-	return value && WORDPRESS_VERSION.test( value ) ? value : 'latest';
-}
-
-function pickPhpVersion( value: string | undefined ): string {
-	const short = value?.split( '.' ).slice( 0, 2 ).join( '.' );
-	return short && SUPPORTED_PHP.includes( short ) ? short : '8.4';
-}
-
-async function wp( sitePath: string, args: string[], env?: Record< string, string > ): Promise< string > {
-	try {
-		return await runCli< string >( [ 'wp', '--path', sitePath, ...args ], {
-			timeoutMs: 5 * 60 * 1000,
-			textResult: true,
-			env
-		} );
-	} catch ( error ) {
-		if ( error instanceof CliError ) {
-			const message = ( error.stderr || error.message ).replace( /^Error:\s*/, '' ).trim();
-			throw new JoinDataError( message || 'WP-CLI could not finish that step.' );
-		}
-		throw error;
-	}
-}
-
-interface InstalledPlugin {
-	name: string;
-	status: string;
-}
-
-async function pluginList( sitePath: string ): Promise< InstalledPlugin[] > {
-	try {
-		const raw = await wp( sitePath, [ 'plugin', 'list', '--format=json' ] );
-		const parsed = JSON.parse( raw ) as unknown;
-		if ( ! Array.isArray( parsed ) ) {
-			return [];
-		}
-		return parsed
-			.filter( ( entry ): entry is InstalledPlugin => {
-				return (
-					typeof entry === 'object' &&
-					entry !== null &&
-					typeof ( entry as InstalledPlugin ).name === 'string'
-				);
-			} )
-			.map( ( entry ) => ( { name: entry.name, status: String( entry.status ?? '' ) } ) );
-	} catch {
-		return [];
-	}
 }
 
 async function installTheme(
@@ -250,7 +94,7 @@ async function installTheme(
 
 	const installFromWordPress = async ( stylesheet: string, version?: string ) => {
 		const args = [ 'theme', 'install', stylesheet, '--force' ];
-		if ( version && WORDPRESS_VERSION.test( version ) ) {
+		if ( version && isWordPressVersion( version ) ) {
 			args.push( `--version=${ version }` );
 		}
 		await wp( sitePath, args );
@@ -260,8 +104,14 @@ async function installTheme(
 	if ( parent ) {
 		const parentZip = paths.themes[ parent.stylesheet ];
 		if ( parentZip ) {
-			await installZip( parentZip );
-		} else {
+			try {
+				await installZip( parentZip );
+			} catch {
+				warnings.push(
+					`The parent theme ${ parent.name || parent.stylesheet } could not be installed from the package.`
+				);
+			}
+		} else if ( parent.source?.type === 'wordpress.org' ) {
 			try {
 				await installFromWordPress( parent.stylesheet, parent.version );
 			} catch {
@@ -272,19 +122,26 @@ async function installTheme(
 
 	const themeZip = paths.themes[ manifest.theme.stylesheet ];
 	if ( themeZip ) {
-		await installZip( themeZip );
+		try {
+			await installZip( themeZip );
+		} catch {
+			warnings.push(
+				`The theme ${ manifest.theme.name || manifest.theme.stylesheet } could not be installed from the package. Ask the team for a new copy.`
+			);
+			return;
+		}
 	} else if ( manifest.theme.source?.type === 'wordpress.org' ) {
 		try {
 			await installFromWordPress( manifest.theme.stylesheet, manifest.theme.version );
 		} catch {
 			warnings.push(
-				`The theme ${ manifest.theme.name || manifest.theme.stylesheet } has no source in the package. Ask the team for it.`
+				`The theme ${ manifest.theme.name || manifest.theme.stylesheet } is not in the package. Ask the team for it.`
 			);
 			return;
 		}
 	} else {
 		warnings.push(
-			`The theme ${ manifest.theme.name || manifest.theme.stylesheet } has no source in the package. Ask the team for it.`
+			`The theme ${ manifest.theme.name || manifest.theme.stylesheet } is not in the package. Ask the team for it.`
 		);
 		return;
 	}
@@ -361,7 +218,7 @@ async function installPlugins(
 
 			if ( plugin.source?.type === 'wordpress.org' ) {
 				const args = [ 'plugin', 'install', plugin.source.slug, '--force' ];
-				if ( plugin.source.version && WORDPRESS_VERSION.test( plugin.source.version ) ) {
+				if ( plugin.source.version && isWordPressVersion( plugin.source.version ) ) {
 					args.push( `--version=${ plugin.source.version }` );
 				}
 				try {
@@ -375,7 +232,7 @@ async function installPlugins(
 
 			if ( ! bundled.has( directory ) ) {
 				warnings.push(
-					`${ plugin.name || directory } has no source in the package. Ask the team for it.`
+					`${ plugin.name || directory } has no usable copy in the package. Ask the team for it.`
 				);
 			}
 		}
@@ -441,18 +298,27 @@ async function connectSync(
 	}
 
 	// The token goes through the environment, not the argument list.
-	await wp(
-		sitePath,
-		[
-			'staticscope',
-			'sync',
-			'connect',
-			`--url=${ repo }`,
-			`--branch=${ manifest.content?.branch || 'main' }`,
-			'--auto'
-		],
-		{ STATICSCOPE_SYNC_TOKEN: token }
-	);
+	try {
+		await wp(
+			sitePath,
+			[
+				'staticscope',
+				'sync',
+				'connect',
+				`--url=${ repo }`,
+				`--branch=${ manifest.content?.branch || 'main' }`,
+				'--auto'
+			],
+			{ STATICSCOPE_SYNC_TOKEN: token }
+		);
+	} catch ( error ) {
+		warnings.push(
+			`Content sync could not connect: ${
+				error instanceof Error ? error.message : 'the repository refused the token.'
+			} Check the token in StaticScope → Sync.`
+		);
+		return { connected: false, synced: false };
+	}
 
 	try {
 		await wp( sitePath, [ 'staticscope', 'sync', 'now' ] );
@@ -464,6 +330,22 @@ async function connectSync(
 			}`
 		);
 		return { connected: true, synced: false };
+	}
+}
+
+async function assertFolderIsFree( target: string ): Promise< void > {
+	try {
+		const stat = await fs.stat( target );
+		if ( ! stat.isDirectory() || ( await fs.readdir( target ) ).length > 0 ) {
+			throw new JoinDataError(
+				'A folder already exists at that location. Choose a different site name, or move the old folder away first.'
+			);
+		}
+	} catch ( error ) {
+		if ( error instanceof JoinDataError ) {
+			throw error;
+		}
+		// Nothing at the path: the site can be created there.
 	}
 }
 
@@ -490,6 +372,8 @@ export async function joinSite( params: JoinSiteParams, sink?: Sink ): Promise< 
 			// A zip that is gone is skipped; the join report names what is missing.
 		}
 	}
+
+	await assertFolderIsFree( params.path );
 
 	// Fail on a bad key before a site exists, rather than after.
 	const products = licenceKey ? await fetchLicenceProducts( licenceKey, '' ) : {};
@@ -531,63 +415,75 @@ export async function joinSite( params: JoinSiteParams, sink?: Sink ): Promise< 
 
 		const report = step( site.id, sink );
 
-		if ( manifest.php && pickPhpVersion( manifest.php ) !== manifest.php.split( '.' ).slice( 0, 2 ).join( '.' ) ) {
-			warnings.push(
-				`The team uses PHP ${ manifest.php }; this site uses ${ pickPhpVersion( manifest.php ) } because that is what siterun bundles.`
+		try {
+			if ( manifest.php && pickPhpVersion( manifest.php ) !== phpShortVersion( manifest.php ) ) {
+				warnings.push(
+					`The team uses PHP ${ manifest.php }; this site uses ${ pickPhpVersion( manifest.php ) } because that is what siterun bundles.`
+				);
+			}
+
+			report.update( 'Installing the theme' );
+			await installTheme( site.path, manifest, pkg.paths, warnings );
+
+			report.update( 'Installing plugins' );
+			await installPlugins(
+				site.path,
+				manifest,
+				pkg.files,
+				pkg.paths,
+				products,
+				licenceKey,
+				productZips,
+				warnings
+			);
+
+			const installed = new Set( ( await pluginList( site.path ) ).map( ( plugin ) => plugin.name ) );
+			const coreInstalled = installed.has( 'staticscope' );
+
+			if ( licenceKey && coreInstalled ) {
+				try {
+					await storeLicenceKey( site.path, licenceKey );
+				} catch {
+					warnings.push( 'The StaticScope key was not saved, so updates will need it again.' );
+				}
+			} else if ( licenceKey && ! coreInstalled ) {
+				warnings.push( 'The StaticScope key was not saved because StaticScope is not installed.' );
+			} else if (
+				! coreInstalled &&
+				manifest.plugins.some( ( plugin ) => plugin.file === CORE_PLUGIN_FILE )
+			) {
+				warnings.push( 'StaticScope is not installed. Join again with your key, or add the plugin zips.' );
+			}
+
+			if ( manifest.permalinks ) {
+				try {
+					await wp( site.path, [ 'rewrite', 'structure', manifest.permalinks, '--hard' ] );
+				} catch {
+					warnings.push( 'The permalink structure could not be applied.' );
+				}
+			}
+
+			report.update( 'Connecting content sync' );
+			const sync = await connectSync( site.path, manifest, params.gitToken ?? '', warnings );
+
+			report.done( 'The site is ready' );
+
+			return {
+				site: await findSite( site.id ),
+				warnings: [ ...new Set( warnings ) ].slice( 0, 12 ),
+				content: Boolean( manifest.content?.repo ),
+				staticscope: coreInstalled,
+				sync: installed.has( SYNC_PLUGIN_DIR ),
+				connected: sync.connected,
+				synced: sync.synced
+			};
+		} catch ( error ) {
+			const message = error instanceof Error ? error.message : String( error );
+			report.fail( message );
+			throw new JoinDataError(
+				`${ site.name } was created, but the rest of the setup stopped: ${ message } You can open it from the list, or change the name and try again.`
 			);
 		}
-
-		const siteId = site.id;
-
-		report( 'Installing the theme' );
-		await installTheme( site.path, manifest, pkg.paths, warnings );
-
-		report( 'Installing plugins' );
-		await installPlugins(
-			site.path,
-			manifest,
-			pkg.files,
-			pkg.paths,
-			products,
-			licenceKey,
-			productZips,
-			warnings
-		);
-
-		const installed = new Set( ( await pluginList( site.path ) ).map( ( plugin ) => plugin.name ) );
-		const coreInstalled = installed.has( 'staticscope' );
-
-		if ( licenceKey && coreInstalled ) {
-			try {
-				await storeLicenceKey( site.path, licenceKey );
-			} catch {
-				warnings.push( 'The StaticScope key was not saved, so updates will need it again.' );
-			}
-		} else if ( licenceKey && ! coreInstalled ) {
-			warnings.push( 'The StaticScope key was not saved because StaticScope is not installed.' );
-		} else if ( ! coreInstalled && manifest.plugins.some( ( plugin ) => plugin.file === CORE_PLUGIN_FILE ) ) {
-			warnings.push( 'StaticScope is not installed. Join again with your key, or add the plugin zips.' );
-		}
-
-		if ( manifest.permalinks ) {
-			try {
-				await wp( site.path, [ 'rewrite', 'structure', manifest.permalinks, '--hard' ] );
-			} catch {
-				warnings.push( 'The permalink structure could not be applied.' );
-			}
-		}
-
-		report( 'Connecting content sync' );
-		const sync = await connectSync( site.path, manifest, params.gitToken ?? '', warnings );
-
-		report( 'The site is ready', true );
-
-		return {
-			site: await findSite( siteId ),
-			warnings: [ ...new Set( warnings ) ].slice( 0, 12 ),
-			connected: sync.connected,
-			synced: sync.synced
-		};
 	} finally {
 		await closeJoinPackage( pkg );
 	}

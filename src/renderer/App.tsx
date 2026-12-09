@@ -225,35 +225,16 @@ export function App() {
 		} );
 	};
 
-	const join = ( params: JoinSiteParams ) => {
-		void attempt( async () => {
+	const join = async ( params: JoinSiteParams ) => {
+		try {
 			const result = await window.siterun.joinSite( params );
-			await refresh();
 			setPendingSiteId( result.site.id );
 			void update( { lastSiteId: result.site.id } ).catch( () => undefined );
-			setDialog( null );
-
-			if ( result.warnings.length > 0 ) {
-				toast(
-					sprintf(
-						/* translators: 1: site name, 2: what still needs doing. */
-						__( '%1$s is ready. %2$s', 'siterun' ),
-						result.site.name,
-						result.warnings.join( ' ' )
-					),
-					'warning'
-				);
-			} else {
-				toast(
-					sprintf(
-						/* translators: %s: site name. */
-						__( '%s is ready and connected.', 'siterun' ),
-						result.site.name
-					),
-					'success'
-				);
-			}
-		} );
+			return result;
+		} finally {
+			// A join can create the site and then stop, so read the list again.
+			await refresh();
+		}
 	};
 
 	const share = ( site: Site, includeStarter: boolean ) => {
@@ -471,6 +452,10 @@ export function App() {
 				onSettings={ () => setDialog( { kind: 'site-settings', siteId: selected.id } ) }
 				onExport={ () => setDialog( { kind: 'export', siteId: selected.id } ) }
 				onShare={ () => setDialog( { kind: 'share', siteId: selected.id } ) }
+				onOpenStaticScope={ () =>
+					void attempt( () => window.siterun.openStaticScope( selected.id ) )
+				}
+				onOpenAdmin={ () => openInBrowser( selected, 'admin' ) }
 				onRestore={ () => setDialog( { kind: 'restore', siteId: selected.id } ) }
 				onWpCli={ () => setDialog( { kind: 'wp-cli', siteId: selected.id } ) }
 				onDelete={ () => setDialog( { kind: 'delete', siteId: selected.id } ) }
@@ -506,6 +491,7 @@ export function App() {
 						version={ info?.version ?? '' }
 						onSelect={ select }
 						onCreate={ () => setDialog( { kind: 'create', source: 'blank' } ) }
+						onJoin={ () => setDialog( { kind: 'join' } ) }
 						onOpenSettings={ () => setDialog( { kind: 'preferences' } ) }
 					/>
 				) : null }
@@ -583,6 +569,14 @@ export function App() {
 					existingPaths={ sites.map( ( site ) => site.path ) }
 					onInspect={ ( packagePath ) => window.siterun.inspectJoinPackage( packagePath ) }
 					onJoin={ join }
+					onOpenSite={ ( site ) => {
+						setDialog( null );
+						openPreview( site, 'site' );
+					} }
+					onOpenStaticScope={ ( siteId ) => {
+						setDialog( null );
+						void attempt( () => window.siterun.openStaticScope( siteId ) );
+					} }
 					onClose={ () => setDialog( null ) }
 					onPickPackage={ () => window.siterun.chooseJoinPackage() }
 					onPickProductZips={ () => window.siterun.chooseProductZips() }
@@ -669,6 +663,18 @@ export function App() {
 							const site = dialogSite( dialog.siteId );
 							if ( site ) {
 								share( site, includeStarter );
+							}
+						} }
+						onCheck={ () => window.siterun.staticscopeStatus( dialog.siteId ) }
+						onFix={ ( target ) => {
+							const site = dialogSite( dialog.siteId );
+							if ( ! site ) {
+								return;
+							}
+							if ( target === 'sync' ) {
+								void attempt( () => window.siterun.openStaticScope( site.id ) );
+							} else {
+								openInBrowser( site, 'admin' );
 							}
 						} }
 						onClose={ () => setDialog( null ) }
