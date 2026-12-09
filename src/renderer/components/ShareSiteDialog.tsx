@@ -76,6 +76,14 @@ export function ShareSiteDialog( { site, open, busy, onShare, onClose }: Props )
 							onCheckedChange={ setIncludeStarter }
 						/>
 
+						{ includeStarter ? (
+							<Text variant="body-sm" className="muted">
+								{ __(
+									'The starter still holds the site’s users and content. Send the package only to people who should have them.', 'siterun'
+								) }
+							</Text>
+						) : null }
+
 						{ ! includeStarter ? (
 							<Notice.Root intent="info">
 								<Notice.Description>
