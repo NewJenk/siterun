@@ -542,17 +542,35 @@ export function JoinSiteDialog( {
 										</Stack>
 									) : null }
 
-									{ needsToken ? (
+									{ preview.files.access && ! needsToken ? (
+										<Text variant="body-sm" className="muted">
+											{ __(
+												'Content access is included in this package, so there is nothing to paste.', 'siterun'
+											) }
+										</Text>
+									) : null }
+
+									{ preview.manifest.content?.repo ? (
 										<InputControl
-											label={ __( 'Content repository token', 'siterun' ) }
+											label={
+												needsToken
+													? __( 'Content repository token', 'siterun' )
+													: __( 'Use a different access token', 'siterun' )
+											}
 											type="password"
 											value={ form.gitToken }
 											disabled={ blocked }
 											autoComplete="off"
 											onChange={ ( event ) => update( 'gitToken', event.currentTarget.value ) }
-											description={ __(
-												'Your teammate can send this separately. It is stored by StaticScope on this computer, never in the package.', 'siterun'
-											) }
+											description={
+												needsToken
+													? __(
+															'Your teammate can send this separately. It is stored by StaticScope on this computer, never in the package.', 'siterun'
+													  )
+													: __(
+															'The package includes access. Leave this blank unless the included token has stopped working.', 'siterun'
+													  )
+											}
 										/>
 									) : null }
 

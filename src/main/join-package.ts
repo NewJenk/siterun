@@ -14,7 +14,13 @@ import { Transform, type Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { ZipArchive, type Archiver } from 'archiver';
 import yauzl from 'yauzl';
-import { JoinDataError, isStylesheet, parseManifest } from '../shared/join-schema.ts';
+import {
+	JoinDataError,
+	isStylesheet,
+	parseJoinAccess,
+	parseManifest,
+	type JoinAccess
+} from '../shared/join-schema.ts';
 import type {
 	JoinManifest,
 	JoinPackageFiles,
@@ -23,10 +29,12 @@ import type {
 import { scrubSqlDump } from './sql-scrub.ts';
 
 const MANIFEST_NAME = 'staticscope.json';
+const ACCESS_NAME = 'access.json';
 const STARTER_NAME = 'site-starter.zip';
 
 const MAX_PACKAGE_BYTES = 8 * 1024 ** 3;
 const MAX_MANIFEST_BYTES = 256 * 1024;
+const MAX_ACCESS_BYTES = 16 * 1024;
 const MAX_ENTRY_BYTES = 4 * 1024 ** 3;
 const MAX_TOTAL_BYTES = 8 * 1024 ** 3;
 const MAX_ENTRIES = 512;
@@ -37,7 +45,7 @@ const COMPRESSION_RATIO = 500;
 const THEME_NAME = /^themes\/([a-z0-9][a-z0-9._-]*)\.zip$/i;
 const PLUGIN_NAME = /^plugins\/([a-z0-9][a-z0-9._-]*)\.zip$/i;
 
-type EntryKind = 'manifest' | 'starter' | 'theme' | 'plugin';
+type EntryKind = 'manifest' | 'access' | 'starter' | 'theme' | 'plugin';
 
 interface Part {
 	entry: yauzl.Entry;
@@ -48,10 +56,13 @@ interface Part {
 
 export interface OpenJoinPackage {
 	manifest: JoinManifest;
+	/** The repository token, when the invitation carried one. */
+	access: JoinAccess | null;
 	files: JoinPackageFiles;
 	/** Extracted files, by canonical name. */
 	paths: {
 		starter: string | null;
+		access: string | null;
 		themes: Record< string, string >;
 		plugins: Record< string, string >;
 	};
@@ -108,6 +119,16 @@ function readEntries( zip: yauzl.ZipFile, limit = MAX_ENTRIES ): Promise< yauzl.
 	} );
 }
 
+function entryLimit( kind: EntryKind ): number {
+	if ( kind === 'manifest' ) {
+		return MAX_MANIFEST_BYTES;
+	}
+	if ( kind === 'access' ) {
+		return MAX_ACCESS_BYTES;
+	}
+	return MAX_ENTRY_BYTES;
+}
+
 function entryMode( entry: yauzl.Entry ): number {
 	// The unix mode lives in the high half of the external attributes.
 	// eslint-disable-next-line no-bitwise
@@ -133,6 +154,9 @@ function classify( entry: yauzl.Entry ): Part | null {
 
 	if ( name === MANIFEST_NAME ) {
 		return { entry, kind: 'manifest', key: '' };
+	}
+	if ( name === ACCESS_NAME ) {
+		return { entry, kind: 'access', key: '' };
 	}
 	if ( name === STARTER_NAME ) {
 		return { entry, kind: 'starter', key: '' };
@@ -260,7 +284,7 @@ async function scanPackage( filePath: string ): Promise< ScannedPackage > {
 				throw new JoinDataError( 'That package contains an encrypted file or a link, so it was not opened.' );
 			}
 
-			const limit = part.kind === 'manifest' ? MAX_MANIFEST_BYTES : MAX_ENTRY_BYTES;
+			const limit = entryLimit( part.kind );
 			if ( entry.uncompressedSize > limit ) {
 				throw new JoinDataError( 'A file inside that package is too large.' );
 			}
@@ -334,6 +358,7 @@ export async function readJoinPackageManifest( filePath: string ): Promise< Join
 		const manifest = await readManifest( zip, manifestEntry, directory );
 		const files: JoinPackageFiles = {
 			starter: parts.some( ( part ) => part.kind === 'starter' ),
+			access: parts.some( ( part ) => part.kind === 'access' ),
 			themes: parts.filter( ( part ) => part.kind === 'theme' ).map( ( part ) => part.key ),
 			plugins: parts.filter( ( part ) => part.kind === 'plugin' ).map( ( part ) => part.key )
 		};
@@ -358,6 +383,7 @@ export async function openJoinPackage( filePath: string ): Promise< OpenJoinPack
 
 		const paths: OpenJoinPackage[ 'paths' ] = {
 			starter: null,
+			access: null,
 			themes: {},
 			plugins: {}
 		};
@@ -369,14 +395,16 @@ export async function openJoinPackage( filePath: string ): Promise< OpenJoinPack
 			const name = partFileName( part );
 			const destination = path.join( directory, name );
 
-			await writeEntry( zip, part.entry, destination, MAX_ENTRY_BYTES );
+			await writeEntry( zip, part.entry, destination, part.kind === 'access' ? MAX_ACCESS_BYTES : MAX_ENTRY_BYTES );
 
 			if ( part.kind === 'starter' ) {
 				paths.starter = destination;
 			} else if ( part.kind === 'theme' ) {
 				paths.themes[ part.key ] = destination;
-			} else {
+			} else if ( part.kind === 'plugin' ) {
 				paths.plugins[ part.key ] = destination;
+			} else if ( part.kind === 'access' ) {
+				paths.access = destination;
 			}
 		}
 
@@ -388,11 +416,24 @@ export async function openJoinPackage( filePath: string ): Promise< OpenJoinPack
 		const manifest = await readManifest( zip, manifestEntry, directory );
 		const files: JoinPackageFiles = {
 			starter: paths.starter !== null,
+			access: paths.access !== null,
 			themes: Object.keys( paths.themes ),
 			plugins: Object.keys( paths.plugins )
 		};
+		let access: JoinAccess | null = null;
 
-		return { manifest, files, paths, directory, totalBytes };
+		if ( paths.access ) {
+			try {
+				access = parseJoinAccess( JSON.parse( await fs.readFile( paths.access, 'utf8' ) ) );
+			} catch ( error ) {
+				if ( error instanceof JoinDataError ) {
+					throw error;
+				}
+				throw new JoinDataError( "This package's access.json is not readable." );
+			}
+		}
+
+		return { manifest, access, files, paths, directory, totalBytes };
 	} catch ( error ) {
 		await fs.rm( directory, { recursive: true, force: true } ).catch( () => undefined );
 		throw error;
@@ -442,6 +483,8 @@ export interface PackageParts {
 	themes: Array< { stylesheet: string; directory: string } >;
 	plugins: Array< { directory: string; name: string } >;
 	starterPath: string | null;
+	/** access.json, when an invitation carries the repository token. */
+	accessPath?: string | null;
 	/** Where the nested zips are built. Removed by the caller. */
 	workDirectory: string;
 	destination: string;
@@ -544,6 +587,9 @@ export async function writeJoinPackage( parts: PackageParts ): Promise< void > {
 
 		void ( async () => {
 			archive.append( parts.manifestJson, { name: MANIFEST_NAME } );
+			if ( parts.accessPath ) {
+				archive.append( createReadStream( parts.accessPath ), { name: ACCESS_NAME } );
+			}
 			for ( const entry of nested ) {
 				archive.append( createReadStream( entry.file ), { name: entry.name, store: true } );
 			}

@@ -19,7 +19,7 @@ const MANIFEST = {
 	content: { repo: 'https://github.com/acme/site-content.git', branch: 'main' }
 };
 
-async function makePackage(): Promise< string > {
+async function makePackage( withAccess = false ): Promise< string > {
 	const directory = await fs.mkdtemp( path.join( tmpdir(), 'siterun-test-' ) );
 	const theme = path.join( directory, 'theme' );
 	const plugin = path.join( directory, 'plugin' );
@@ -30,11 +30,18 @@ async function makePackage(): Promise< string > {
 	await fs.writeFile( path.join( plugin, 'probe-plugin.php' ), '<?php /* Plugin Name: Probe */' );
 
 	const destination = path.join( directory, 'acme.staticscope' );
+	const access = path.join( directory, 'access.json' );
+
+	if ( withAccess ) {
+		await fs.writeFile( access, JSON.stringify( { token: 'ghp_test', username: 'x-access-token' } ) );
+	}
+
 	await writeJoinPackage( {
 		manifestJson: JSON.stringify( MANIFEST ),
 		themes: [ { stylesheet: 'probe-theme', directory: theme } ],
 		plugins: [ { directory: plugin, name: 'probe-plugin' } ],
 		starterPath: null,
+		accessPath: withAccess ? access : null,
 		workDirectory: directory,
 		destination
 	} );
@@ -70,6 +77,7 @@ test( 'a written package describes what it carries without unpacking it', async 
 	assert.deepEqual( summary.files.themes, [ 'probe-theme' ] );
 	assert.deepEqual( summary.files.plugins, [ 'probe-plugin' ] );
 	assert.equal( summary.files.starter, false );
+	assert.equal( summary.files.access, false );
 } );
 
 test( 'opening a package extracts the nested zips a site needs', async () => {
@@ -88,6 +96,30 @@ test( 'opening a package extracts the nested zips a site needs', async () => {
 	} finally {
 		await fs.rm( pkg.directory, { recursive: true, force: true } );
 	}
+} );
+
+test( 'an invitation that carries access gives the token to the join', async () => {
+	const file = await makePackage( true );
+	const summary = await readJoinPackageManifest( file );
+	assert.equal( summary.files.access, true );
+
+	const pkg = await openJoinPackage( file );
+
+	try {
+		assert.deepEqual( pkg.access, { token: 'ghp_test', username: 'x-access-token' } );
+		assert.equal( pkg.files.access, true );
+	} finally {
+		await fs.rm( pkg.directory, { recursive: true, force: true } );
+	}
+} );
+
+test( 'a malformed access file is refused', async () => {
+	const file = await makeZip( {
+		'staticscope.json': JSON.stringify( MANIFEST ),
+		'access.json': '{}'
+	} );
+
+	await assert.rejects( () => openJoinPackage( file ), JoinDataError );
 } );
 
 test( 'a package with a file it did not expect is refused', async () => {

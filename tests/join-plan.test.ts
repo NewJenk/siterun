@@ -25,14 +25,14 @@ function manifest( overrides: Partial< JoinManifest > = {} ): JoinManifest {
 }
 
 test( 'a bundled theme and plugin are already in the package', () => {
-	const plan = buildPlan( manifest(), { starter: false, themes: [ 'acme-theme' ], plugins: [ 'acme-blocks' ] } );
+	const plan = buildPlan( manifest(), { starter: false, access: false, themes: [ 'acme-theme' ], plugins: [ 'acme-blocks' ] } );
 
 	assert.equal( plan[ 0 ]?.status, 'included' );
 	assert.match( plan[ 0 ]?.detail ?? '', /Bundled/ );
 } );
 
 test( 'a theme from WordPress.org is downloaded', () => {
-	const plan = buildPlan( manifest(), { starter: false, themes: [], plugins: [] } );
+	const plan = buildPlan( manifest(), { starter: false, access: false, themes: [], plugins: [] } );
 	assert.equal( plan[ 0 ]?.status, 'install' );
 	assert.match( plan[ 0 ]?.detail ?? '', /WordPress\.org 1\.4\.2/ );
 } );
@@ -58,7 +58,7 @@ test( 'a licensed plugin asks for the key, and a manual one asks for a file', ()
 				}
 			]
 		} ),
-		{ starter: false, themes: [ 'acme-theme' ], plugins: [] }
+		{ starter: false, access: false, themes: [ 'acme-theme' ], plugins: [] }
 	);
 
 	const plugins = plan.filter( ( item ) => item.kind === 'plugin' );
@@ -77,17 +77,41 @@ test( 'a parent theme that is not bundled is not promised to download', () => {
 				parent: { stylesheet: 'acme-parent' }
 			}
 		} ),
-		{ starter: false, themes: [], plugins: [] }
+		{ starter: false, access: false, themes: [], plugins: [] }
 	);
 
 	assert.equal( plan[ 1 ]?.status, 'manual' );
 	assert.match( plan[ 1 ]?.detail ?? '', /Ask the team/ );
 } );
 
+test( 'the content plan says whether access is included', () => {
+	const manifestWithContent = manifest( {
+		content: { repo: 'https://github.com/acme/content.git', branch: 'main' }
+	} );
+	const withAccess = buildPlan( manifestWithContent, {
+		starter: false,
+		access: true,
+		themes: [ 'acme-theme' ],
+		plugins: []
+	} );
+	const withoutAccess = buildPlan( manifestWithContent, {
+		starter: false,
+		access: false,
+		themes: [ 'acme-theme' ],
+		plugins: []
+	} );
+
+	const included = withAccess.find( ( item ) => item.kind === 'content' );
+	const separate = withoutAccess.find( ( item ) => item.kind === 'content' );
+
+	assert.match( included?.detail ?? '', /access included/ );
+	assert.match( separate?.detail ?? '', /access token needed/ );
+} );
+
 test( 'the starter and content sync appear when the package carries them', () => {
 	const plan = buildPlan(
 		manifest( { content: { repo: 'https://github.com/acme/content.git', branch: 'main' } } ),
-		{ starter: true, themes: [ 'acme-theme' ], plugins: [] }
+		{ starter: true, access: false, themes: [ 'acme-theme' ], plugins: [] }
 	);
 
 	assert.ok( plan.some( ( item ) => item.kind === 'starter' && item.status === 'included' ) );

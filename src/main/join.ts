@@ -78,7 +78,7 @@ export async function inspectJoinPackage( packagePath: string ): Promise< JoinPr
 	return {
 		...summary,
 		plan: buildPlan( summary.manifest, summary.files ),
-		needsToken: Boolean( summary.manifest.content?.repo )
+		needsToken: Boolean( summary.manifest.content?.repo ) && ! summary.files.access
 	};
 }
 
@@ -268,6 +268,7 @@ async function connectSync(
 	sitePath: string,
 	manifest: JoinManifest,
 	token: string,
+	username: string,
 	warnings: string[]
 ): Promise< { connected: boolean; synced: boolean } > {
 	const repo = manifest.content?.repo;
@@ -299,18 +300,20 @@ async function connectSync(
 
 	// The token goes through the environment, not the argument list.
 	try {
-		await wp(
-			sitePath,
-			[
-				'staticscope',
-				'sync',
-				'connect',
-				`--url=${ repo }`,
-				`--branch=${ manifest.content?.branch || 'main' }`,
-				'--auto'
-			],
-			{ STATICSCOPE_SYNC_TOKEN: token }
-		);
+		const args = [
+			'staticscope',
+			'sync',
+			'connect',
+			`--url=${ repo }`,
+			`--branch=${ manifest.content?.branch || 'main' }`,
+			'--auto'
+		];
+
+		if ( username !== '' ) {
+			args.push( `--username=${ username }` );
+		}
+
+		await wp( sitePath, args, { STATICSCOPE_SYNC_TOKEN: token } );
 	} catch ( error ) {
 		warnings.push(
 			`Content sync could not connect: ${
@@ -464,7 +467,14 @@ export async function joinSite( params: JoinSiteParams, sink?: Sink ): Promise< 
 			}
 
 			report.update( 'Connecting content sync' );
-			const sync = await connectSync( site.path, manifest, params.gitToken ?? '', warnings );
+			const token = params.gitToken?.trim() || pkg.access?.token || '';
+			const sync = await connectSync(
+				site.path,
+				manifest,
+				token,
+				pkg.access?.username ?? '',
+				warnings
+			);
 
 			report.done( 'The site is ready' );
 

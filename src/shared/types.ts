@@ -265,6 +265,8 @@ export interface JoinManifest {
 	content?: {
 		repo?: string;
 		branch?: string;
+		/** Whether the package carries the repository token. */
+		access?: 'included' | 'separate';
 	};
 	starter?: null | {
 		url?: string;
@@ -275,6 +277,8 @@ export interface JoinManifest {
 /** What a `.staticscope` file actually carries, as opposed to what it names. */
 export interface JoinPackageFiles {
 	starter: boolean;
+	/** Whether access.json, with the repository token, is in the package. */
+	access: boolean;
 	/** Stylesheets bundled in the package, the parent theme included. */
 	themes: string[];
 	/** Plugin directories bundled in the package. */
@@ -300,7 +304,7 @@ export interface JoinPlanItem {
 
 export interface JoinPreview extends JoinPackageSummary {
 	plan: JoinPlanItem[];
-	/** Set when the package names a repository but no token can be supplied. */
+	/** Set when the package names a repository but access is not included. */
 	needsToken: boolean;
 }
 

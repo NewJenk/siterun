@@ -129,7 +129,9 @@ export function buildPlan( manifest: JoinManifest, files: JoinPackageFiles ): Jo
 		plan.push( {
 			kind: 'content',
 			name: 'Content sync',
-			detail: `${ manifest.content.repo }${ manifest.content.branch ? ` (${ manifest.content.branch })` : '' }`,
+			detail: `${ manifest.content.repo }${
+				manifest.content.branch ? ` (${ manifest.content.branch })` : ''
+			} · ${ files.access ? 'access included' : 'access token needed' }`,
 			status: 'install'
 		} );
 	}

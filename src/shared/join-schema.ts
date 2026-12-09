@@ -130,7 +130,8 @@ export const joinManifestSchema = z.object( {
 			branch: z.preprocess(
 				( value ) => ( value === '' ? undefined : value ),
 				z.string().regex( BRANCH ).optional()
-			)
+			),
+			access: z.enum( [ 'included', 'separate' ] ).optional()
 		} )
 		.nullish(),
 	starter: z
@@ -145,6 +146,14 @@ export const joinManifestSchema = z.object( {
 		] )
 		.nullish()
 } );
+
+/** The token file inside an invitation. Kept out of the manifest. */
+export const accessFileSchema = z.object( {
+	token: z.string().min( 1 ).max( 4096 ),
+	username: z.string().max( 200 ).optional()
+} );
+
+export type JoinAccess = z.infer< typeof accessFileSchema >;
 
 /** A licence server response: plugin file => current version and download. */
 export const licenceProductsSchema = z.record(
@@ -200,6 +209,18 @@ export function parseLicenceProducts( value: unknown ): LicenceProducts {
 	}
 
 	return products;
+}
+
+/**
+ * Read access.json, or throw the sentence shown when it is malformed.
+ * @param value
+ */
+export function parseJoinAccess( value: unknown ): JoinAccess {
+	const parsed = accessFileSchema.safeParse( value );
+	if ( ! parsed.success ) {
+		throw new JoinDataError( "This package's access.json is not valid." );
+	}
+	return parsed.data;
 }
 
 export function isPluginFile( value: string ): boolean {

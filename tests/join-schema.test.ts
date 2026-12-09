@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
 	JoinDataError,
 	isHttpsUrl,
+	parseJoinAccess,
 	parseLicenceProducts,
 	parseManifest
 } from '../src/shared/join-schema.ts';
@@ -72,6 +73,30 @@ test( 'rejects a content repository that is not https', () => {
 		() => parseManifest( manifest( { content: { repo: 'http://example.com/x.git' } } ) ),
 		JoinDataError
 	);
+} );
+
+test( 'the content access choice is part of the manifest', () => {
+	const included = parseManifest(
+		manifest( { content: { repo: 'https://github.com/acme/x.git', access: 'included' } } )
+	);
+	assert.equal( included.content?.access, 'included' );
+
+	assert.throws(
+		() =>
+			parseManifest(
+				manifest( { content: { repo: 'https://github.com/acme/x.git', access: 'shared' } } )
+			),
+		JoinDataError
+	);
+} );
+
+test( 'access.json needs a token and accepts a username', () => {
+	assert.deepEqual( parseJoinAccess( { token: 'ghp_test', username: 'x-access-token' } ), {
+		token: 'ghp_test',
+		username: 'x-access-token'
+	} );
+	assert.throws( () => parseJoinAccess( {} ), JoinDataError );
+	assert.throws( () => parseJoinAccess( { token: '' } ), JoinDataError );
 } );
 
 test( 'an unknown source falls back to no source rather than failing', () => {
