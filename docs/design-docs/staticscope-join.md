@@ -249,30 +249,48 @@ A package contains:
 
 ```text
 staticscope.json           the join manifest
+access.json                the repository token, optional
 themes/<stylesheet>.zip    the theme and its parent, when wordpress.org does not publish them
 plugins/<directory>.zip    each custom plugin, when wordpress.org does not publish it
-site-starter.zip           a full-site backup, optional
+site-starter.zip           a full-site backup, optional and siterun-only
 ```
 
 Theme and plugin names come from the manifest and are checked against a slug
 pattern before they become file names. A package with anything else in it is
 refused rather than unpacked.
 
-The source person clicks **Share this site** in siterun. The app builds the
-manifest and the package, and the team shares it through whatever they already
-use, such as Slack, Dropbox or a private URL. The collaborator drops the file
-into **Join a StaticScope site**. No Git, zip naming or plugin knowledge is
-needed at that end.
+The source person clicks **Invite a teammate** in StaticScope → Sync, where the
+connection already lives. The plugin builds the manifest and the package, and
+the team shares it through whatever they already use, such as Slack, Dropbox or
+a private URL. siterun is not needed on the source computer. The invite panel
+appears as the next step after a connection is saved, so nobody is left
+wondering what sync is for.
 
-The starter backup is a one-time seed for settings, menus, widgets and users.
+The invitation has a **content access** choice:
+
+- **Include access in this file**: the token travels in `access.json`, so the
+  collaborator has one file and nothing to paste. The panel warns that anyone
+  with the file can edit the repository.
+- **Send the access token separately**: the file has no token, and the join
+  asks for it. The panel can copy the token to send in the same message.
+
+The manifest records `content.access` as `included` or `separate`, and the join
+uses the file presence as the truth.
+
+siterun keeps **Share this site** for one thing the plugin cannot make: a
+starter backup. That is a one-time seed for settings, menus, widgets and users,
+and it only makes sense when the other side also uses siterun. A starter from a
+SQLite site cannot be imported into Local, MAMP or MySQL, so the invite never
+pretends otherwise.
 The app removes every `staticscope_` option from the backup's SQL dump before
 the file is written, so the licence key and the sync token cannot travel. The
 joined site writes its own sync settings and, when a key was supplied, its own
 licence key. Content is not imported again after the first sync.
 
-If the team does not want to share a database backup, use the code-only
-package and let the join flow create a fresh WordPress. The starter is the
-easier experience, so it is the default.
+For a cross-tool team, the invite is code and content only. The plugin's Join
+screen, for a WordPress that Local, MAMP or a host already made, is the next
+piece to build. It will install the code, connect sync and pull content; it
+cannot change that site's WordPress or PHP version.
 
 ### Theme updates
 
@@ -297,7 +315,9 @@ clicks Update.
 
 The current Content Sync add-on uses a private Git repository and a token.
 That is fine for a developer or a technical site owner. It is not a
-non-technical onboarding step.
+non-technical onboarding step. The invite makes the **sharing** easy once sync
+is connected; connecting sync is still a Git and token task, and that is the
+next wall to knock down.
 
 For the first version the join flow will guide the collaborator through the
 token. For a genuinely non-technical team, the next decision is one of:
@@ -326,13 +346,19 @@ Built:
    the key-or-zips choice, and the join result screen.
 7. A share writer that includes custom code when WordPress.org cannot be
    checked, rather than leaving it out.
+8. The **Invite a teammate** panel in StaticScope, with the access choice and
+   the post-connect prompt.
+9. siterun reading `access.json`, so an invitation with access needs no token
+   pasted.
 
 Still to build:
 
-1. Build and publish from the sharing card.
-2. Environment update cards for the theme and plugins.
-3. The licence-key download path tested against a real key.
-4. Downloading `url` package sources instead of asking for the code.
+1. A **Join a team site** screen inside StaticScope for WordPress sites made by
+   Local, MAMP or a host, and `wp staticscope sync join`.
+2. Build and publish from the sharing card.
+3. Environment update cards for the theme and plugins.
+4. The licence-key download path tested against a real key.
+5. Downloading `url` package sources instead of asking for the code.
 
 ## Later
 
