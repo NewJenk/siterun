@@ -31,6 +31,7 @@ interface Props {
 	onJoin: ( params: JoinSiteParams ) => void;
 	onClose: () => void;
 	onPickPackage: () => Promise< string | null >;
+	onPickProductZips: () => Promise< string[] >;
 	onPickParent: ( start: string | null ) => Promise< string | null >;
 }
 
@@ -41,6 +42,7 @@ interface FormState {
 	parentDirectory: string;
 	licenceKey: string;
 	gitToken: string;
+	productZips: string[];
 }
 
 function initialState( parent: string | null ): FormState {
@@ -50,7 +52,8 @@ function initialState( parent: string | null ): FormState {
 		name: '',
 		parentDirectory: parent ?? '',
 		licenceKey: '',
-		gitToken: ''
+		gitToken: '',
+		productZips: []
 	};
 }
 
@@ -124,6 +127,7 @@ export function JoinSiteDialog( {
 	onJoin,
 	onClose,
 	onPickPackage,
+	onPickProductZips,
 	onPickParent
 }: Props ) {
 	const formId = useId();
@@ -186,6 +190,13 @@ export function JoinSiteDialog( {
 		}
 	};
 
+	const chooseZips = async () => {
+		const chosen = await onPickProductZips();
+		if ( chosen.length > 0 ) {
+			update( 'productZips', chosen );
+		}
+	};
+
 	const chooseParent = async () => {
 		const chosen = await onPickParent( form.parentDirectory || defaultParent );
 		if ( chosen ) {
@@ -218,7 +229,8 @@ export function JoinSiteDialog( {
 			name: form.name.trim(),
 			path: sitePath,
 			licenceKey: form.licenceKey.trim() || null,
-			gitToken: form.gitToken.trim() || null
+			gitToken: form.gitToken.trim() || null,
+			productZips: form.productZips
 		} );
 	};
 
@@ -371,17 +383,35 @@ export function JoinSiteDialog( {
 									) : null }
 
 									{ needsKey ? (
-										<InputControl
-											label={ __( 'StaticScope key', 'siterun' ) }
-											placeholder="SC-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
-											value={ form.licenceKey }
-											disabled={ blocked }
-											autoComplete="off"
-											onChange={ ( event ) => update( 'licenceKey', event.currentTarget.value ) }
-											description={ __(
-												'Used once to download StaticScope and its add-ons. It is saved in the new site, never in the package.', 'siterun'
-											) }
-										/>
+										<Stack direction="column" gap="sm">
+											<InputControl
+												label={ __( 'StaticScope key', 'siterun' ) }
+												placeholder="SC-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
+												value={ form.licenceKey }
+												disabled={ blocked }
+												autoComplete="off"
+												onChange={ ( event ) => update( 'licenceKey', event.currentTarget.value ) }
+												description={ __(
+													'Used once to download StaticScope and its add-ons. It is saved in the new site, never in the package.', 'siterun'
+												) }
+											/>
+											<Stack direction="row" gap="sm" align="center" wrap="wrap">
+												<Button
+													variant="outline"
+													tone="neutral"
+													size="compact"
+													disabled={ blocked }
+													onClick={ chooseZips }
+												>
+													{ __( 'Add plugin zips…', 'siterun' ) }
+												</Button>
+												<Text variant="body-sm" className="muted">
+													{ form.productZips.length > 0
+														? form.productZips.map( baseName ).join( ', ' )
+														: __( 'No key? Choose the plugin zips instead.', 'siterun' ) }
+												</Text>
+											</Stack>
+										</Stack>
 									) : null }
 
 									{ needsToken ? (
@@ -401,7 +431,7 @@ export function JoinSiteDialog( {
 									{ needsKey || needsToken ? (
 										<Text variant="body-sm" className="muted">
 											{ __(
-												'You can join without these and add them later in StaticScope. Anything skipped is listed when the site is ready.', 'siterun'
+												'You can join without these and add them later in StaticScope. Anything still missing is listed when the site is ready.', 'siterun'
 											) }
 										</Text>
 									) : null }

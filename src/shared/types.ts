@@ -312,6 +312,8 @@ export interface JoinSiteParams {
 	licenceKey: string | null;
 	/** A Git token for the content repository. Never stored by siterun. */
 	gitToken: string | null;
+	/** Plugin zips the person supplied instead of a licence key. */
+	productZips: string[];
 }
 
 export interface JoinSiteResult {
@@ -346,6 +348,7 @@ export interface SiterunApi {
 	joinSite: ( params: JoinSiteParams ) => Promise< JoinSiteResult >;
 	shareSite: ( params: ShareSiteParams ) => Promise< string >;
 	chooseJoinPackage: () => Promise< string | null >;
+	chooseProductZips: () => Promise< string[] >;
 	chooseShareDestination: ( suggestedName: string ) => Promise< string | null >;
 
 	openDatabase: ( siteId: string ) => Promise< DatabaseSummary >;

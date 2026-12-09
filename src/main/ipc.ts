@@ -23,6 +23,7 @@ import {
 	chooseExportDestination,
 	chooseFolder,
 	chooseJoinPackage,
+	chooseProductZips,
 	chooseShareDestination
 } from './dialogs';
 import { DatabaseService } from './database';
@@ -190,7 +191,10 @@ export function registerIpc( { window, preferences, onRendererReady }: Options )
 				name: String( params.name ?? '' ),
 				path: String( params.path ?? '' ),
 				licenceKey: typeof params.licenceKey === 'string' ? params.licenceKey : null,
-				gitToken: typeof params.gitToken === 'string' ? params.gitToken : null
+				gitToken: typeof params.gitToken === 'string' ? params.gitToken : null,
+				productZips: Array.isArray( params.productZips )
+					? params.productZips.filter( ( zip ): zip is string => typeof zip === 'string' ).slice( 0, 20 )
+					: []
 			},
 			progress
 		);
@@ -301,6 +305,7 @@ export function registerIpc( { window, preferences, onRendererReady }: Options )
 	handle( IPC.backupFile, () => chooseBackupFile( window ) );
 	handle( IPC.blueprintFile, () => chooseBlueprintFile( window ) );
 	handle( IPC.joinFile, () => chooseJoinPackage( window ) );
+	handle( IPC.productZips, () => chooseProductZips( window ) );
 	handle( IPC.exportDestination, ( suggestedName: string ) =>
 		chooseExportDestination( window, path.basename( String( suggestedName ) ) )
 	);

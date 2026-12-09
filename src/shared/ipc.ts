@@ -16,6 +16,7 @@ export const IPC = {
 	shareSite: 'staticscope:share',
 	shareDestination: 'dialog:share-destination',
 	joinFile: 'dialog:join-package',
+	productZips: 'dialog:product-zips',
 	siteOpen: 'sites:open',
 	siteReveal: 'sites:reveal',
 	siteTerminal: 'sites:terminal',

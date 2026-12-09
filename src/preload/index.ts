@@ -54,6 +54,7 @@ const api: SiterunApi = {
 	shareSite: ( params: ShareSiteParams ) => ipcRenderer.invoke( IPC.shareSite, params ),
 
 	chooseJoinPackage: () => ipcRenderer.invoke( IPC.joinFile ),
+	chooseProductZips: () => ipcRenderer.invoke( IPC.productZips ),
 	chooseShareDestination: ( suggestedName: string ) =>
 		ipcRenderer.invoke( IPC.shareDestination, suggestedName ),
 

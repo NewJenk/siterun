@@ -34,6 +34,15 @@ export function chooseJoinPackage( window: BrowserWindow ): Promise< string | nu
 	} );
 }
 
+export async function chooseProductZips( window: BrowserWindow ): Promise< string[] > {
+	const result = await dialog.showOpenDialog( window, {
+		title: 'Choose the plugin packages',
+		properties: [ 'openFile', 'multiSelections' ],
+		filters: [ { name: 'Plugin packages', extensions: [ 'zip' ] } ]
+	} );
+	return result.canceled ? [] : result.filePaths.slice( 0, 20 );
+}
+
 export async function chooseShareDestination(
 	window: BrowserWindow,
 	suggestedName: string

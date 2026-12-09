@@ -305,11 +305,26 @@ async function installPlugins(
 	paths: { plugins: Record< string, string > },
 	products: Awaited< ReturnType< typeof fetchLicenceProducts > >,
 	licenceKey: string,
+	productZips: string[],
 	warnings: string[]
 ): Promise< void > {
 	const bundled = new Set( files.plugins );
 	const installed = new Set( ( await pluginList( sitePath ) ).map( ( plugin ) => plugin.name ) );
 	const temporary: string[] = [];
+
+	for ( const zip of productZips ) {
+		try {
+			await wp( sitePath, [ 'plugin', 'install', zip, '--force' ] );
+		} catch {
+			warnings.push( `The plugin package ${ path.basename( zip ) } could not be installed.` );
+		}
+	}
+
+	if ( productZips.length > 0 ) {
+		for ( const plugin of await pluginList( sitePath ) ) {
+			installed.add( plugin.name );
+		}
+	}
 
 	try {
 		for ( const plugin of manifest.plugins ) {
@@ -455,6 +470,26 @@ async function connectSync(
 export async function joinSite( params: JoinSiteParams, sink?: Sink ): Promise< JoinSiteResult > {
 	const name = validateSiteName( params.name );
 	const licenceKey = params.licenceKey ? normalizeLicenceKey( params.licenceKey ) : '';
+	const productZips: string[] = [];
+
+	for ( const zip of params.productZips ?? [] ) {
+		if (
+			typeof zip !== 'string' ||
+			zip.length > 4096 ||
+			! path.isAbsolute( zip ) ||
+			path.normalize( zip ) !== zip ||
+			! zip.toLowerCase().endsWith( '.zip' )
+		) {
+			continue;
+		}
+		try {
+			if ( ( await fs.stat( zip ) ).isFile() ) {
+				productZips.push( zip );
+			}
+		} catch {
+			// A zip that is gone is skipped; the join report names what is missing.
+		}
+	}
 
 	// Fail on a bad key before a site exists, rather than after.
 	const products = licenceKey ? await fetchLicenceProducts( licenceKey, '' ) : {};
@@ -508,7 +543,16 @@ export async function joinSite( params: JoinSiteParams, sink?: Sink ): Promise< 
 		await installTheme( site.path, manifest, pkg.paths, warnings );
 
 		report( 'Installing plugins' );
-		await installPlugins( site.path, manifest, pkg.files, pkg.paths, products, licenceKey, warnings );
+		await installPlugins(
+			site.path,
+			manifest,
+			pkg.files,
+			pkg.paths,
+			products,
+			licenceKey,
+			productZips,
+			warnings
+		);
 
 		const installed = new Set( ( await pluginList( site.path ) ).map( ( plugin ) => plugin.name ) );
 		const coreInstalled = installed.has( 'staticscope' );
@@ -521,11 +565,8 @@ export async function joinSite( params: JoinSiteParams, sink?: Sink ): Promise< 
 			}
 		} else if ( licenceKey && ! coreInstalled ) {
 			warnings.push( 'The StaticScope key was not saved because StaticScope is not installed.' );
-		} else if ( ! licenceKey ) {
-			const wantsCore = manifest.plugins.some( ( plugin ) => plugin.file === CORE_PLUGIN_FILE );
-			if ( wantsCore ) {
-				warnings.push( 'StaticScope is not installed. Join again with your key, or add the plugin zip.' );
-			}
+		} else if ( ! coreInstalled && manifest.plugins.some( ( plugin ) => plugin.file === CORE_PLUGIN_FILE ) ) {
+			warnings.push( 'StaticScope is not installed. Join again with your key, or add the plugin zips.' );
 		}
 
 		if ( manifest.permalinks ) {

@@ -585,6 +585,7 @@ export function App() {
 					onJoin={ join }
 					onClose={ () => setDialog( null ) }
 					onPickPackage={ () => window.siterun.chooseJoinPackage() }
+					onPickProductZips={ () => window.siterun.chooseProductZips() }
 					onPickParent={ ( initial ) => window.siterun.chooseFolder( initial ) }
 				/>
 
