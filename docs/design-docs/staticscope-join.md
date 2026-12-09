@@ -147,7 +147,8 @@ must not be overwritten without a prompt.
 
 - **wordpress.org** covers most themes and plugins, pinned by version.
 - **Git release** or **URL** covers custom code. The manifest carries an
-  immutable archive URL and a SHA-256.
+  immutable archive URL and a SHA-256. siterun reads these today but does not
+  download them yet; the package carries the code instead.
 - **Licensed** covers StaticScope and its paid add-ons. The collaborator brings
   their own licence or zip; the app does not redistribute a paid build.
 - **Manual** is the fallback for private code with no source. A starter backup
@@ -165,8 +166,13 @@ store, and code deployments need versioning, checksums and rollback.
 - Site creation at the requested WordPress and PHP versions.
 - Package installation from wordpress.org, URL or a chosen zip.
 - Starter backup import.
-- A **StaticScope** card on the site page: plugin and add-on status, last
-  sync, sync now, build preview, publish, open StaticScope.
+- A **Share with your team** card on the site page: whether StaticScope and
+  Content Sync are on, whether a repository is connected, the last sync, and a
+  Share action that is disabled until sharing would work.
+- The share dialog checks readiness before the save picker, shows what the
+  package will carry, and offers a way to fix what is missing.
+- The join screen accepts a key or plugin zips, and ends on a result screen
+  that lists anything still missing and points at the next step.
 - Environment update cards and actions.
 - No Git token storage of its own; the token goes to the Content Sync add-on.
 
@@ -316,12 +322,17 @@ Built:
    parts, and package writing with theme and plugin zips.
 4. Starter backup import, with `staticscope_` options removed before sharing.
 5. The first sync, when a token is supplied.
+6. The **Share with your team** card, readiness check before the save picker,
+   the key-or-zips choice, and the join result screen.
+7. A share writer that includes custom code when WordPress.org cannot be
+   checked, rather than leaving it out.
 
 Still to build:
 
-1. A StaticScope card with Sync, Build and Publish.
+1. Build and publish from the sharing card.
 2. Environment update cards for the theme and plugins.
 3. The licence-key download path tested against a real key.
+4. Downloading `url` package sources instead of asking for the code.
 
 ## Later
 
