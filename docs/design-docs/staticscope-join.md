@@ -1,0 +1,220 @@
+# StaticScope join flow
+
+Status: design, not released.
+
+## Goal
+
+Two people should be able to work on the same WordPress site without sharing a
+database or a server:
+
+- one person creates a site, installs StaticScope and Content Sync, and shares
+  an invite;
+- the other downloads siterun, chooses **Join a StaticScope site**, pastes the
+  invite, and gets a local site with the same theme and plugins, the same
+  content, and a **Sync** button;
+- when the theme or a plugin changes, the second person is told and can update
+  to the team version with one click;
+- either person can build and publish a static copy with StaticScope.
+
+The database is not a multiplayer medium. A starter backup seeds a new site
+once; after that, posts, pages and media travel through the Content Sync Git
+repository.
+
+## Manifest
+
+`wp staticscope sync manifest` writes a JSON document. It is safe to share: it
+contains no passwords, Git tokens or licence keys.
+
+```json
+{
+  "format": 1,
+  "generator": "staticscope-addon-sync/0.12.0",
+  "generated_at": "2026-12-09T10:00:00Z",
+  "site": {
+    "id": "8fccf7ae-3b26-4c7e-9a6c-0ae7d3f1f7e2",
+    "title": "Acme",
+    "url": "https://acme.local"
+  },
+  "wordpress": "7.1.5",
+  "php": "8.4",
+  "theme": {
+    "stylesheet": "acme-child",
+    "name": "Acme Child",
+    "version": "1.4.2",
+    "hash": "…",
+    "files": { "style.css": "…" },
+    "source": {
+      "type": "wordpress.org",
+      "slug": "acme",
+      "version": "1.4.2",
+      "fallback": "manual"
+    }
+  },
+  "plugins": [
+    {
+      "file": "wordpress-seo/wp-seo.php",
+      "name": "Yoast SEO",
+      "version": "24.1",
+      "source": {
+        "type": "wordpress.org",
+        "slug": "wordpress-seo",
+        "version": "24.1",
+        "fallback": "manual"
+      }
+    },
+    {
+      "file": "staticscope/staticscope.php",
+      "name": "StaticScope",
+      "version": "1.3.0",
+      "source": { "type": "licensed", "product": "staticscope" }
+    }
+  ],
+  "permalinks": "/%postname%/",
+  "post_types": [ "post", "page" ],
+  "content": {
+    "repo": "https://github.com/acme/site-content.git",
+    "branch": "main"
+  },
+  "starter": null
+}
+```
+
+`source` is how the join flow knows what to install:
+
+- `wordpress.org`: install the pinned version from the WordPress.org API.
+- `url`: download an immutable package and verify `sha256`.
+- `licensed`: the collaborator supplies the plugin from their StaticScope
+  account; the join flow prompts for a zip or licence.
+- `manual`: show the name and version and ask the person to install it, or use
+  a starter backup.
+
+A site owner can add sources with the `staticscope_sync_package_sources` filter,
+or the join manifest can be edited before sharing. The source site should write
+the manifest from its deploy process so it cannot drift from the code.
+
+## Join flow
+
+1. The source person opens **StaticScope → Sync → Invite a collaborator** and
+   copies the manifest (or a link to `staticscope.json` in the content repo).
+2. The collaborator opens siterun, chooses **Join a StaticScope site**, and
+   pastes the manifest or its URL.
+3. siterun reads the manifest and shows what it will install: WordPress, PHP,
+   theme, plugins, starter backup, content repository.
+4. siterun creates a local site. It installs the theme and plugins at the
+   pinned versions. If a package is `licensed` or `manual`, it asks for a zip
+   or shows the exact version to install.
+5. If the manifest has a starter, siterun imports it once. This seeds users,
+   menus, widgets, theme options and plugin settings.
+6. siterun activates the theme and plugins, then connects Content Sync:
+   repository URL and branch from the manifest, plus a Git token supplied by
+   the collaborator. The token is never in the manifest.
+7. siterun runs the first sync and opens the site. The first sync imports posts,
+   pages, media, authors and links.
+
+The join flow is a **provisioning** step, not a clone of the other database. A
+starter backup is the only database copy, and only for the initial site.
+
+## Environment updates
+
+The manifest is also a lockfile. The Content Sync environment already records
+theme and plugin names, versions and theme file hashes; the manifest adds the
+source for each package.
+
+When a collaborator's environment differs, siterun shows a **Team environment**
+card:
+
+- theme version differs, with an **Update theme** action;
+- theme same version, different file hash, with **Update from team** when the
+  manifest has a source, otherwise **Ask for their copy**;
+- plugin version differs or is missing, with an **Install** or **Update**
+  action;
+- WordPress or PHP differs, with a link to change the local version.
+
+An update:
+
+1. takes a database backup;
+2. downloads the package and verifies its checksum;
+3. installs the exact version, keeping the previous version available;
+4. activates it and runs a health check;
+5. rolls back if the health check fails;
+6. records the new environment and marks the StaticScope build stale.
+
+Plugin updates can run database migrations. The backup and health check are not
+optional. Local edits to a theme are detected by the existing theme hash and
+must not be overwritten without a prompt.
+
+## Package sources
+
+- **wordpress.org** covers most themes and plugins, pinned by version.
+- **Git release** or **URL** covers custom code. The manifest carries an
+  immutable archive URL and a SHA-256.
+- **Licensed** covers StaticScope and its paid add-ons. The collaborator brings
+  their own licence or zip; the app does not redistribute a paid build.
+- **Manual** is the fallback for private code with no source. A starter backup
+  can carry the files once, but later updates need a real source.
+
+Do not put theme or plugin code in the content repository. It is a content
+store, and code deployments need versioning, checksums and rollback.
+
+## Responsibilities
+
+### siterun
+
+- The **Join a StaticScope site** screen.
+- Manifest fetching and validation.
+- Site creation at the requested WordPress and PHP versions.
+- Package installation from wordpress.org, URL or a chosen zip.
+- Starter backup import.
+- A **StaticScope** card on the site page: plugin and add-on status, last
+  sync, sync now, build preview, publish, open StaticScope.
+- Environment update cards and actions.
+- No Git token storage of its own; the token goes to the Content Sync add-on.
+
+### StaticScope content sync
+
+- `wp staticscope sync manifest`: write the shareable manifest.
+- `wp staticscope sync connect`: save and validate a connection.
+- `wp staticscope sync status`: machine-readable status for siterun.
+- `wp staticscope sync now`: run a sync from the command line.
+- Extend the environment comparison with package sources and update actions.
+- Keep the existing merge, conflict and preflight behaviour.
+
+### StaticScope core
+
+No change needed for the first version. The existing `wp staticscope` build and
+publish commands are what siterun calls. A later change can expose a build and
+publish status command if the site card needs more than the current CLI output.
+
+### Publishing add-ons
+
+No change for the first version. The join flow stops at a local site with
+StaticScope installed. Build and publish stay in StaticScope.
+
+## Security and licensing
+
+- The manifest contains no secrets.
+- Git tokens are entered by the collaborator and stored by the Content Sync
+  add-on, in the same option it uses today.
+- Only HTTPS package URLs; verify SHA-256 before installing.
+- Do not execute arbitrary code from a manifest without a checksum and a
+  trusted source.
+- StaticScope and premium add-ons are licence-gated. The join flow asks for a
+  licence or a package; it does not bundle paid builds.
+- A starter backup can contain user data. Share it only with the team and treat
+  it as a private backup.
+
+## MVP
+
+1. The manifest and the Content Sync CLI commands.
+2. siterun reads a manifest and creates a site with theme and plugins.
+3. Starter backup import and the first sync.
+4. A StaticScope card with Sync, Build and Publish.
+5. Environment update cards for the theme and plugins.
+
+## Later
+
+- Custom post types in Content Sync.
+- Menus, widgets and plugin settings in a versioned site configuration package.
+- A one-click GitHub App or OAuth flow instead of personal tokens.
+- Publishing status and history in the siterun site card.
+- A StaticScope Local edition name, if the workflow proves itself.
