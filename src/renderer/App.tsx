@@ -6,6 +6,7 @@ import type { PreviewState } from '@shared/preview';
 import type {
 	CreateSiteParams,
 	ExportMode,
+	JoinSiteParams,
 	Site,
 	SiteSettingsPatch,
 	UpdateInfo,
@@ -19,8 +20,10 @@ import { DatabaseDialog } from './components/DatabaseDialog';
 import { DeleteSiteDialog } from './components/DeleteSiteDialog';
 import { EmptyWorkspace } from './components/EmptyWorkspace';
 import { ExportDialog } from './components/ExportDialog';
+import { JoinSiteDialog } from './components/JoinSiteDialog';
 import { PreferencesDialog } from './components/PreferencesDialog';
 import { RestoreDialog } from './components/RestoreDialog';
+import { ShareSiteDialog } from './components/ShareSiteDialog';
 import { SitePage } from './components/SitePage';
 import { SiteCredentialsDialog } from './components/SiteCredentialsDialog';
 import { PreviewChrome } from './features/site-preview/PreviewChrome';
@@ -37,11 +40,13 @@ import { messageFrom } from './lib/errors';
 
 type Dialog =
 	| { kind: 'create'; source: SourceKind }
+	| { kind: 'join' }
 	| { kind: 'preferences' }
 	| { kind: 'site-settings'; siteId: string }
 	| { kind: 'credentials'; siteId: string }
 	| { kind: 'delete'; siteId: string }
 	| { kind: 'export'; siteId: string }
+	| { kind: 'share'; siteId: string }
 	| { kind: 'restore'; siteId: string }
 	| { kind: 'wp-cli'; siteId: string }
 	| { kind: 'database'; tab: 'browse' | 'sql' }
@@ -164,6 +169,8 @@ export function App() {
 			}
 			if ( command === 'new-site' ) {
 				setDialog( { kind: 'create', source: 'blank' } );
+			} else if ( command === 'join-site' ) {
+				setDialog( { kind: 'join' } );
 			} else if ( command === 'settings' ) {
 				setDialog( { kind: 'preferences' } );
 			} else {
@@ -215,6 +222,58 @@ export function App() {
 			void update( { lastSiteId: site.id } ).catch( () => undefined );
 			setDialog( null );
 			toast( sprintf( /* translators: %s: site name. */ __( '%s is ready.', 'siterun' ), site.name ), 'success' );
+		} );
+	};
+
+	const join = ( params: JoinSiteParams ) => {
+		void attempt( async () => {
+			const result = await window.siterun.joinSite( params );
+			await refresh();
+			setPendingSiteId( result.site.id );
+			void update( { lastSiteId: result.site.id } ).catch( () => undefined );
+			setDialog( null );
+
+			if ( result.warnings.length > 0 ) {
+				toast(
+					sprintf(
+						/* translators: 1: site name, 2: what still needs doing. */
+						__( '%1$s is ready. %2$s', 'siterun' ),
+						result.site.name,
+						result.warnings.join( ' ' )
+					),
+					'warning'
+				);
+			} else {
+				toast(
+					sprintf(
+						/* translators: %s: site name. */
+						__( '%s is ready and connected.', 'siterun' ),
+						result.site.name
+					),
+					'success'
+				);
+			}
+		} );
+	};
+
+	const share = ( site: Site, includeStarter: boolean ) => {
+		void attempt( async () => {
+			const destination = await window.siterun.chooseShareDestination(
+				`${ slugify( site.name ) }.staticscope`
+			);
+			if ( ! destination ) {
+				return;
+			}
+			await window.siterun.shareSite( { siteId: site.id, destination, includeStarter } );
+			setDialog( null );
+			toast(
+				sprintf(
+					/* translators: %s: where the package was saved. */
+					__( 'Package saved to %s', 'siterun' ),
+					destination
+				),
+				'success'
+			);
 		} );
 	};
 
@@ -389,6 +448,7 @@ export function App() {
 		workspace = (
 			<EmptyWorkspace
 				onCreate={ () => setDialog( { kind: 'create', source: 'blank' } ) }
+				onJoin={ () => setDialog( { kind: 'join' } ) }
 				onRestore={ () => setDialog( { kind: 'create', source: 'backup' } ) }
 			/>
 		);
@@ -410,6 +470,7 @@ export function App() {
 				onStop={ () => stop( selected ) }
 				onSettings={ () => setDialog( { kind: 'site-settings', siteId: selected.id } ) }
 				onExport={ () => setDialog( { kind: 'export', siteId: selected.id } ) }
+				onShare={ () => setDialog( { kind: 'share', siteId: selected.id } ) }
 				onRestore={ () => setDialog( { kind: 'restore', siteId: selected.id } ) }
 				onWpCli={ () => setDialog( { kind: 'wp-cli', siteId: selected.id } ) }
 				onDelete={ () => setDialog( { kind: 'delete', siteId: selected.id } ) }
@@ -515,6 +576,18 @@ export function App() {
 					onPickBackup={ () => window.siterun.chooseBackupFile() }
 				/>
 
+				<JoinSiteDialog
+					open={ dialog?.kind === 'join' }
+					busy={ dialog?.kind === 'join' ? busy : null }
+					defaultParent={ preferences?.defaultSiteDirectory ?? null }
+					existingPaths={ sites.map( ( site ) => site.path ) }
+					onInspect={ ( packagePath ) => window.siterun.inspectJoinPackage( packagePath ) }
+					onJoin={ join }
+					onClose={ () => setDialog( null ) }
+					onPickPackage={ () => window.siterun.chooseJoinPackage() }
+					onPickParent={ ( initial ) => window.siterun.chooseFolder( initial ) }
+				/>
+
 				<PreferencesDialog
 					preferences={ preferences }
 					open={ dialog?.kind === 'preferences' }
@@ -580,6 +653,21 @@ export function App() {
 							const site = dialogSite( dialog.siteId );
 							if ( site ) {
 								exportSite( site, mode );
+							}
+						} }
+						onClose={ () => setDialog( null ) }
+					/>
+				) : null }
+
+				{ dialog?.kind === 'share' && dialogSite( dialog.siteId ) ? (
+					<ShareSiteDialog
+						site={ dialogSite( dialog.siteId ) }
+						open
+						busy={ busy }
+						onShare={ ( includeStarter ) => {
+							const site = dialogSite( dialog.siteId );
+							if ( site ) {
+								share( site, includeStarter );
 							}
 						} }
 						onClose={ () => setDialog( null ) }

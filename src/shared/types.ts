@@ -62,7 +62,7 @@ export interface LocateSiteResult {
 	relinked: number;
 }
 
-export type MenuCommand = 'new-site' | 'settings' | 'about';
+export type MenuCommand = 'new-site' | 'join-site' | 'settings' | 'about';
 
 export interface CreateSiteParams {
 	name: string;
@@ -220,6 +220,115 @@ export interface DatabaseDropRequest {
 
 export type SqlMode = 'read' | 'write';
 
+/**
+ * Where a theme or plugin comes from. A join package carries the ones it can
+ * and names the rest, so the person joining knows what they still need.
+ */
+export type JoinSource =
+	| { type: 'wordpress.org'; slug: string; version?: string; fallback?: 'manual' }
+	| { type: 'url'; url: string; sha256?: string }
+	| { type: 'licensed'; product: string }
+	| { type: 'manual'; slug?: string; version?: string };
+
+export interface JoinManifestTheme {
+	stylesheet: string;
+	name?: string;
+	version?: string;
+	hash?: string;
+	files?: Record< string, string >;
+	source?: JoinSource;
+	parent?: Omit< JoinManifestTheme, 'parent' >;
+}
+
+export interface JoinManifestPlugin {
+	file: string;
+	name?: string;
+	version?: string;
+	source?: JoinSource;
+}
+
+export interface JoinManifest {
+	format: 1;
+	generator?: string;
+	generated_at?: string;
+	site?: {
+		id?: string;
+		title?: string;
+		url?: string;
+	};
+	wordpress?: string;
+	php?: string;
+	theme: JoinManifestTheme;
+	plugins: JoinManifestPlugin[];
+	permalinks?: string;
+	post_types?: string[];
+	content?: {
+		repo?: string;
+		branch?: string;
+	};
+	starter?: null | {
+		url?: string;
+		sha256?: string;
+	};
+}
+
+/** What a `.staticscope` file actually carries, as opposed to what it names. */
+export interface JoinPackageFiles {
+	starter: boolean;
+	/** Stylesheets bundled in the package, the parent theme included. */
+	themes: string[];
+	/** Plugin directories bundled in the package. */
+	plugins: string[];
+}
+
+export interface JoinPackageSummary {
+	path: string;
+	manifest: JoinManifest;
+	files: JoinPackageFiles;
+	/** Uncompressed size of the parts worth showing, for the preview. */
+	bytes: number;
+}
+
+export type JoinPlanStatus = 'included' | 'install' | 'key' | 'manual';
+
+export interface JoinPlanItem {
+	kind: 'theme' | 'plugin' | 'wordpress' | 'php' | 'starter' | 'content';
+	name: string;
+	detail: string;
+	status: JoinPlanStatus;
+}
+
+export interface JoinPreview extends JoinPackageSummary {
+	plan: JoinPlanItem[];
+	/** Set when the package names a repository but no token can be supplied. */
+	needsToken: boolean;
+}
+
+export interface JoinSiteParams {
+	packagePath: string;
+	name: string;
+	path: string;
+	/** A StaticScope licence key, used to download the core plugin and add-ons. */
+	licenceKey: string | null;
+	/** A Git token for the content repository. Never stored by siterun. */
+	gitToken: string | null;
+}
+
+export interface JoinSiteResult {
+	site: Site;
+	/** What still needs a person, such as a plugin with no known source. */
+	warnings: string[];
+	connected: boolean;
+	synced: boolean;
+}
+
+export interface ShareSiteParams {
+	siteId: string;
+	destination: string;
+	/** The starter carries users, settings and menus, and the whole database. */
+	includeStarter: boolean;
+}
+
 
 /** The surface the preload script exposes on `window.siterun`. */
 export interface SiterunApi {
@@ -232,6 +341,12 @@ export interface SiterunApi {
 	updateSite: ( siteId: string, patch: SiteSettingsPatch ) => Promise< Site | null >;
 	importSite: ( siteId: string, backupPath: string ) => Promise< Site | null >;
 	exportSite: ( request: ExportRequest ) => Promise< string >;
+
+	inspectJoinPackage: ( packagePath: string ) => Promise< JoinPreview >;
+	joinSite: ( params: JoinSiteParams ) => Promise< JoinSiteResult >;
+	shareSite: ( params: ShareSiteParams ) => Promise< string >;
+	chooseJoinPackage: () => Promise< string | null >;
+	chooseShareDestination: ( suggestedName: string ) => Promise< string | null >;
 
 	openDatabase: ( siteId: string ) => Promise< DatabaseSummary >;
 	refreshDatabase: ( siteId: string ) => Promise< DatabaseSummary >;

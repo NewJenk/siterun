@@ -46,6 +46,7 @@ interface Props {
 	onSettings: () => void;
 	onExport: () => void;
 	onRestore: () => void;
+	onShare: () => void;
 	onWpCli: () => void;
 	onDelete: () => void;
 	onDatabase: ( tab: 'browse' | 'sql' ) => void;
@@ -93,6 +94,7 @@ function SiteMenu( {
 	onSettings,
 	onExport,
 	onRestore,
+	onShare,
 	onWpCli,
 	onOpenInBrowser,
 	onReveal,
@@ -131,6 +133,9 @@ function SiteMenu( {
 				</Menu.Item>
 				<Menu.Item onClick={ onRestore }>
 					<Menu.ItemLabel>{ __( 'Restore from a backup…', 'siterun' ) }</Menu.ItemLabel>
+				</Menu.Item>
+				<Menu.Item onClick={ onShare }>
+					<Menu.ItemLabel>{ __( 'Share this site…', 'siterun' ) }</Menu.ItemLabel>
 				</Menu.Item>
 				<Menu.Item onClick={ onWpCli }>
 					<Menu.ItemLabel>{ __( 'Run WP-CLI…', 'siterun' ) }</Menu.ItemLabel>
@@ -275,6 +280,7 @@ export function SitePage( props: Props ) {
 					<SiteMenu
 						onSettings={ props.onSettings }
 						onExport={ props.onExport }
+						onShare={ props.onShare }
 						onRestore={ props.onRestore }
 						onWpCli={ props.onWpCli }
 						onOpenInBrowser={ props.onOpenInBrowser }

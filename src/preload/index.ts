@@ -13,9 +13,11 @@ import type {
 	DatabaseExportRequest,
 	DatabaseRowsOptions,
 	ExportRequest,
+	JoinSiteParams,
 	MenuCommand,
 	OperationProgress,
 	Preferences,
+	ShareSiteParams,
 	SiteSettingsPatch,
 	SqlMode,
 	SiterunApi
@@ -47,6 +49,13 @@ const api: SiterunApi = {
 	importSite: ( siteId: string, backupPath: string ) =>
 		ipcRenderer.invoke( IPC.siteImport, siteId, backupPath ),
 	exportSite: ( request: ExportRequest ) => ipcRenderer.invoke( IPC.siteExport, request ),
+	inspectJoinPackage: ( packagePath: string ) => ipcRenderer.invoke( IPC.joinInspect, packagePath ),
+	joinSite: ( params: JoinSiteParams ) => ipcRenderer.invoke( IPC.joinCreate, params ),
+	shareSite: ( params: ShareSiteParams ) => ipcRenderer.invoke( IPC.shareSite, params ),
+
+	chooseJoinPackage: () => ipcRenderer.invoke( IPC.joinFile ),
+	chooseShareDestination: ( suggestedName: string ) =>
+		ipcRenderer.invoke( IPC.shareDestination, suggestedName ),
 
 	openDatabase: ( siteId: string ) => ipcRenderer.invoke( IPC.databaseOpen, siteId ),
 	refreshDatabase: ( siteId: string ) => ipcRenderer.invoke( IPC.databaseRefresh, siteId ),

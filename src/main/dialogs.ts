@@ -26,6 +26,32 @@ async function chooseFile(
 	return result.canceled ? null : result.filePaths[ 0 ] ?? null;
 }
 
+export function chooseJoinPackage( window: BrowserWindow ): Promise< string | null > {
+	return chooseFile( window, {
+		title: 'Choose a StaticScope site package',
+		name: 'StaticScope packages',
+		extensions: [ 'staticscope', 'zip' ]
+	} );
+}
+
+export async function chooseShareDestination(
+	window: BrowserWindow,
+	suggestedName: string
+): Promise< string | null > {
+	const result = await dialog.showSaveDialog( window, {
+		title: 'Share this site',
+		defaultPath: suggestedName,
+		filters: [ { name: 'StaticScope package', extensions: [ 'staticscope' ] } ],
+		properties: [ 'createDirectory', 'showOverwriteConfirmation' ]
+	} );
+	if ( result.canceled || ! result.filePath ) {
+		return null;
+	}
+	return result.filePath.endsWith( '.staticscope' )
+		? result.filePath
+		: `${ result.filePath }.staticscope`;
+}
+
 export function chooseBackupFile( window: BrowserWindow ): Promise< string | null > {
 	return chooseFile( window, {
 		title: 'Choose a site backup',

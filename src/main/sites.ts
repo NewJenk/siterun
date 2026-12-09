@@ -149,7 +149,7 @@ interface Reporter {
 	finish: ( message?: string ) => void;
 }
 
-function progressReporter( label: string, siteId: string | null, sink?: ProgressSink ): Reporter {
+export function progressReporter( label: string, siteId: string | null, sink?: ProgressSink ): Reporter {
 	const id = randomUUID();
 	const emit = ( status: OperationProgress[ 'status' ], message: string, done = false ) => {
 		sink?.( { id, siteId, label, message, status, done } );

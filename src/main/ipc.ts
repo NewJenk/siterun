@@ -9,8 +9,10 @@ import type {
 	DatabaseExportRequest,
 	DatabaseRowsOptions,
 	ExportRequest,
+	JoinSiteParams,
 	OperationProgress,
 	Preferences,
+	ShareSiteParams,
 	SiteSettingsPatch
 } from '@shared/types';
 import { forgetResolvedCli, resolveCli } from './cli';
@@ -19,12 +21,16 @@ import {
 	chooseBlueprintFile,
 	chooseDatabaseDestination,
 	chooseExportDestination,
-	chooseFolder
+	chooseFolder,
+	chooseJoinPackage,
+	chooseShareDestination
 } from './dialogs';
 import { DatabaseService } from './database';
+import { inspectJoinPackage, joinSite } from './join';
 import type { PreferencesStore } from './preferences';
 import { openExternalUrl } from './security';
 import { PreviewController } from './preview/preview-controller';
+import { shareSite } from './share';
 import { openFolder, openTerminal } from './shell';
 import { locateSite, repairMovedSites } from './site-locate';
 import { ensureSiteMarkers } from './site-location';
@@ -172,6 +178,40 @@ export function registerIpc( { window, preferences, onRendererReady }: Options )
 		return destination;
 	} );
 
+	handle( IPC.joinInspect, ( packagePath: string ) => inspectJoinPackage( String( packagePath ) ) );
+
+	handle( IPC.joinCreate, async ( params: JoinSiteParams ) => {
+		if ( ! isRecord( params ) ) {
+			throw new Error( 'The package details were not understood.' );
+		}
+		const result = await joinSite(
+			{
+				packagePath: String( params.packagePath ?? '' ),
+				name: String( params.name ?? '' ),
+				path: String( params.path ?? '' ),
+				licenceKey: typeof params.licenceKey === 'string' ? params.licenceKey : null,
+				gitToken: typeof params.gitToken === 'string' ? params.gitToken : null
+			},
+			progress
+		);
+		sitesChanged();
+		return result;
+	} );
+
+	handle( IPC.shareSite, ( params: ShareSiteParams ) => {
+		if ( ! isRecord( params ) ) {
+			throw new Error( 'The sharing details were not understood.' );
+		}
+		return shareSite(
+			{
+				siteId: String( params.siteId ?? '' ),
+				destination: String( params.destination ?? '' ),
+				includeStarter: params.includeStarter === true
+			},
+			progress
+		);
+	} );
+
 	handle( IPC.databaseOpen, ( siteId: string ) => database.open( String( siteId ) ) );
 	handle( IPC.databaseRefresh, ( siteId: string ) => database.refresh( String( siteId ) ) );
 
@@ -260,8 +300,12 @@ export function registerIpc( { window, preferences, onRendererReady }: Options )
 	handle( IPC.folder, ( defaultPath?: string | null ) => chooseFolder( window, defaultPath ) );
 	handle( IPC.backupFile, () => chooseBackupFile( window ) );
 	handle( IPC.blueprintFile, () => chooseBlueprintFile( window ) );
+	handle( IPC.joinFile, () => chooseJoinPackage( window ) );
 	handle( IPC.exportDestination, ( suggestedName: string ) =>
 		chooseExportDestination( window, path.basename( String( suggestedName ) ) )
+	);
+	handle( IPC.shareDestination, ( suggestedName: string ) =>
+		chooseShareDestination( window, path.basename( String( suggestedName ) ) )
 	);
 
 	handle( IPC.wordpressVersions, () => getWordPressVersions() );

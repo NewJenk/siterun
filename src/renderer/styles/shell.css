@@ -369,6 +369,32 @@ code {
 	align-self: flex-start;
 }
 
+.join-plan {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-dimension-gap-sm);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.join-plan-item {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: var(--wpds-dimension-gap-md);
+	padding: var(--wpds-dimension-padding-sm) var(--wpds-dimension-padding-md);
+	border: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak);
+	border-radius: var(--wpds-border-radius-md);
+}
+
+.join-plan-text {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-dimension-gap-xs);
+	min-width: 0;
+}
+
 .wp-cli-output {
 	min-height: calc(var(--wpds-dimension-size-lg) * 3);
 	max-height: calc(var(--wpds-dimension-size-lg) * 10);
