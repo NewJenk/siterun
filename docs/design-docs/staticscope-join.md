@@ -277,9 +277,16 @@ Overview’s numbered step cards:
 2. **Access.** Include the sync key in the file (one file, with the warning
    that anyone holding it can edit the content) or send it separately. A
    disclosure explains what the sync key is.
-3. **Send.** The exact message the recipient will read, in a read-only field,
-   then Download invitation, Copy message and, when the key is separate, Copy
-   sync key.
+3. **Send.** A preflight of what the file will contain: the theme and its
+   size, custom plugins and their size, public plugins that will be downloaded
+   on their side, StaticScope items that need the recipient’s licence, and a
+   reminder that content travels through Sync. Above 100 MB or 100 parts it
+   warns and gives the CLI commands. Then the exact message in a read-only
+   field, Download invitation, Copy message and, when the key is separate,
+   Copy sync key.
+
+WordPress.org checks run in one batch and are cached for six hours, so the
+preflight and the download do not repeat them one slug at a time.
 
 The step cards tick completed steps and mark the current one. The information
 the sender needs is on the screen at the point they need it; the recipient’s
