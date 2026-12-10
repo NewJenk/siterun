@@ -282,15 +282,28 @@ starter backup. That is a one-time seed for settings, menus, widgets and users,
 and it only makes sense when the other side also uses siterun. A starter from a
 SQLite site cannot be imported into Local, MAMP or MySQL, so the invite never
 pretends otherwise.
+
 The app removes every `staticscope_` option from the backup's SQL dump before
 the file is written, so the licence key and the sync token cannot travel. The
 joined site writes its own sync settings and, when a key was supplied, its own
 licence key. Content is not imported again after the first sync.
 
-For a cross-tool team, the invite is code and content only. The plugin's Join
-screen, for a WordPress that Local, MAMP or a host already made, is the next
-piece to build. It will install the code, connect sync and pull content; it
-cannot change that site's WordPress or PHP version.
+The recipient has two routes and neither depends on the other:
+
+- **siterun**: make a local WordPress, choose **Join a StaticScope site** and
+  open the invitation.
+- **A WordPress they already have**, made by Local, MAMP or a host: install
+  StaticScope, open **Sync → Join a team site**, upload the invitation and, if
+  it was sent separately, paste the sync key. The same steps exist as
+  `wp staticscope sync join <file> [--token=…]`.
+
+The plugin's join installs the theme and custom plugins, installs public
+plugins from WordPress.org, connects the content repository and runs the first
+sync. It cannot change the site's WordPress or PHP version; the tool that made
+the site owns that, and a warning explains the difference.
+
+For a cross-tool team, the invite is code and content only. Users, menus and
+settings stay behind, because they live in a database.
 
 ### Theme updates
 
@@ -350,15 +363,16 @@ Built:
    the post-connect prompt.
 9. siterun reading `access.json`, so an invitation with access needs no token
    pasted.
+10. **Join a team site** inside StaticScope for an existing WordPress, and
+    `wp staticscope sync join`.
 
 Still to build:
 
-1. A **Join a team site** screen inside StaticScope for WordPress sites made by
-   Local, MAMP or a host, and `wp staticscope sync join`.
-2. Build and publish from the sharing card.
-3. Environment update cards for the theme and plugins.
-4. The licence-key download path tested against a real key.
-5. Downloading `url` package sources instead of asking for the code.
+1. Build and publish from the sharing card.
+2. Environment update cards for the theme and plugins.
+3. The licence-key download path tested against a real key.
+4. Downloading `url` package sources instead of asking for the code.
+5. A portable site settings package for menus, widgets and theme options.
 
 ## Later
 
