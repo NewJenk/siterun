@@ -266,13 +266,19 @@ a private URL. siterun is not needed on the source computer. The invite panel
 appears as the next step after a connection is saved, so nobody is left
 wondering what sync is for.
 
-The invitation has a **content access** choice:
+The panel has one job: **Download invitation**, plus **Copy message**. The
+message is written for the recipient, not the sender. It says they need their
+own StaticScope licence, and that they can install it on a WordPress site they
+already have or use siterun, the free app, to make one. The sender copies the
+message and attaches the file.
 
-- **Include access in this file**: the token travels in `access.json`, so the
-  collaborator has one file and nothing to paste. The panel warns that anyone
-  with the file can edit the repository.
-- **Send the access token separately**: the file has no token, and the join
-  asks for it. The panel can copy the token to send in the same message.
+The access choice sits under **Advanced**:
+
+- **Include access in this file** is the default. The token travels in
+  `access.json`, so there is one file and nothing to paste. The panel warns
+  that anyone with the file can edit the repository.
+- **Send the sync key separately** leaves the token out. The panel can copy the
+  key to send in a second message, and the forwarded message says it is coming.
 
 The manifest records `content.access` as `included` or `separate`, and the join
 uses the file presence as the truth.
