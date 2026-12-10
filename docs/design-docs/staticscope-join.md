@@ -266,11 +266,24 @@ a private URL. siterun is not needed on the source computer. The invite panel
 appears as the next step after a connection is saved, so nobody is left
 wondering what sync is for.
 
-The panel has one job: **Download invitation**, plus **Copy message**. The
-message is written for the recipient, not the sender. It says they need their
-own StaticScope licence, and that they can install it on a WordPress site they
-already have or use siterun, the free app, to make one. The sender copies the
-message and attaches the file.
+**Invite a teammate** on the Sync screen opens its own screen, in the same
+spirit as the Forms setup screen. It is a three-step wizard, using the
+Overview’s numbered step cards:
+
+1. **What they get.** Two cards: what comes across (content, media, theme,
+   custom plugins) and what does not (users, menus, settings, StaticScope
+   itself). Below them, two cards explain how the recipient opens the file:
+   with WordPress they already have, or with siterun if they need one.
+2. **Access.** Include the sync key in the file (one file, with the warning
+   that anyone holding it can edit the content) or send it separately. A
+   disclosure explains what the sync key is.
+3. **Send.** The exact message the recipient will read, in a read-only field,
+   then Download invitation, Copy message and, when the key is separate, Copy
+   sync key.
+
+The step cards tick completed steps and mark the current one. The information
+the sender needs is on the screen at the point they need it; the recipient’s
+message repeats the parts that matter to them.
 
 The access choice sits under **Advanced**:
 
