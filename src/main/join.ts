@@ -240,7 +240,11 @@ async function installPlugins(
 		await Promise.all( temporary.map( ( file ) => fs.rm( file, { force: true } ) ) );
 	}
 
-	for ( const plugin of manifest.plugins ) {
+	const activationOrder = [ ...manifest.plugins ].sort(
+		( left, right ) => activationRank( left.file ) - activationRank( right.file )
+	);
+
+	for ( const plugin of activationOrder ) {
 		const directory = pluginDirectory( plugin.file );
 		if ( ! installed.has( directory ) ) {
 			continue;
@@ -251,6 +255,20 @@ async function installPlugins(
 			warnings.push( `${ plugin.name || directory } is installed but could not be activated.` );
 		}
 	}
+}
+
+/**
+ * StaticScope has to be on before its add-ons, or they load without it.
+ * @param file
+ */
+function activationRank( file: string ): number {
+	if ( file === CORE_PLUGIN_FILE ) {
+		return 0;
+	}
+	if ( file.startsWith( 'staticscope-addon-' ) ) {
+		return 1;
+	}
+	return 2;
 }
 
 async function storeLicenceKey( sitePath: string, key: string ): Promise< void > {
@@ -304,7 +322,7 @@ async function connectSync(
 			'staticscope',
 			'sync',
 			'connect',
-			`--url=${ repo }`,
+			`--repository=${ repo }`,
 			`--branch=${ manifest.content?.branch || 'main' }`,
 			'--auto'
 		];

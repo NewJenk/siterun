@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
 	JoinDataError,
 	isHttpsUrl,
+	isSafeRepositoryUrl,
 	parseJoinAccess,
 	parseLicenceProducts,
 	parseManifest
@@ -66,6 +67,14 @@ test( 'only plain https addresses count', () => {
 	assert.equal( isHttpsUrl( 'https://user:pass@example.com/a.zip' ), false );
 	assert.equal( isHttpsUrl( 'file:///etc/passwd' ), false );
 	assert.equal( isHttpsUrl( 'not a url' ), false );
+} );
+
+test( 'a repository may use http only on this computer', () => {
+	assert.equal( isSafeRepositoryUrl( 'http://127.0.0.1:8791/content.git' ), true );
+	assert.equal( isSafeRepositoryUrl( 'http://localhost:3000/content.git' ), true );
+	assert.equal( isSafeRepositoryUrl( 'http://example.com/content.git' ), false );
+	assert.equal( isSafeRepositoryUrl( 'http://user:pass@127.0.0.1/content.git' ), false );
+	assert.equal( isSafeRepositoryUrl( 'https://github.com/acme/content.git' ), true );
 } );
 
 test( 'rejects a content repository that is not https', () => {

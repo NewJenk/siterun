@@ -33,10 +33,44 @@ export function isHttpsUrl( value: string ): boolean {
 	}
 }
 
+function isLoopback( hostname: string ): boolean {
+	const host = hostname.toLowerCase();
+	return (
+		host === 'localhost' ||
+		host.endsWith( '.localhost' ) ||
+		host === '127.0.0.1' ||
+		host === '::1' ||
+		host === '[::1]'
+	);
+}
+
+/**
+ * A content repository must be HTTPS, except on this computer. A local Git
+ * server is how someone tries sync without a hosted repository, and loopback
+ * traffic never leaves the machine.
+ * @param value
+ */
+export function isSafeRepositoryUrl( value: string ): boolean {
+	try {
+		const url = new URL( value );
+		if ( url.username || url.password || value.length > 2048 ) {
+			return false;
+		}
+		return url.protocol === 'https:' || ( url.protocol === 'http:' && isLoopback( url.hostname ) );
+	} catch {
+		return false;
+	}
+}
+
 const httpsUrl = z
 	.string()
 	.max( 2048 )
 	.refine( isHttpsUrl, 'Use an https address.' );
+
+const repositoryUrl = z
+	.string()
+	.max( 2048 )
+	.refine( isSafeRepositoryUrl, 'Use an https address, or http on this computer.' );
 
 /** A writer that has nothing to say often sends an empty string. */
 const optionalVersion = z.preprocess(
@@ -126,7 +160,10 @@ export const joinManifestSchema = z.object( {
 		.optional(),
 	content: z
 		.object( {
-			repo: optionalHttpsUrl,
+			repo: z.preprocess(
+				( value ) => ( value === '' ? undefined : value ),
+				repositoryUrl.optional()
+			),
 			branch: z.preprocess(
 				( value ) => ( value === '' ? undefined : value ),
 				z.string().regex( BRANCH ).optional()
