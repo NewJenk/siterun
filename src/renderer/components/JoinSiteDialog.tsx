@@ -554,8 +554,8 @@ export function JoinSiteDialog( {
 										<InputControl
 											label={
 												needsToken
-													? __( 'Content repository token', 'siterun' )
-													: __( 'Use a different access token', 'siterun' )
+													? __( 'Sync key', 'siterun' )
+													: __( 'Use a different sync key', 'siterun' )
 											}
 											type="password"
 											value={ form.gitToken }
@@ -565,10 +565,10 @@ export function JoinSiteDialog( {
 											description={
 												needsToken
 													? __(
-															'Your teammate can send this separately. It is stored by StaticScope on this computer, never in the package.', 'siterun'
+															'Ask your teammate for this. It stays on this computer, inside StaticScope.', 'siterun'
 													  )
 													: __(
-															'The package includes access. Leave this blank unless the included token has stopped working.', 'siterun'
+															'The invitation includes it. Leave this blank unless the included key has stopped working.', 'siterun'
 													  )
 											}
 										/>

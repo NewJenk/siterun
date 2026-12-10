@@ -131,7 +131,7 @@ export function buildPlan( manifest: JoinManifest, files: JoinPackageFiles ): Jo
 			name: 'Content sync',
 			detail: `${ manifest.content.repo }${
 				manifest.content.branch ? ` (${ manifest.content.branch })` : ''
-			} · ${ files.access ? 'access included' : 'access token needed' }`,
+			} · ${ files.access ? 'access included' : 'sync key needed' }`,
 			status: 'install'
 		} );
 	}

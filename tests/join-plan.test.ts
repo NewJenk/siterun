@@ -105,7 +105,7 @@ test( 'the content plan says whether access is included', () => {
 	const separate = withoutAccess.find( ( item ) => item.kind === 'content' );
 
 	assert.match( included?.detail ?? '', /access included/ );
-	assert.match( separate?.detail ?? '', /access token needed/ );
+	assert.match( separate?.detail ?? '', /sync key needed/ );
 } );
 
 test( 'the starter and content sync appear when the package carries them', () => {
