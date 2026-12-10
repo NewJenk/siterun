@@ -520,7 +520,7 @@ export function JoinSiteDialog( {
 												autoComplete="off"
 												onChange={ ( event ) => update( 'licenceKey', event.currentTarget.value ) }
 												description={ __(
-													'Used once to download StaticScope and its add-ons. It is saved in the new site, never in the package.', 'siterun'
+													'Used once to download StaticScope and its add-ons. One key covers any number of sites. It is saved in the new site, never in the package.', 'siterun'
 												) }
 											/>
 											<Stack direction="row" gap="sm" align="center" wrap="wrap">

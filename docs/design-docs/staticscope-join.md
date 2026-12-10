@@ -83,8 +83,8 @@ contains no passwords, Git tokens or licence keys.
 
 - `wordpress.org`: install the pinned version from the WordPress.org API.
 - `url`: download an immutable package and verify `sha256`.
-- `licensed`: the collaborator supplies the plugin from their StaticScope
-  account; the join flow prompts for a zip or licence.
+- `licensed`: the collaborator supplies the plugin with a StaticScope key or
+  a zip; the join flow prompts for one.
 - `manual`: show the name and version and ask the person to install it, or use
   a starter backup.
 
@@ -149,8 +149,9 @@ must not be overwritten without a prompt.
 - **Git release** or **URL** covers custom code. The manifest carries an
   immutable archive URL and a SHA-256. siterun reads these today but does not
   download them yet; the package carries the code instead.
-- **Licensed** covers StaticScope and its paid add-ons. The collaborator brings
-  their own licence or zip; the app does not redistribute a paid build.
+- **Licensed** covers StaticScope and its add-ons. The collaborator brings a
+  key or zip; the app does not redistribute the build. One key covers any
+  number of sites, so a team shares it.
 - **Manual** is the fallback for private code with no source. A starter backup
   can carry the files once, but later updates need a real source.
 
@@ -204,8 +205,8 @@ StaticScope installed. Build and publish stay in StaticScope.
 - Only HTTPS package URLs; verify SHA-256 before installing.
 - Do not execute arbitrary code from a manifest without a checksum and a
   trusted source.
-- StaticScope and premium add-ons are licence-gated. The join flow asks for a
-  licence or a package; it does not bundle paid builds.
+- StaticScope and its add-ons are licence-gated for downloads. The join flow
+  asks for a key or a package; it does not bundle the builds.
 - A starter backup can contain user data. Share it only with the team and treat
   it as a private backup.
 
@@ -279,7 +280,7 @@ Overview’s numbered step cards:
    disclosure explains what the sync key is.
 3. **Send.** A preflight of what the file will contain: the theme and its
    size, custom plugins and their size, public plugins that will be downloaded
-   on their side, StaticScope items that need the recipient’s licence, and a
+   on their side, StaticScope items that are not in the file, and a
    reminder that content travels through Sync. Above 100 MB or 100 parts it
    warns and gives the CLI commands. Then the exact message in a read-only
    field, Download invitation, Copy message and, when the key is separate,
