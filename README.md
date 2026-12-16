@@ -28,6 +28,7 @@ To build it yourself, see [Run it](#run-it).
 ## What it does
 
 - Create a site with a name, a folder, WordPress, PHP, and optionally a `.local` domain and HTTPS.
+- Join a StaticScope team site from an invitation, or share a site as one package with its theme, custom plugins and an optional starter database.
 - Start, stop and delete sites; open a site or WP Admin inside siterun, with back, forward, reload and a browser fallback.
 - Sign in to WP Admin from the preview with the site's stored admin details.
 - See the site's WordPress version, PHP version, port, admin user and password.
