@@ -151,6 +151,9 @@ function resultGuidance( result: JoinSiteResult ): string {
 	if ( result.synced ) {
 		return __( 'You can change any of this later in StaticScope.', 'siterun' );
 	}
+	if ( result.connected ) {
+		return __( 'Open StaticScope to see why the first sync did not finish.', 'siterun' );
+	}
 	if ( result.content && result.staticscope && result.sync ) {
 		return __( 'Connect content sync in StaticScope when you are ready.', 'siterun' );
 	}
@@ -163,8 +166,8 @@ function resultGuidance( result: JoinSiteResult ): string {
 	return __( 'Open the site to start working.', 'siterun' );
 }
 
-function canConnectSync( result: JoinSiteResult ): boolean {
-	return result.content && result.staticscope && result.sync && ! result.connected;
+function canOpenStaticScope( result: JoinSiteResult ): boolean {
+	return result.content && result.staticscope && result.sync && ( ! result.connected || ! result.synced );
 }
 
 function baseName( filePath: string | null ): string {
@@ -290,6 +293,9 @@ export function JoinSiteDialog( {
 	}, [ form.packagePath, form.name, form.parentDirectory ] );
 
 	const submit = async () => {
+		if ( blocked ) {
+			return;
+		}
 		setSubmitted( true );
 		if ( ! preview || ! form.packagePath || ! targetPath || messages.length > 0 ) {
 			return;
@@ -593,13 +599,15 @@ export function JoinSiteDialog( {
 							<Button variant="minimal" tone="neutral" onClick={ onClose }>
 								{ __( 'Done', 'siterun' ) }
 							</Button>
-							{ canConnectSync( result ) ? (
+							{ canOpenStaticScope( result ) ? (
 								<Button
 									variant="solid"
 									tone="brand"
 									onClick={ () => onOpenStaticScope( result.site.id ) }
 								>
-									{ __( 'Connect content sync', 'siterun' ) }
+									{ result.connected
+										? __( 'Open StaticScope', 'siterun' )
+										: __( 'Connect content sync', 'siterun' ) }
 								</Button>
 							) : (
 								<Button variant="solid" tone="brand" onClick={ () => onOpenSite( result.site ) }>
@@ -615,8 +623,8 @@ export function JoinSiteDialog( {
 							<Button
 								type="submit"
 								form={ formId }
-								disabled={ ! preview || messages.length > 0 }
-								loading={ Boolean( busy ) }
+								disabled={ ! preview || messages.length > 0 || blocked }
+								loading={ Boolean( busy ) || joining }
 								loadingAnnouncement={ sprintf(
 									/* translators: %s: the site name. */
 									__( 'Joining %s', 'siterun' ),

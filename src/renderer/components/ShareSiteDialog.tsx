@@ -132,11 +132,9 @@ export function ShareSiteDialog( {
 										variant="outline"
 										tone="neutral"
 										size="compact"
-										onClick={ () =>
-											onFix( status.active && status.syncInstalled ? 'sync' : 'admin' )
-										}
+										onClick={ () => onFix( ready( status ) ? 'sync' : 'admin' ) }
 									>
-										{ status.active && status.syncInstalled
+										{ ready( status )
 											? __( 'Open StaticScope', 'siterun' )
 											: __( 'Open WP Admin', 'siterun' ) }
 									</Button>
@@ -208,6 +206,14 @@ export function ShareSiteDialog( {
 								'The package includes the theme and any plugin WordPress.org does not publish. StaticScope and its add-ons are not included: your teammate downloads them with their own key.', 'siterun'
 							) }
 						</Text>
+
+						{ status && ready( status ) && status.configured && status.repository ? (
+							<Text variant="body-sm" className="muted">
+								{ __(
+									'The package does not include your sync key. Send the key separately, or use Invite a teammate in StaticScope to include it in one file.', 'siterun'
+								) }
+							</Text>
+						) : null }
 
 						<SwitchControl
 							label={ __( 'Include a starter copy of the site', 'siterun' ) }
