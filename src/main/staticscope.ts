@@ -4,46 +4,11 @@
  * reports both plugins as absent.
  */
 
+import { parseSyncStatus } from '@shared/staticscope-status';
 import type { StaticScopeStatus } from '@shared/types';
 import { openExternalUrl } from './security';
 import { findSite } from './sites';
 import { pluginList, wp } from './wp-cli';
-
-interface SyncResponse {
-	configured?: unknown;
-	repository?: {
-		url?: unknown;
-		branch?: unknown;
-	};
-	status?: {
-		changes?: unknown;
-		conflicts?: unknown;
-		last_synced?: unknown;
-	};
-	error?: unknown;
-}
-
-function parseObject( raw: string ): SyncResponse | null {
-	const start = raw.indexOf( '{' );
-	if ( start < 0 ) {
-		return null;
-	}
-
-	try {
-		const value = JSON.parse( raw.slice( start ) ) as unknown;
-		return typeof value === 'object' && value !== null ? ( value as SyncResponse ) : null;
-	} catch {
-		return null;
-	}
-}
-
-function text( value: unknown ): string | null {
-	return typeof value === 'string' && value.trim() !== '' ? value : null;
-}
-
-function count( value: unknown ): number {
-	return typeof value === 'number' && Number.isFinite( value ) ? value : 0;
-}
 
 export async function staticscopeStatus( siteId: string ): Promise< StaticScopeStatus > {
 	const site = await findSite( siteId );
@@ -70,21 +35,12 @@ export async function staticscopeStatus( siteId: string ): Promise< StaticScopeS
 	}
 
 	try {
-		const response = parseObject( await wp( site.path, [ 'staticscope', 'sync', 'status' ] ) );
+		const response = parseSyncStatus( await wp( site.path, [ 'staticscope', 'sync', 'status' ] ) );
 		if ( ! response ) {
 			return { ...status, error: 'StaticScope did not return a status.' };
 		}
 
-		return {
-			...status,
-			configured: response.configured === true,
-			repository: text( response.repository?.url ),
-			branch: text( response.repository?.branch ),
-			changes: count( response.status?.changes ),
-			conflicts: count( response.status?.conflicts ),
-			lastSynced: text( response.status?.last_synced ),
-			error: text( response.error )
-		};
+		return { ...status, ...response };
 	} catch ( error ) {
 		return {
 			...status,
