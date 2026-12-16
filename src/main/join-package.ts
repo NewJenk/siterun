@@ -183,6 +183,32 @@ function partFileName( part: Part ): string {
 	return `${ prefix }-${ part.key }.zip`;
 }
 
+function assertPartsMatchManifest( parts: Part[], manifest: JoinManifest ): void {
+	const themes = new Set(
+		[ manifest.theme.stylesheet, manifest.theme.parent?.stylesheet ].filter(
+			( value ): value is string => typeof value === 'string' && value !== ''
+		)
+	);
+	const plugins = new Set(
+		manifest.plugins
+			.map( ( plugin ) => plugin.file.split( '/' )[ 0 ] ?? '' )
+			.filter( ( name ) => name !== '' )
+	);
+
+	for ( const part of parts ) {
+		if ( part.kind === 'theme' && ! themes.has( part.key ) ) {
+			throw new JoinDataError(
+				'That package contains a theme the manifest does not name, so it was not opened.'
+			);
+		}
+		if ( part.kind === 'plugin' && ! plugins.has( part.key ) ) {
+			throw new JoinDataError(
+				'That package contains a plugin the manifest does not name, so it was not opened.'
+			);
+		}
+	}
+}
+
 function readStream( zip: yauzl.ZipFile, entry: yauzl.Entry ): Promise< Readable > {
 	return new Promise( ( resolve, reject ) => {
 		zip.openReadStream( entry, ( error, stream ) => {
@@ -356,6 +382,7 @@ export async function readJoinPackageManifest( filePath: string ): Promise< Join
 		}
 
 		const manifest = await readManifest( zip, manifestEntry, directory );
+		assertPartsMatchManifest( parts, manifest );
 		const files: JoinPackageFiles = {
 			starter: parts.some( ( part ) => part.kind === 'starter' ),
 			access: parts.some( ( part ) => part.kind === 'access' ),
@@ -380,6 +407,14 @@ export async function openJoinPackage( filePath: string ): Promise< OpenJoinPack
 
 	try {
 		await fs.chmod( directory, 0o700 );
+
+		const manifestEntry = parts.find( ( part ) => part.kind === 'manifest' )?.entry;
+		if ( ! manifestEntry ) {
+			throw new JoinDataError( 'That package has no staticscope.json, so it is not a site share.' );
+		}
+
+		const manifest = await readManifest( zip, manifestEntry, directory );
+		assertPartsMatchManifest( parts, manifest );
 
 		const paths: OpenJoinPackage[ 'paths' ] = {
 			starter: null,
@@ -408,12 +443,6 @@ export async function openJoinPackage( filePath: string ): Promise< OpenJoinPack
 			}
 		}
 
-		const manifestEntry = parts.find( ( part ) => part.kind === 'manifest' )?.entry;
-		if ( ! manifestEntry ) {
-			throw new JoinDataError( 'That package has no staticscope.json, so it is not a site share.' );
-		}
-
-		const manifest = await readManifest( zip, manifestEntry, directory );
 		const files: JoinPackageFiles = {
 			starter: paths.starter !== null,
 			access: paths.access !== null,
@@ -532,7 +561,13 @@ function zipDirectory(
  * @param parts
  */
 export async function writeJoinPackage( parts: PackageParts ): Promise< void > {
-	if ( ! path.isAbsolute( parts.destination ) ) {
+	if (
+		parts.destination.length === 0 ||
+		parts.destination.length > 4096 ||
+		parts.destination.includes( '\0' ) ||
+		! path.isAbsolute( parts.destination ) ||
+		path.normalize( parts.destination ) !== parts.destination
+	) {
 		throw new JoinDataError( 'Choose where the package should be saved.' );
 	}
 

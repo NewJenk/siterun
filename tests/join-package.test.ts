@@ -4,10 +4,12 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { ZipArchive } from 'archiver';
+import yauzl from 'yauzl';
 import { JoinDataError } from '../src/shared/join-schema.ts';
 import {
 	openJoinPackage,
 	readJoinPackageManifest,
+	scrubStarterBackup,
 	writeJoinPackage
 } from '../src/main/join-package.ts';
 
@@ -134,6 +136,99 @@ test( 'a package with a file it did not expect is refused', async () => {
 test( 'a package with an unreadable manifest is refused', async () => {
 	const file = await makeZip( { 'staticscope.json': '{ "format": 1 }' } );
 	await assert.rejects( () => readJoinPackageManifest( file ), JoinDataError );
+} );
+
+test( 'bundled code the manifest does not name is refused before it is unpacked', async () => {
+	const file = await makeZip( {
+		'staticscope.json': JSON.stringify( MANIFEST ),
+		'plugins/extra-plugin.zip': 'PK\u0003\u0004not-really-a-zip'
+	} );
+
+	await assert.rejects(
+		() => readJoinPackageManifest( file ),
+		/the manifest does not name/
+	);
+	await assert.rejects( () => openJoinPackage( file ), /the manifest does not name/ );
+} );
+
+test( 'an invitation that names its bundled theme and plugin is accepted', async () => {
+	const file = await makeZip( {
+		'staticscope.json': JSON.stringify( MANIFEST ),
+		'themes/probe-theme.zip': 'PK\u0003\u0004theme',
+		'plugins/probe-plugin.zip': 'PK\u0003\u0004plugin'
+	} );
+
+	const summary = await readJoinPackageManifest( file );
+	assert.deepEqual( summary.files.themes, [ 'probe-theme' ] );
+	assert.deepEqual( summary.files.plugins, [ 'probe-plugin' ] );
+} );
+
+function readZipEntry( filePath: string, wanted: string ): Promise< string > {
+	return new Promise( ( resolve, reject ) => {
+		yauzl.open( filePath, { lazyEntries: true, autoClose: false }, ( error, zip ) => {
+			if ( error || ! zip ) {
+				reject( error ?? new Error( 'The zip could not be opened.' ) );
+				return;
+			}
+			zip.on( 'entry', ( entry: yauzl.Entry ) => {
+				if ( entry.fileName !== wanted ) {
+					zip.readEntry();
+					return;
+				}
+				zip.openReadStream( entry, ( readError, stream ) => {
+					if ( readError || ! stream ) {
+						zip.close();
+						reject( readError ?? new Error( 'The entry could not be read.' ) );
+						return;
+					}
+					const chunks: Buffer[] = [];
+					stream.on( 'data', ( chunk: Buffer ) => chunks.push( chunk ) );
+					stream.on( 'error', ( streamError ) => {
+						zip.close();
+						reject( streamError );
+					} );
+					stream.on( 'end', () => {
+						zip.close();
+						resolve( Buffer.concat( chunks ).toString( 'utf8' ) );
+					} );
+				} );
+			} );
+			zip.on( 'end', () => {
+				zip.close();
+				reject( new Error( `Missing entry ${ wanted }` ) );
+			} );
+			zip.on( 'error', reject );
+			zip.readEntry();
+		} );
+	} );
+}
+
+test( 'scrubbing a starter backup removes StaticScope options but keeps other files', async () => {
+	const source = await makeZip( {
+		'sql/site.sql': [
+			"INSERT INTO `wp_options` VALUES (1,'siteurl','http://localhost:8881','on');",
+			"INSERT INTO `wp_options` VALUES (2,'staticscope_license_key','SC-secret','on'),(3,'blogdescription','Hello','on');"
+		].join( '\n' ),
+		'wp-content/plugins/probe/probe.php': '<?php // Probe'
+	} );
+	const destination = path.join( path.dirname( source ), 'site-starter.zip' );
+
+	await scrubStarterBackup( source, destination );
+
+	const sql = await readZipEntry( destination, 'sql/site.sql' );
+	assert.doesNotMatch( sql, /staticscope_license_key/ );
+	assert.match( sql, /blogdescription/ );
+	assert.equal(
+		await readZipEntry( destination, 'wp-content/plugins/probe/probe.php' ),
+		'<?php // Probe'
+	);
+} );
+
+test( 'scrubbing a backup with no database dump is refused', async () => {
+	const source = await makeZip( { 'wp-config.php': '<?php' } );
+	const destination = path.join( path.dirname( source ), 'site-starter.zip' );
+
+	await assert.rejects( () => scrubStarterBackup( source, destination ), JoinDataError );
 } );
 
 test( 'a non-zip file is refused with a sentence', async () => {
