@@ -14,7 +14,7 @@ import {
 	JoinDataError,
 	parseLicenceProducts,
 	type LicenceProducts
-} from '@shared/join-schema';
+} from '../shared/join-schema.ts';
 
 const UPDATE_ENDPOINT = 'https://downloads.getstaticscope.com/updates';
 const KEY_PATTERN = /^SC(?:-[0-9A-HJKMNP-TV-Z]{4}){8}$/;
@@ -22,7 +22,21 @@ const MAX_JSON_BYTES = 512 * 1024;
 const MAX_PRODUCT_BYTES = 128 * 1024 * 1024;
 
 export function normalizeLicenceKey( value: string ): string {
-	return value.trim().toUpperCase();
+	const trimmed = value.trim().toUpperCase();
+	let body = trimmed.replace( /[^A-Z0-9]/g, '' );
+
+	if ( body.startsWith( 'SC' ) ) {
+		body = body.slice( 2 );
+	}
+
+	// The same harmless misreadings the WordPress plugin accepts.
+	body = body.replace( /O/g, '0' ).replace( /[IL]/g, '1' );
+
+	if ( ! /^[0-9A-HJKMNP-TV-Z]{32}$/.test( body ) ) {
+		return trimmed;
+	}
+
+	return `SC-${ body.match( /.{4}/g )?.join( '-' ) ?? body }`;
 }
 
 export function isValidLicenceKey( key: string ): boolean {
