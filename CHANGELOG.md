@@ -6,8 +6,7 @@ Every user-visible change goes here. Keep the newest entry first and say what ch
 
 ### Added
 
-- **Join a StaticScope team site.** Open a teammate's `.staticscope` invitation, check what it will install, and create a matching local site with its theme, plugins and content connection. StaticScope and add-ons can come from a licence key or from plugin zips you choose, and the site continues without them if you are not ready.
-- **Share a site.** The Share with your team card and Share this site action check that StaticScope and Content Sync are ready, then write one package with the site's theme, custom plugins and an optional starter copy of the database. StaticScope options are removed from the starter, so your licence key and sync key do not travel with it.
+- **Join a StaticScope team site.** Open a teammate's `.staticscope` invitation, check what it will install, and create a matching local site. Add your StaticScope licence key or plugin packages; siterun creates WordPress and installs StaticScope, then StaticScope's own join flow installs the theme and plugins and connects the content. Invitations are created in StaticScope → Sync → Invite a teammate.
 
 ## 0.3.0 — 2026-12-07
 
