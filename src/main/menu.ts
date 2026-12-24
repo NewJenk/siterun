@@ -36,11 +36,6 @@ export function buildMenu(
 			label: 'File',
 			submenu: [
 				{ id: 'new-site', label: 'New Site', accelerator: 'CmdOrCtrl+N', click: () => sendCommand( 'new-site' ) },
-				{
-					id: 'join-site',
-					label: 'Join a StaticScope Site…',
-					click: () => sendCommand( 'join-site' )
-				},
 				...( isMac
 					? [
 							{ label: 'Show siterun', click: showWindow },

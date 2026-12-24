@@ -23,7 +23,6 @@ import { ExportDialog } from './components/ExportDialog';
 import { JoinSiteDialog } from './components/JoinSiteDialog';
 import { PreferencesDialog } from './components/PreferencesDialog';
 import { RestoreDialog } from './components/RestoreDialog';
-import { ShareSiteDialog } from './components/ShareSiteDialog';
 import { SitePage } from './components/SitePage';
 import { SiteCredentialsDialog } from './components/SiteCredentialsDialog';
 import { PreviewChrome } from './features/site-preview/PreviewChrome';
@@ -46,7 +45,6 @@ type Dialog =
 	| { kind: 'credentials'; siteId: string }
 	| { kind: 'delete'; siteId: string }
 	| { kind: 'export'; siteId: string }
-	| { kind: 'share'; siteId: string }
 	| { kind: 'restore'; siteId: string }
 	| { kind: 'wp-cli'; siteId: string }
 	| { kind: 'database'; tab: 'browse' | 'sql' }
@@ -169,8 +167,6 @@ export function App() {
 			}
 			if ( command === 'new-site' ) {
 				setDialog( { kind: 'create', source: 'blank' } );
-			} else if ( command === 'join-site' ) {
-				setDialog( { kind: 'join' } );
 			} else if ( command === 'settings' ) {
 				setDialog( { kind: 'preferences' } );
 			} else {
@@ -235,27 +231,6 @@ export function App() {
 			// A join can create the site and then stop, so read the list again.
 			await refresh();
 		}
-	};
-
-	const share = ( site: Site, includeStarter: boolean ) => {
-		void attempt( async () => {
-			const destination = await window.siterun.chooseShareDestination(
-				`${ slugify( site.name ) }.staticscope`
-			);
-			if ( ! destination ) {
-				return;
-			}
-			await window.siterun.shareSite( { siteId: site.id, destination, includeStarter } );
-			setDialog( null );
-			toast(
-				sprintf(
-					/* translators: %s: where the package was saved. */
-					__( 'Package saved to %s', 'siterun' ),
-					destination
-				),
-				'success'
-			);
-		} );
 	};
 
 	const start = ( site: Site ) => {
@@ -451,11 +426,6 @@ export function App() {
 				onStop={ () => stop( selected ) }
 				onSettings={ () => setDialog( { kind: 'site-settings', siteId: selected.id } ) }
 				onExport={ () => setDialog( { kind: 'export', siteId: selected.id } ) }
-				onShare={ () => setDialog( { kind: 'share', siteId: selected.id } ) }
-				onOpenStaticScope={ () =>
-					void attempt( () => window.siterun.openStaticScope( selected.id ) )
-				}
-				onOpenAdmin={ () => openInBrowser( selected, 'admin' ) }
 				onRestore={ () => setDialog( { kind: 'restore', siteId: selected.id } ) }
 				onWpCli={ () => setDialog( { kind: 'wp-cli', siteId: selected.id } ) }
 				onDelete={ () => setDialog( { kind: 'delete', siteId: selected.id } ) }
@@ -648,33 +618,6 @@ export function App() {
 							const site = dialogSite( dialog.siteId );
 							if ( site ) {
 								exportSite( site, mode );
-							}
-						} }
-						onClose={ () => setDialog( null ) }
-					/>
-				) : null }
-
-				{ dialog?.kind === 'share' && dialogSite( dialog.siteId ) ? (
-					<ShareSiteDialog
-						site={ dialogSite( dialog.siteId ) }
-						open
-						busy={ busy }
-						onShare={ ( includeStarter ) => {
-							const site = dialogSite( dialog.siteId );
-							if ( site ) {
-								share( site, includeStarter );
-							}
-						} }
-						onCheck={ () => window.siterun.staticscopeStatus( dialog.siteId ) }
-						onFix={ ( target ) => {
-							const site = dialogSite( dialog.siteId );
-							if ( ! site ) {
-								return;
-							}
-							if ( target === 'sync' ) {
-								void attempt( () => window.siterun.openStaticScope( site.id ) );
-							} else {
-								openInBrowser( site, 'admin' );
 							}
 						} }
 						onClose={ () => setDialog( null ) }

@@ -43,24 +43,6 @@ export async function chooseProductZips( window: BrowserWindow ): Promise< strin
 	return result.canceled ? [] : result.filePaths.slice( 0, 20 );
 }
 
-export async function chooseShareDestination(
-	window: BrowserWindow,
-	suggestedName: string
-): Promise< string | null > {
-	const result = await dialog.showSaveDialog( window, {
-		title: 'Share this site',
-		defaultPath: suggestedName,
-		filters: [ { name: 'StaticScope package', extensions: [ 'staticscope' ] } ],
-		properties: [ 'createDirectory', 'showOverwriteConfirmation' ]
-	} );
-	if ( result.canceled || ! result.filePath ) {
-		return null;
-	}
-	return result.filePath.endsWith( '.staticscope' )
-		? result.filePath
-		: `${ result.filePath }.staticscope`;
-}
-
 export function chooseBackupFile( window: BrowserWindow ): Promise< string | null > {
 	return chooseFile( window, {
 		title: 'Choose a site backup',

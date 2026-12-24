@@ -99,15 +99,6 @@ export function buildPlan( manifest: JoinManifest, files: JoinPackageFiles ): Jo
 		} );
 	}
 
-	if ( files.starter ) {
-		plan.push( {
-			kind: 'starter',
-			name: 'Starter site',
-			detail: 'Users, menus and settings are imported once',
-			status: 'included'
-		} );
-	}
-
 	plan.push( {
 		kind: 'wordpress',
 		name: `WordPress ${ manifest.wordpress ?? 'latest' }`,

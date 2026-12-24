@@ -62,7 +62,7 @@ export interface LocateSiteResult {
 	relinked: number;
 }
 
-export type MenuCommand = 'new-site' | 'join-site' | 'settings' | 'about';
+export type MenuCommand = 'new-site' | 'settings' | 'about';
 
 export interface CreateSiteParams {
 	name: string;
@@ -268,15 +268,10 @@ export interface JoinManifest {
 		/** Whether the package carries the repository token. */
 		access?: 'included' | 'separate';
 	};
-	starter?: null | {
-		url?: string;
-		sha256?: string;
-	};
 }
 
 /** What a `.staticscope` file actually carries, as opposed to what it names. */
 export interface JoinPackageFiles {
-	starter: boolean;
 	/** Whether access.json, with the repository token, is in the package. */
 	access: boolean;
 	/** Stylesheets bundled in the package, the parent theme included. */
@@ -296,7 +291,7 @@ export interface JoinPackageSummary {
 export type JoinPlanStatus = 'included' | 'install' | 'key' | 'manual';
 
 export interface JoinPlanItem {
-	kind: 'theme' | 'plugin' | 'wordpress' | 'php' | 'starter' | 'content';
+	kind: 'theme' | 'plugin' | 'wordpress' | 'php' | 'content';
 	name: string;
 	detail: string;
 	status: JoinPlanStatus;
@@ -333,29 +328,6 @@ export interface JoinSiteResult {
 	synced: boolean;
 }
 
-/** What the StaticScope plugin and its Content Sync add-on are doing. */
-export interface StaticScopeStatus {
-	installed: boolean;
-	active: boolean;
-	syncInstalled: boolean;
-	syncActive: boolean;
-	configured: boolean;
-	repository: string | null;
-	branch: string | null;
-	changes: number;
-	conflicts: number;
-	lastSynced: string | null;
-	error: string | null;
-}
-
-export interface ShareSiteParams {
-	siteId: string;
-	destination: string;
-	/** The starter carries users, settings and menus, and the whole database. */
-	includeStarter: boolean;
-}
-
-
 /** The surface the preload script exposes on `window.siterun`. */
 export interface SiterunApi {
 	getAppInfo: () => Promise< AppInfo >;
@@ -370,12 +342,9 @@ export interface SiterunApi {
 
 	inspectJoinPackage: ( packagePath: string ) => Promise< JoinPreview >;
 	joinSite: ( params: JoinSiteParams ) => Promise< JoinSiteResult >;
-	shareSite: ( params: ShareSiteParams ) => Promise< string >;
-	staticscopeStatus: ( siteId: string ) => Promise< StaticScopeStatus >;
 	openStaticScope: ( siteId: string ) => Promise< void >;
 	chooseJoinPackage: () => Promise< string | null >;
 	chooseProductZips: () => Promise< string[] >;
-	chooseShareDestination: ( suggestedName: string ) => Promise< string | null >;
 
 	openDatabase: ( siteId: string ) => Promise< DatabaseSummary >;
 	refreshDatabase: ( siteId: string ) => Promise< DatabaseSummary >;

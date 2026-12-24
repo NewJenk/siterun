@@ -14,7 +14,6 @@ import {
 	globe,
 	offline,
 	seen,
-	share,
 	table,
 	trash,
 	unseen,
@@ -30,9 +29,8 @@ import {
 	Stack,
 	Text
 } from '@wordpress/ui';
-import type { OperationProgress, Site, StaticScopeStatus } from '@shared/types';
+import type { OperationProgress, Site } from '@shared/types';
 import { QuietView } from '../features/quiet-view/QuietView';
-import { useStaticScopeStatus } from '../hooks/useStaticScopeStatus';
 import { formatPath, siteStatus, siteSummary } from '../lib/site-view';
 
 interface Props {
@@ -48,9 +46,6 @@ interface Props {
 	onSettings: () => void;
 	onExport: () => void;
 	onRestore: () => void;
-	onShare: () => void;
-	onOpenStaticScope: () => void;
-	onOpenAdmin: () => void;
 	onWpCli: () => void;
 	onDelete: () => void;
 	onDatabase: ( tab: 'browse' | 'sql' ) => void;
@@ -98,7 +93,6 @@ function SiteMenu( {
 	onSettings,
 	onExport,
 	onRestore,
-	onShare,
 	onWpCli,
 	onOpenInBrowser,
 	onReveal,
@@ -118,8 +112,6 @@ function SiteMenu( {
 	| 'onPreview'
 	| 'onCopy'
 	| 'onDatabase'
-	| 'onOpenStaticScope'
-	| 'onOpenAdmin'
 > ) {
 	return (
 		<Menu.Root>
@@ -139,9 +131,6 @@ function SiteMenu( {
 				</Menu.Item>
 				<Menu.Item onClick={ onRestore }>
 					<Menu.ItemLabel>{ __( 'Restore from a backup…', 'siterun' ) }</Menu.ItemLabel>
-				</Menu.Item>
-				<Menu.Item onClick={ onShare }>
-					<Menu.ItemLabel>{ __( 'Share this site…', 'siterun' ) }</Menu.ItemLabel>
 				</Menu.Item>
 				<Menu.Item onClick={ onWpCli }>
 					<Menu.ItemLabel>{ __( 'Run WP-CLI…', 'siterun' ) }</Menu.ItemLabel>
@@ -165,143 +154,11 @@ function SiteMenu( {
 	);
 }
 
-function TeamCard( {
-	status,
-	onShare,
-	onOpenStaticScope,
-	onOpenAdmin,
-	onRefresh
-}: {
-	status: StaticScopeStatus | null;
-	onShare: () => void;
-	onOpenStaticScope: () => void;
-	onOpenAdmin: () => void;
-	onRefresh: () => Promise< void > | void;
-} ) {
-	const [ checking, setChecking ] = useState( false );
-
-	if ( ! status || ( ! status.installed && ! status.syncInstalled ) ) {
-		return null;
-	}
-
-	const ready = status.active && status.syncActive;
-	let message: string = __( 'StaticScope is not ready to share this site yet.', 'siterun' );
-
-	if ( ! status.installed ) {
-		message = __( 'StaticScope is not installed.', 'siterun' );
-	} else if ( ! status.active ) {
-		message = __( 'StaticScope is turned off. Turn it on in Plugins, then check again.', 'siterun' );
-	} else if ( ! status.syncInstalled ) {
-		message = __( 'StaticScope Content Sync is not installed.', 'siterun' );
-	} else if ( ! status.syncActive ) {
-		message = __( 'Content Sync is turned off. Turn it on in Plugins, then check again.', 'siterun' );
-	} else if ( ! status.configured ) {
-		message = __(
-			'Connect a content repository in StaticScope → Sync, so content comes with the site.', 'siterun'
-		);
-	} else {
-		message = sprintf(
-			/* translators: 1: repository address, 2: branch. */
-			__( 'Connected to %1$s on %2$s.', 'siterun' ),
-			status.repository ?? '',
-			status.branch || 'main'
-		);
-	}
-
-	const check = () => {
-		setChecking( true );
-		void Promise.resolve( onRefresh() ).finally( () => setChecking( false ) );
-	};
-
-	return (
-		<Card.Root className="site-card site-card-wide site-team-card">
-			<Card.Header>
-				<div className="site-card-heading">
-					<Card.Title>{ __( 'Share with your team', 'siterun' ) }</Card.Title>
-					<Stack direction="row" gap="sm" align="center" wrap="wrap">
-						{ ready && status.configured ? (
-							<Badge intent="stable">{ __( 'Content sync on', 'siterun' ) }</Badge>
-						) : null }
-						{ ready && ! status.configured ? (
-							<Badge intent="low">{ __( 'No repository', 'siterun' ) }</Badge>
-						) : null }
-						{ ready && status.conflicts > 0 ? (
-							<Badge intent="high">
-								{ sprintf(
-									/* translators: %d: the number of conflicts. */
-									__( '%d conflicts', 'siterun' ),
-									status.conflicts
-								) }
-							</Badge>
-						) : null }
-					</Stack>
-				</div>
-			</Card.Header>
-			<Card.Content>
-				<Stack direction="column" gap="md">
-					<Text variant="body-md" className="muted">
-						{ message }
-					</Text>
-					{ status.error ? (
-						<Text variant="body-sm" className="muted">
-							{ status.error }
-						</Text>
-					) : null }
-					{ status.lastSynced ? (
-						<Text variant="body-sm" className="muted">
-							{ sprintf(
-								/* translators: %s: a date and time. */
-								__( 'Last synced %s', 'siterun' ),
-								new Date( status.lastSynced ).toLocaleString()
-							) }
-						</Text>
-					) : null }
-					<Stack direction="row" gap="sm" wrap="wrap">
-						<Button
-							variant="solid"
-							tone="brand"
-							size="compact"
-							disabled={ ! ready }
-							onClick={ onShare }
-						>
-							<Icon icon={ share } size={ 16 } />
-							{ __( 'Share this site…', 'siterun' ) }
-						</Button>
-						{ ready ? (
-							<Button variant="outline" tone="neutral" size="compact" onClick={ onOpenStaticScope }>
-								{ __( 'Open StaticScope', 'siterun' ) }
-							</Button>
-						) : (
-							<Button variant="outline" tone="neutral" size="compact" onClick={ onOpenAdmin }>
-								{ __( 'Open WP Admin', 'siterun' ) }
-							</Button>
-						) }
-						{ ! ready || ! status.configured ? (
-							<Button
-								variant="minimal"
-								tone="neutral"
-								size="compact"
-								loading={ checking }
-								onClick={ check }
-							>
-								{ __( 'Check again', 'siterun' ) }
-							</Button>
-						) : null }
-					</Stack>
-				</Stack>
-			</Card.Content>
-		</Card.Root>
-	);
-}
-
 export function SitePage( props: Props ) {
 	const { site, homePath, busy, quiet, onQuietChange } = props;
 	const [ showPassword, setShowPassword ] = useState( false );
 	const status = siteStatus( site );
 	const operationBusy = Boolean( busy );
-	const { status: staticscope, refresh: refreshStaticScope } = useStaticScopeStatus(
-		site.missing ? null : site.id
-	);
 
 	if ( site.missing ) {
 		return (
@@ -418,7 +275,6 @@ export function SitePage( props: Props ) {
 					<SiteMenu
 						onSettings={ props.onSettings }
 						onExport={ props.onExport }
-						onShare={ props.onShare }
 						onRestore={ props.onRestore }
 						onWpCli={ props.onWpCli }
 						onOpenInBrowser={ props.onOpenInBrowser }
@@ -469,14 +325,6 @@ export function SitePage( props: Props ) {
 					/>
 				</Stack>
 			</div>
-
-			<TeamCard
-				status={ staticscope }
-				onShare={ props.onShare }
-				onOpenStaticScope={ props.onOpenStaticScope }
-				onOpenAdmin={ props.onOpenAdmin }
-				onRefresh={ () => refreshStaticScope( true ) }
-			/>
 
 			<div className="site-grid">
 				<Card.Root className="site-card">

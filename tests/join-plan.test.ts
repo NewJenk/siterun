@@ -25,14 +25,14 @@ function manifest( overrides: Partial< JoinManifest > = {} ): JoinManifest {
 }
 
 test( 'a bundled theme and plugin are already in the package', () => {
-	const plan = buildPlan( manifest(), { starter: false, access: false, themes: [ 'acme-theme' ], plugins: [ 'acme-blocks' ] } );
+	const plan = buildPlan( manifest(), { access: false, themes: [ 'acme-theme' ], plugins: [ 'acme-blocks' ] } );
 
 	assert.equal( plan[ 0 ]?.status, 'included' );
 	assert.match( plan[ 0 ]?.detail ?? '', /Bundled/ );
 } );
 
 test( 'a theme from WordPress.org is downloaded', () => {
-	const plan = buildPlan( manifest(), { starter: false, access: false, themes: [], plugins: [] } );
+	const plan = buildPlan( manifest(), { access: false, themes: [], plugins: [] } );
 	assert.equal( plan[ 0 ]?.status, 'install' );
 	assert.match( plan[ 0 ]?.detail ?? '', /WordPress\.org 1\.4\.2/ );
 } );
@@ -58,7 +58,7 @@ test( 'a licensed plugin asks for the key, and a manual one asks for a file', ()
 				}
 			]
 		} ),
-		{ starter: false, access: false, themes: [ 'acme-theme' ], plugins: [] }
+		{ access: false, themes: [ 'acme-theme' ], plugins: [] }
 	);
 
 	const plugins = plan.filter( ( item ) => item.kind === 'plugin' );
@@ -77,7 +77,7 @@ test( 'a parent theme that is not bundled is not promised to download', () => {
 				parent: { stylesheet: 'acme-parent' }
 			}
 		} ),
-		{ starter: false, access: false, themes: [], plugins: [] }
+		{ access: false, themes: [], plugins: [] }
 	);
 
 	assert.equal( plan[ 1 ]?.status, 'manual' );
@@ -89,13 +89,11 @@ test( 'the content plan says whether access is included', () => {
 		content: { repo: 'https://github.com/acme/content.git', branch: 'main' }
 	} );
 	const withAccess = buildPlan( manifestWithContent, {
-		starter: false,
 		access: true,
 		themes: [ 'acme-theme' ],
 		plugins: []
 	} );
 	const withoutAccess = buildPlan( manifestWithContent, {
-		starter: false,
 		access: false,
 		themes: [ 'acme-theme' ],
 		plugins: []
@@ -108,13 +106,12 @@ test( 'the content plan says whether access is included', () => {
 	assert.match( separate?.detail ?? '', /sync key needed/ );
 } );
 
-test( 'the starter and content sync appear when the package carries them', () => {
+test( 'content sync appears when the package names a repository', () => {
 	const plan = buildPlan(
 		manifest( { content: { repo: 'https://github.com/acme/content.git', branch: 'main' } } ),
-		{ starter: true, access: false, themes: [ 'acme-theme' ], plugins: [] }
+		{ access: false, themes: [ 'acme-theme' ], plugins: [] }
 	);
 
-	assert.ok( plan.some( ( item ) => item.kind === 'starter' && item.status === 'included' ) );
 	assert.ok( plan.some( ( item ) => item.kind === 'content' ) );
 } );
 

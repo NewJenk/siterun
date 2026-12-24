@@ -78,11 +78,6 @@ const optionalVersion = z.preprocess(
 	z.string().regex( VERSION ).optional()
 );
 
-const optionalHttpsUrl = z.preprocess(
-	( value ) => ( value === '' ? undefined : value ),
-	httpsUrl.optional()
-);
-
 const sourceSchema = z.union( [
 	z.object( {
 		type: z.literal( 'wordpress.org' ),
@@ -170,17 +165,6 @@ export const joinManifestSchema = z.object( {
 			),
 			access: z.enum( [ 'included', 'separate' ] ).optional()
 		} )
-		.nullish(),
-	starter: z
-		.union( [
-			z.object( {
-				url: optionalHttpsUrl,
-				sha256: z
-					.string()
-					.regex( /^[a-f0-9]{64}$/i )
-					.optional()
-			} )
-		] )
 		.nullish()
 } );
 

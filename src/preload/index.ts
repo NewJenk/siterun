@@ -17,7 +17,6 @@ import type {
 	MenuCommand,
 	OperationProgress,
 	Preferences,
-	ShareSiteParams,
 	SiteSettingsPatch,
 	SqlMode,
 	SiterunApi
@@ -51,14 +50,10 @@ const api: SiterunApi = {
 	exportSite: ( request: ExportRequest ) => ipcRenderer.invoke( IPC.siteExport, request ),
 	inspectJoinPackage: ( packagePath: string ) => ipcRenderer.invoke( IPC.joinInspect, packagePath ),
 	joinSite: ( params: JoinSiteParams ) => ipcRenderer.invoke( IPC.joinCreate, params ),
-	shareSite: ( params: ShareSiteParams ) => ipcRenderer.invoke( IPC.shareSite, params ),
-	staticscopeStatus: ( siteId: string ) => ipcRenderer.invoke( IPC.staticscopeStatus, siteId ),
 	openStaticScope: ( siteId: string ) => ipcRenderer.invoke( IPC.staticscopeOpen, siteId ),
 
 	chooseJoinPackage: () => ipcRenderer.invoke( IPC.joinFile ),
 	chooseProductZips: () => ipcRenderer.invoke( IPC.productZips ),
-	chooseShareDestination: ( suggestedName: string ) =>
-		ipcRenderer.invoke( IPC.shareDestination, suggestedName ),
 
 	openDatabase: ( siteId: string ) => ipcRenderer.invoke( IPC.databaseOpen, siteId ),
 	refreshDatabase: ( siteId: string ) => ipcRenderer.invoke( IPC.databaseRefresh, siteId ),

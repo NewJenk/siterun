@@ -12,7 +12,6 @@ import type {
 	JoinSiteParams,
 	OperationProgress,
 	Preferences,
-	ShareSiteParams,
 	SiteSettingsPatch
 } from '@shared/types';
 import { forgetResolvedCli, resolveCli } from './cli';
@@ -23,16 +22,14 @@ import {
 	chooseExportDestination,
 	chooseFolder,
 	chooseJoinPackage,
-	chooseProductZips,
-	chooseShareDestination
+	chooseProductZips
 } from './dialogs';
 import { DatabaseService } from './database';
 import { inspectJoinPackage, joinSite } from './join';
 import type { PreferencesStore } from './preferences';
 import { openExternalUrl } from './security';
 import { PreviewController } from './preview/preview-controller';
-import { shareSite } from './share';
-import { openStaticScope, staticscopeStatus } from './staticscope';
+import { openStaticScope } from './staticscope';
 import { openFolder, openTerminal } from './shell';
 import { locateSite, repairMovedSites } from './site-locate';
 import { ensureSiteMarkers } from './site-location';
@@ -208,22 +205,7 @@ export function registerIpc( { window, preferences, onRendererReady }: Options )
 		}
 	} );
 
-	handle( IPC.staticscopeStatus, ( siteId: string ) => staticscopeStatus( String( siteId ) ) );
 	handle( IPC.staticscopeOpen, ( siteId: string ) => openStaticScope( String( siteId ) ) );
-
-	handle( IPC.shareSite, ( params: ShareSiteParams ) => {
-		if ( ! isRecord( params ) ) {
-			throw new Error( 'The sharing details were not understood.' );
-		}
-		return shareSite(
-			{
-				siteId: String( params.siteId ?? '' ),
-				destination: String( params.destination ?? '' ),
-				includeStarter: params.includeStarter === true
-			},
-			progress
-		);
-	} );
 
 	handle( IPC.databaseOpen, ( siteId: string ) => database.open( String( siteId ) ) );
 	handle( IPC.databaseRefresh, ( siteId: string ) => database.refresh( String( siteId ) ) );
@@ -317,9 +299,6 @@ export function registerIpc( { window, preferences, onRendererReady }: Options )
 	handle( IPC.productZips, () => chooseProductZips( window ) );
 	handle( IPC.exportDestination, ( suggestedName: string ) =>
 		chooseExportDestination( window, path.basename( String( suggestedName ) ) )
-	);
-	handle( IPC.shareDestination, ( suggestedName: string ) =>
-		chooseShareDestination( window, path.basename( String( suggestedName ) ) )
 	);
 
 	handle( IPC.wordpressVersions, () => getWordPressVersions() );

@@ -289,8 +289,11 @@ export function JoinSiteDialog( {
 		if ( ! form.parentDirectory.trim() ) {
 			found.push( __( 'Choose where the site should live.', 'siterun' ) );
 		}
+		if ( needsKey && ! form.licenceKey.trim() && form.productZips.length === 0 ) {
+			found.push( __( 'Add your StaticScope key or the plugin packages to join.', 'siterun' ) );
+		}
 		return found;
-	}, [ form.packagePath, form.name, form.parentDirectory ] );
+	}, [ form.packagePath, form.name, form.parentDirectory, form.licenceKey, form.productZips, needsKey ] );
 
 	const submit = async () => {
 		if ( blocked ) {
@@ -415,7 +418,7 @@ export function JoinSiteDialog( {
 								<>
 									<Text variant="body-md">
 										{ __(
-											'Choose the .staticscope file your teammate sent. siterun sets up the same WordPress, theme and plugins, then brings the content down.', 'siterun'
+											'Choose the .staticscope file your teammate sent. siterun creates the same WordPress, then StaticScope installs the theme and plugins and brings the content down.', 'siterun'
 										) }
 									</Text>
 									<div>
@@ -580,10 +583,10 @@ export function JoinSiteDialog( {
 										/>
 									) : null }
 
-									{ needsKey || needsToken ? (
+									{ needsToken ? (
 										<Text variant="body-sm" className="muted">
 											{ __(
-												'You can join without these and add them later in StaticScope. Anything still missing is listed when the site is ready.', 'siterun'
+												'You can join without the sync key and connect the content later in StaticScope. Anything still missing is listed when the site is ready.', 'siterun'
 											) }
 										</Text>
 									) : null }
