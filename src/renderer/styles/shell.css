@@ -372,7 +372,7 @@ code {
 .join-banner {
 	display: flex;
 	flex-direction: column;
-	gap: var(--wpds-dimension-gap-md);
+	gap: var(--wpds-dimension-gap-sm);
 	padding: var(--wpds-dimension-padding-lg);
 	border: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak);
 	border-radius: var(--wpds-border-radius-lg);
@@ -386,16 +386,31 @@ code {
 	gap: var(--wpds-dimension-gap-md);
 }
 
-.join-banner-lockup {
-	flex: none;
-	width: 150px;
-	height: auto;
+.join-banner-brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.6em;
 	color: var(--wpds-color-foreground-content-neutral);
+	font-size: 14px;
+}
+
+.join-banner-mark {
+	flex: none;
+	width: 0.824em;
+	height: 1.057em;
+	color: var(--wpds-color-foreground-interactive-brand);
+}
+
+.join-banner-name {
+	font-size: 1em;
+	font-weight: var(--wpds-typography-font-weight-emphasis);
+	line-height: 1;
+	letter-spacing: -0.015em;
 }
 
 .join-banner-link {
 	flex: none;
-	margin-inline-end: calc(var(--wpds-dimension-gap-sm) * -1);
+	padding-inline: 0;
 	color: var(--wpds-color-foreground-interactive-brand);
 	font-size: var(--wpds-typography-font-size-sm);
 	font-weight: var(--wpds-typography-font-weight-emphasis);

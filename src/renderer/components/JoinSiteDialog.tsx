@@ -21,7 +21,6 @@ import type {
 	Site
 } from '@shared/types';
 import { ProgressNotice } from './ProgressNotice';
-import { StaticScopeLockup } from './StaticScopeLockup';
 import { proposedSitePath } from '../lib/create-site';
 import { messageFrom } from '../lib/errors';
 
@@ -180,7 +179,40 @@ function StaticScopeIntro( { onOpenWebsite }: { onOpenWebsite: () => void } ) {
 	return (
 		<div className="join-banner">
 			<div className="join-banner-head">
-				<StaticScopeLockup className="join-banner-lockup" />
+				<div className="join-banner-brand">
+					<svg
+						className="join-banner-mark"
+						viewBox="0 0 106 136"
+						aria-hidden="true"
+						focusable="false"
+					>
+						<g transform="translate(-67 -57)">
+							<path
+								d="M160 70H80V108L160 132V170H80"
+								fill="none"
+								stroke="currentColor"
+								strokeWidth="26"
+								strokeLinejoin="miter"
+								strokeLinecap="butt"
+							/>
+							<path
+								d="M75 183H165"
+								fill="none"
+								stroke="currentColor"
+								strokeWidth="4"
+								opacity="0.55"
+							/>
+							<path
+								d="M70 191H170"
+								fill="none"
+								stroke="currentColor"
+								strokeWidth="4"
+								opacity="0.55"
+							/>
+						</g>
+					</svg>
+					<span className="join-banner-name">StaticScope</span>
+				</div>
 				<Button
 					className="join-banner-link"
 					variant="minimal"
