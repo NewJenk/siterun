@@ -369,6 +369,38 @@ code {
 	align-self: flex-start;
 }
 
+.join-brand {
+	display: flex;
+	gap: var(--wpds-dimension-gap-md);
+	align-items: flex-start;
+	padding: var(--wpds-dimension-padding-md);
+	border: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak);
+	border-radius: var(--wpds-border-radius-md);
+	background: var(--wpds-color-background-surface-neutral-weak);
+}
+
+.join-brand-mark {
+	flex: none;
+	width: 44px;
+	height: 44px;
+	color: var(--wpds-color-foreground-interactive-brand);
+}
+
+.join-brand-copy {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--wpds-dimension-gap-xs);
+	min-width: 0;
+}
+
+.join-brand-heading {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--wpds-dimension-gap-xs) var(--wpds-dimension-gap-sm);
+}
+
 .join-plan {
 	display: flex;
 	flex-direction: column;

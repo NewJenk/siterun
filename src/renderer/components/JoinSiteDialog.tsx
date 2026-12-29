@@ -11,7 +11,7 @@ import {
 	Stack,
 	Text
 } from '@wordpress/ui';
-import { check, chevronDown } from '@wordpress/icons';
+import { check, chevronDown, external } from '@wordpress/icons';
 import type {
 	JoinPlanItem,
 	JoinPreview,
@@ -33,6 +33,7 @@ interface Props {
 	onJoin: ( params: JoinSiteParams ) => Promise< JoinSiteResult >;
 	onOpenSite: ( site: Site ) => void;
 	onOpenStaticScope: ( siteId: string ) => void;
+	onOpenWebsite: () => void;
 	onClose: () => void;
 	onPickPackage: () => Promise< string | null >;
 	onPickProductZips: () => Promise< string[] >;
@@ -174,6 +175,58 @@ function baseName( filePath: string | null ): string {
 	return filePath?.split( /[\\/]/ ).pop() ?? '';
 }
 
+function StaticScopeIntro( { onOpenWebsite }: { onOpenWebsite: () => void } ) {
+	return (
+		<div className="join-brand">
+			<svg
+				className="join-brand-mark"
+				viewBox="0 0 240 240"
+				aria-hidden="true"
+				focusable="false"
+			>
+				<path
+					d="M160 70H80V108L160 132V170H80"
+					fill="none"
+					stroke="currentColor"
+					strokeWidth="26"
+					strokeLinejoin="miter"
+					strokeLinecap="butt"
+				/>
+				<path
+					d="M75 183H165"
+					fill="none"
+					stroke="currentColor"
+					strokeWidth="4"
+					opacity="0.55"
+				/>
+				<path
+					d="M70 191H170"
+					fill="none"
+					stroke="currentColor"
+					strokeWidth="4"
+					opacity="0.55"
+				/>
+			</svg>
+			<div className="join-brand-copy">
+				<div className="join-brand-heading">
+					<Text variant="body-md">
+						<strong>StaticScope</strong>
+					</Text>
+					<Button variant="minimal" tone="neutral" size="compact" onClick={ onOpenWebsite }>
+						{ __( 'Visit StaticScope', 'siterun' ) }
+						<Icon icon={ external } size={ 14 } />
+					</Button>
+				</div>
+				<Text variant="body-sm" className="muted">
+					{ __(
+						'StaticScope turns WordPress into static files: keep writing in WordPress, and serve a fast copy that needs no live server.', 'siterun'
+					) }
+				</Text>
+			</div>
+		</div>
+	);
+}
+
 export function JoinSiteDialog( {
 	open,
 	busy,
@@ -183,6 +236,7 @@ export function JoinSiteDialog( {
 	onJoin,
 	onOpenSite,
 	onOpenStaticScope,
+	onOpenWebsite,
 	onClose,
 	onPickPackage,
 	onPickProductZips,
@@ -281,7 +335,7 @@ export function JoinSiteDialog( {
 	const messages = useMemo( () => {
 		const found: string[] = [];
 		if ( ! form.packagePath ) {
-			found.push( __( 'Choose the package you were sent.', 'siterun' ) );
+			found.push( __( 'Choose the invitation your teammate sent.', 'siterun' ) );
 		}
 		if ( ! form.name.trim() ) {
 			found.push( __( 'Give the site a name.', 'siterun' ) );
@@ -290,7 +344,7 @@ export function JoinSiteDialog( {
 			found.push( __( 'Choose where the site should live.', 'siterun' ) );
 		}
 		if ( needsKey && ! form.licenceKey.trim() && form.productZips.length === 0 ) {
-			found.push( __( 'Add your StaticScope key or the plugin packages to join.', 'siterun' ) );
+			found.push( __( 'Add your StaticScope key or the plugin zips to join.', 'siterun' ) );
 		}
 		return found;
 	}, [ form.packagePath, form.name, form.parentDirectory, form.licenceKey, form.productZips, needsKey ] );
@@ -394,6 +448,8 @@ export function JoinSiteDialog( {
 						noValidate
 					>
 						<Stack direction="column" gap="lg">
+							<StaticScopeIntro onOpenWebsite={ onOpenWebsite } />
+
 							{ busy ? <ProgressNotice message={ busy.message } /> : null }
 
 							{ error ? (
@@ -418,7 +474,7 @@ export function JoinSiteDialog( {
 								<>
 									<Text variant="body-md">
 										{ __(
-											'Choose the .staticscope file your teammate sent. siterun creates the same WordPress, then StaticScope installs the theme and plugins and brings the content down.', 'siterun'
+											'Open the invitation your teammate sent to set up a local copy of their WordPress site. siterun creates WordPress here; StaticScope installs the same theme and plugins and brings the content in.', 'siterun'
 										) }
 									</Text>
 									<div>
@@ -429,7 +485,7 @@ export function JoinSiteDialog( {
 											loading={ inspecting }
 											onClick={ choosePackage }
 										>
-											{ __( 'Choose package…', 'siterun' ) }
+											{ __( 'Choose invitation…', 'siterun' ) }
 										</Button>
 									</div>
 								</>
@@ -529,7 +585,7 @@ export function JoinSiteDialog( {
 												autoComplete="off"
 												onChange={ ( event ) => update( 'licenceKey', event.currentTarget.value ) }
 												description={ __(
-													'Used once to download StaticScope and its add-ons. One key covers any number of sites. It is saved in the new site, never in the package.', 'siterun'
+													'Used once to download StaticScope and its add-ons. One key covers any number of sites. It is saved in the new site, never in the invitation.', 'siterun'
 												) }
 											/>
 											<Stack direction="row" gap="sm" align="center" wrap="wrap">
@@ -554,7 +610,7 @@ export function JoinSiteDialog( {
 									{ preview.files.access && ! needsToken ? (
 										<Text variant="body-sm" className="muted">
 											{ __(
-												'Content access is included in this package, so there is nothing to paste.', 'siterun'
+												'Content access is included in this invitation, so there is nothing to paste.', 'siterun'
 											) }
 										</Text>
 									) : null }

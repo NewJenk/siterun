@@ -110,7 +110,7 @@ async function installProductZips(
 		try {
 			await wp( sitePath, [ 'plugin', 'install', zip, '--force' ] );
 		} catch {
-			warnings.push( `The plugin package ${ path.basename( zip ) } could not be installed.` );
+			warnings.push( `The plugin zip ${ path.basename( zip ) } could not be installed.` );
 		}
 	}
 }
@@ -138,7 +138,7 @@ async function installLicensedPlugins(
 
 			const name = plugin.name || directory;
 			if ( ! licenceKey ) {
-				warnings.push( `${ name } needs your StaticScope key or a plugin package.` );
+				warnings.push( `${ name } needs your StaticScope key or a plugin zip.` );
 				continue;
 			}
 
@@ -187,7 +187,7 @@ async function startStaticScope(
 
 	if ( ! installed.has( CORE_PLUGIN_DIR ) || ! installed.has( SYNC_PLUGIN_DIR ) ) {
 		throw new JoinDataError(
-			'StaticScope and Content Sync need to be installed before the site can join. Add your StaticScope key or both plugin packages, then try again.'
+			'StaticScope and Content Sync need to be installed before the site can join. Add your StaticScope key or both plugin zips, then try again.'
 		);
 	}
 
@@ -246,7 +246,7 @@ export async function joinSite( params: JoinSiteParams, sink?: Sink ): Promise< 
 
 	if ( ! licenceKey && productZips.length === 0 ) {
 		throw new JoinDataError(
-			'Add your StaticScope key or the plugin packages so siterun can install StaticScope before joining.'
+			'Add your StaticScope key or the plugin zips so siterun can install StaticScope before joining.'
 		);
 	}
 

@@ -547,6 +547,9 @@ export function App() {
 						setDialog( null );
 						void attempt( () => window.siterun.openStaticScope( siteId ) );
 					} }
+					onOpenWebsite={ () => {
+						void window.siterun.openExternal( 'https://getstaticscope.com' ).catch( () => undefined );
+					} }
 					onClose={ () => setDialog( null ) }
 					onPickPackage={ () => window.siterun.chooseJoinPackage() }
 					onPickProductZips={ () => window.siterun.chooseProductZips() }
