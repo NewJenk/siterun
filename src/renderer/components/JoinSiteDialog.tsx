@@ -177,40 +177,42 @@ function baseName( filePath: string | null ): string {
 
 function StaticScopeIntro( { onOpenWebsite }: { onOpenWebsite: () => void } ) {
 	return (
-		<div className="join-intro">
-			<div className="join-brand">
-				<svg
-					className="join-brand-mark"
-					viewBox="62 52 116 146"
-					aria-hidden="true"
-					focusable="false"
-				>
-					<path
-						d="M160 70H80V108L160 132V170H80"
-						fill="none"
-						stroke="currentColor"
-						strokeWidth="26"
-						strokeLinejoin="miter"
-						strokeLinecap="butt"
-					/>
-					<path
-						d="M75 183H165"
-						fill="none"
-						stroke="currentColor"
-						strokeWidth="4"
-						opacity="0.55"
-					/>
-					<path
-						d="M70 191H170"
-						fill="none"
-						stroke="currentColor"
-						strokeWidth="4"
-						opacity="0.55"
-					/>
-				</svg>
-				<span className="join-brand-name">StaticScope</span>
+		<div className="join-banner">
+			<div className="join-banner-head">
+				<div className="join-banner-brand">
+					<svg
+						className="join-banner-mark"
+						viewBox="62 52 116 146"
+						aria-hidden="true"
+						focusable="false"
+					>
+						<path
+							d="M160 70H80V108L160 132V170H80"
+							fill="none"
+							stroke="currentColor"
+							strokeWidth="26"
+							strokeLinejoin="miter"
+							strokeLinecap="butt"
+						/>
+						<path
+							d="M75 183H165"
+							fill="none"
+							stroke="currentColor"
+							strokeWidth="4"
+							opacity="0.55"
+						/>
+						<path
+							d="M70 191H170"
+							fill="none"
+							stroke="currentColor"
+							strokeWidth="4"
+							opacity="0.55"
+						/>
+					</svg>
+					<span className="join-banner-name">StaticScope</span>
+				</div>
 				<Button
-					className="join-brand-link"
+					className="join-banner-link"
 					variant="minimal"
 					tone="neutral"
 					size="compact"
@@ -221,9 +223,9 @@ function StaticScopeIntro( { onOpenWebsite }: { onOpenWebsite: () => void } ) {
 					<Icon icon={ external } size={ 12 } />
 				</Button>
 			</div>
-			<p className="join-brand-blurb">
+			<p className="join-banner-blurb">
 				{ __(
-					'StaticScope turns WordPress into static files: you keep the WordPress editor, and your site is served without a live server.', 'siterun'
+					'StaticScope publishes WordPress as fast static files, and Sync keeps everyone’s posts, pages and media in step.', 'siterun'
 				) }
 			</p>
 		</div>
