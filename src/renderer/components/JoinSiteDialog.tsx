@@ -177,52 +177,55 @@ function baseName( filePath: string | null ): string {
 
 function StaticScopeIntro( { onOpenWebsite }: { onOpenWebsite: () => void } ) {
 	return (
-		<div className="join-brand">
-			<svg
-				className="join-brand-mark"
-				viewBox="0 0 240 240"
-				aria-hidden="true"
-				focusable="false"
-			>
-				<path
-					d="M160 70H80V108L160 132V170H80"
-					fill="none"
-					stroke="currentColor"
-					strokeWidth="26"
-					strokeLinejoin="miter"
-					strokeLinecap="butt"
-				/>
-				<path
-					d="M75 183H165"
-					fill="none"
-					stroke="currentColor"
-					strokeWidth="4"
-					opacity="0.55"
-				/>
-				<path
-					d="M70 191H170"
-					fill="none"
-					stroke="currentColor"
-					strokeWidth="4"
-					opacity="0.55"
-				/>
-			</svg>
-			<div className="join-brand-copy">
-				<div className="join-brand-heading">
-					<Text variant="body-md">
-						<strong>StaticScope</strong>
-					</Text>
-					<Button variant="minimal" tone="neutral" size="compact" onClick={ onOpenWebsite }>
-						{ __( 'Visit StaticScope', 'siterun' ) }
-						<Icon icon={ external } size={ 14 } />
-					</Button>
-				</div>
-				<Text variant="body-sm" className="muted">
-					{ __(
-						'StaticScope turns WordPress into static files: keep writing in WordPress, and serve a fast copy that needs no live server.', 'siterun'
-					) }
-				</Text>
+		<div className="join-intro">
+			<div className="join-brand">
+				<svg
+					className="join-brand-mark"
+					viewBox="62 52 116 146"
+					aria-hidden="true"
+					focusable="false"
+				>
+					<path
+						d="M160 70H80V108L160 132V170H80"
+						fill="none"
+						stroke="currentColor"
+						strokeWidth="26"
+						strokeLinejoin="miter"
+						strokeLinecap="butt"
+					/>
+					<path
+						d="M75 183H165"
+						fill="none"
+						stroke="currentColor"
+						strokeWidth="4"
+						opacity="0.55"
+					/>
+					<path
+						d="M70 191H170"
+						fill="none"
+						stroke="currentColor"
+						strokeWidth="4"
+						opacity="0.55"
+					/>
+				</svg>
+				<span className="join-brand-name">StaticScope</span>
+				<Button
+					className="join-brand-link"
+					variant="minimal"
+					tone="neutral"
+					size="compact"
+					aria-label={ __( 'Visit the StaticScope website', 'siterun' ) }
+					onClick={ onOpenWebsite }
+				>
+					{ __( 'Visit website', 'siterun' ) }
+					<Icon icon={ external } size={ 12 } />
+				</Button>
 			</div>
+			<p className="join-brand-blurb">
+				{ __(
+					'StaticScope turns WordPress into static files: you keep the WordPress editor, and your site is served without a live server.', 'siterun'
+				) }
+			</p>
 		</div>
 	);
 }
@@ -396,7 +399,7 @@ export function JoinSiteDialog( {
 			<Dialog.Popup size="medium" className="join-site-dialog">
 				<Dialog.Header>
 					<Dialog.Title>
-						{ result ? __( 'Site ready', 'siterun' ) : __( 'Join a StaticScope site', 'siterun' ) }
+						{ result ? __( 'Site ready', 'siterun' ) : __( 'Join a team site', 'siterun' ) }
 					</Dialog.Title>
 					{ cannotClose ? null : <Dialog.CloseIcon /> }
 				</Dialog.Header>
@@ -474,7 +477,7 @@ export function JoinSiteDialog( {
 								<>
 									<Text variant="body-md">
 										{ __(
-											'Open the invitation your teammate sent to set up a local copy of their WordPress site. siterun creates WordPress here; StaticScope installs the same theme and plugins and brings the content in.', 'siterun'
+											'Open the invitation your teammate sent. siterun creates a local WordPress, and StaticScope adds the team’s theme and plugins and brings their content in.', 'siterun'
 										) }
 									</Text>
 									<div>
