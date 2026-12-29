@@ -372,10 +372,10 @@ code {
 .join-banner {
 	display: flex;
 	flex-direction: column;
-	gap: var(--wpds-dimension-gap-xs);
-	padding: var(--wpds-dimension-padding-sm) var(--wpds-dimension-padding-md);
+	gap: var(--wpds-dimension-gap-md);
+	padding: var(--wpds-dimension-padding-lg);
 	border: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak);
-	border-radius: var(--wpds-border-radius-md);
+	border-radius: var(--wpds-border-radius-lg);
 	background: var(--wpds-color-background-surface-neutral-weak);
 }
 
@@ -386,29 +386,18 @@ code {
 	gap: var(--wpds-dimension-gap-md);
 }
 
-.join-banner-brand {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--wpds-dimension-gap-xs);
-}
-
-.join-banner-mark {
+.join-banner-lockup {
 	flex: none;
-	width: 20px;
-	height: 24px;
-	color: var(--wpds-color-foreground-interactive-brand);
-}
-
-.join-banner-name {
-	font-size: var(--wpds-typography-font-size-sm);
-	font-weight: var(--wpds-typography-font-weight-emphasis);
-	line-height: 1;
-	letter-spacing: -0.01em;
+	width: 150px;
+	height: auto;
+	color: var(--wpds-color-foreground-content-neutral);
 }
 
 .join-banner-link {
+	flex: none;
+	margin-inline-end: calc(var(--wpds-dimension-gap-sm) * -1);
 	color: var(--wpds-color-foreground-interactive-brand);
-	font-size: var(--wpds-typography-font-size-xs);
+	font-size: var(--wpds-typography-font-size-sm);
 	font-weight: var(--wpds-typography-font-weight-emphasis);
 }
 
