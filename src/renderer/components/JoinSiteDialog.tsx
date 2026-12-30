@@ -214,14 +214,13 @@ function StaticScopeIntro( { onOpenWebsite }: { onOpenWebsite: () => void } ) {
 					<span className="join-banner-name">StaticScope</span>
 				</div>
 				<Button
-					className="join-banner-link"
 					variant="minimal"
-					tone="neutral"
+					tone="brand"
 					size="compact"
-					aria-label={ __( 'Visit the StaticScope website', 'siterun' ) }
+					aria-label={ __( 'Learn more about StaticScope', 'siterun' ) }
 					onClick={ onOpenWebsite }
 				>
-					{ __( 'Visit website', 'siterun' ) }
+					{ __( 'Learn more', 'siterun' ) }
 					<Icon icon={ external } size={ 12 } />
 				</Button>
 			</div>
