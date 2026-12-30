@@ -480,7 +480,7 @@ export function JoinSiteDialog( {
 								<>
 									<Text variant="body-md">
 										{ __(
-											'Open the invitation your teammate sent. siterun creates a local WordPress, and StaticScope adds the team’s theme and plugins and brings their content in.', 'siterun'
+											'Open the invitation your teammate sent. siterun creates a local WordPress site and StaticScope adds the team’s theme and plugins and brings their content in.', 'siterun'
 										) }
 									</Text>
 									<div>
