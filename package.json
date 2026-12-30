@@ -65,7 +65,7 @@
 		"@wordpress/icons": "^17.0.0",
 		"@wordpress/theme": "^2.2.0",
 		"@wordpress/ui": "^0.23.0",
-		"@wp-playground/blueprints": "3.1.53",
+		"@wp-playground/blueprints": "3.1.68",
 		"archiver": "^8.0.0",
 		"atomically": "^2.1.1",
 		"chalk": "^5.6.2",
