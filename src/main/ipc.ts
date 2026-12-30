@@ -9,6 +9,7 @@ import type {
 	DatabaseExportRequest,
 	DatabaseRowsOptions,
 	ExportRequest,
+	JoinSiteParams,
 	OperationProgress,
 	Preferences,
 	SiteSettingsPatch
@@ -19,12 +20,16 @@ import {
 	chooseBlueprintFile,
 	chooseDatabaseDestination,
 	chooseExportDestination,
-	chooseFolder
+	chooseFolder,
+	chooseJoinPackage,
+	chooseProductZips
 } from './dialogs';
 import { DatabaseService } from './database';
+import { inspectJoinPackage, joinSite } from './join';
 import type { PreferencesStore } from './preferences';
 import { openExternalUrl } from './security';
 import { PreviewController } from './preview/preview-controller';
+import { openStaticScope } from './staticscope';
 import { openFolder, openTerminal } from './shell';
 import { locateSite, repairMovedSites } from './site-locate';
 import { ensureSiteMarkers } from './site-location';
@@ -172,6 +177,36 @@ export function registerIpc( { window, preferences, onRendererReady }: Options )
 		return destination;
 	} );
 
+	handle( IPC.joinInspect, ( packagePath: string ) => inspectJoinPackage( String( packagePath ) ) );
+
+	handle( IPC.joinCreate, async ( params: JoinSiteParams ) => {
+		if ( ! isRecord( params ) ) {
+			throw new Error( 'The package details were not understood.' );
+		}
+		try {
+			return await joinSite(
+				{
+					packagePath: String( params.packagePath ?? '' ),
+					name: String( params.name ?? '' ),
+					path: String( params.path ?? '' ),
+					licenceKey: typeof params.licenceKey === 'string' ? params.licenceKey : null,
+					gitToken: typeof params.gitToken === 'string' ? params.gitToken : null,
+					productZips: Array.isArray( params.productZips )
+						? params.productZips
+								.filter( ( zip ): zip is string => typeof zip === 'string' )
+								.slice( 0, 20 )
+						: []
+				},
+				progress
+			);
+		} finally {
+			// A join can create the site and then stop. The list must show it.
+			sitesChanged();
+		}
+	} );
+
+	handle( IPC.staticscopeOpen, ( siteId: string ) => openStaticScope( String( siteId ) ) );
+
 	handle( IPC.databaseOpen, ( siteId: string ) => database.open( String( siteId ) ) );
 	handle( IPC.databaseRefresh, ( siteId: string ) => database.refresh( String( siteId ) ) );
 
@@ -260,6 +295,8 @@ export function registerIpc( { window, preferences, onRendererReady }: Options )
 	handle( IPC.folder, ( defaultPath?: string | null ) => chooseFolder( window, defaultPath ) );
 	handle( IPC.backupFile, () => chooseBackupFile( window ) );
 	handle( IPC.blueprintFile, () => chooseBlueprintFile( window ) );
+	handle( IPC.joinFile, () => chooseJoinPackage( window ) );
+	handle( IPC.productZips, () => chooseProductZips( window ) );
 	handle( IPC.exportDestination, ( suggestedName: string ) =>
 		chooseExportDestination( window, path.basename( String( suggestedName ) ) )
 	);

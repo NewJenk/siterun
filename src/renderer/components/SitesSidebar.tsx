@@ -3,7 +3,7 @@ import { Page } from '@wordpress/admin-ui';
 import { DataViews, type View } from '@wordpress/dataviews';
 import { __ } from '@wordpress/i18n';
 import { cog } from '@wordpress/icons';
-import { Button, IconButton, Text, VisuallyHidden } from '@wordpress/ui';
+import { Button, IconButton, Stack, Text, VisuallyHidden } from '@wordpress/ui';
 import type { Site } from '@shared/types';
 import { formatPath, siteStatus } from '../lib/site-view';
 import { SiterunMark, SiterunWordmark } from './SiterunWordmark';
@@ -15,6 +15,7 @@ interface Props {
 	version: string;
 	onSelect: ( siteId: string ) => void;
 	onCreate: () => void;
+	onJoin: () => void;
 	onOpenSettings: () => void;
 }
 
@@ -51,6 +52,7 @@ export function SitesSidebar( {
 	version,
 	onSelect,
 	onCreate,
+	onJoin,
 	onOpenSettings
 }: Props ) {
 	const fields = useMemo(
@@ -97,9 +99,20 @@ export function SitesSidebar( {
 			visual={ <SiterunMark className="sites-sidebar-mark" /> }
 			title={ __( 'My sites', 'siterun' ) }
 			actions={
-				<Button variant="outline" tone="brand" size="compact" onClick={ onCreate }>
-					{ __( 'New site', 'siterun' ) }
-				</Button>
+				<Stack direction="row" gap="sm" align="center">
+					<Button variant="outline" tone="brand" size="compact" onClick={ onCreate }>
+						{ __( 'New site', 'siterun' ) }
+					</Button>
+					<Button
+						variant="minimal"
+						tone="neutral"
+						size="compact"
+						aria-label={ __( 'Join a StaticScope site', 'siterun' ) }
+						onClick={ onJoin }
+					>
+						{ __( 'Join', 'siterun' ) }
+					</Button>
+				</Stack>
 			}
 			showSidebarToggle={ false }
 			hasPadding={ false }

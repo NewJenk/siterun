@@ -6,6 +6,7 @@ import type { PreviewState } from '@shared/preview';
 import type {
 	CreateSiteParams,
 	ExportMode,
+	JoinSiteParams,
 	Site,
 	SiteSettingsPatch,
 	UpdateInfo,
@@ -19,6 +20,7 @@ import { DatabaseDialog } from './components/DatabaseDialog';
 import { DeleteSiteDialog } from './components/DeleteSiteDialog';
 import { EmptyWorkspace } from './components/EmptyWorkspace';
 import { ExportDialog } from './components/ExportDialog';
+import { JoinSiteDialog } from './components/JoinSiteDialog';
 import { PreferencesDialog } from './components/PreferencesDialog';
 import { RestoreDialog } from './components/RestoreDialog';
 import { SitePage } from './components/SitePage';
@@ -37,6 +39,7 @@ import { messageFrom } from './lib/errors';
 
 type Dialog =
 	| { kind: 'create'; source: SourceKind }
+	| { kind: 'join' }
 	| { kind: 'preferences' }
 	| { kind: 'site-settings'; siteId: string }
 	| { kind: 'credentials'; siteId: string }
@@ -218,6 +221,18 @@ export function App() {
 		} );
 	};
 
+	const join = async ( params: JoinSiteParams ) => {
+		try {
+			const result = await window.siterun.joinSite( params );
+			setPendingSiteId( result.site.id );
+			void update( { lastSiteId: result.site.id } ).catch( () => undefined );
+			return result;
+		} finally {
+			// A join can create the site and then stop, so read the list again.
+			await refresh();
+		}
+	};
+
 	const start = ( site: Site ) => {
 		void attempt( async () => {
 			await window.siterun.startSite( site.id );
@@ -389,6 +404,7 @@ export function App() {
 		workspace = (
 			<EmptyWorkspace
 				onCreate={ () => setDialog( { kind: 'create', source: 'blank' } ) }
+				onJoin={ () => setDialog( { kind: 'join' } ) }
 				onRestore={ () => setDialog( { kind: 'create', source: 'backup' } ) }
 			/>
 		);
@@ -445,6 +461,7 @@ export function App() {
 						version={ info?.version ?? '' }
 						onSelect={ select }
 						onCreate={ () => setDialog( { kind: 'create', source: 'blank' } ) }
+						onJoin={ () => setDialog( { kind: 'join' } ) }
 						onOpenSettings={ () => setDialog( { kind: 'preferences' } ) }
 					/>
 				) : null }
@@ -513,6 +530,30 @@ export function App() {
 					onPickParent={ ( initial ) => window.siterun.chooseFolder( initial ) }
 					onPickBlueprintFile={ () => window.siterun.chooseBlueprintFile() }
 					onPickBackup={ () => window.siterun.chooseBackupFile() }
+				/>
+
+				<JoinSiteDialog
+					open={ dialog?.kind === 'join' }
+					busy={ dialog?.kind === 'join' ? busy : null }
+					defaultParent={ preferences?.defaultSiteDirectory ?? null }
+					existingPaths={ sites.map( ( site ) => site.path ) }
+					onInspect={ ( packagePath ) => window.siterun.inspectJoinPackage( packagePath ) }
+					onJoin={ join }
+					onOpenSite={ ( site ) => {
+						setDialog( null );
+						openPreview( site, 'site' );
+					} }
+					onOpenStaticScope={ ( siteId ) => {
+						setDialog( null );
+						void attempt( () => window.siterun.openStaticScope( siteId ) );
+					} }
+					onOpenWebsite={ () => {
+						void window.siterun.openExternal( 'https://getstaticscope.com' ).catch( () => undefined );
+					} }
+					onClose={ () => setDialog( null ) }
+					onPickPackage={ () => window.siterun.chooseJoinPackage() }
+					onPickProductZips={ () => window.siterun.chooseProductZips() }
+					onPickParent={ ( initial ) => window.siterun.chooseFolder( initial ) }
 				/>
 
 				<PreferencesDialog

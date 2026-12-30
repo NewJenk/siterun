@@ -220,6 +220,113 @@ export interface DatabaseDropRequest {
 
 export type SqlMode = 'read' | 'write';
 
+/**
+ * Where a theme or plugin comes from. A join package carries the ones it can
+ * and names the rest, so the person joining knows what they still need.
+ */
+export type JoinSource =
+	| { type: 'wordpress.org'; slug: string; version?: string; fallback?: 'manual' }
+	| { type: 'url'; url: string; sha256?: string }
+	| { type: 'licensed'; product: string }
+	| { type: 'manual'; slug?: string; version?: string };
+
+export interface JoinManifestTheme {
+	stylesheet: string;
+	name?: string;
+	version?: string;
+	hash?: string;
+	files?: Record< string, string >;
+	source?: JoinSource;
+	parent?: Omit< JoinManifestTheme, 'parent' >;
+}
+
+export interface JoinManifestPlugin {
+	file: string;
+	name?: string;
+	version?: string;
+	source?: JoinSource;
+}
+
+export interface JoinManifest {
+	format: 1;
+	generator?: string;
+	generated_at?: string;
+	site?: {
+		id?: string;
+		title?: string;
+		url?: string;
+	};
+	wordpress?: string;
+	php?: string;
+	theme: JoinManifestTheme;
+	plugins: JoinManifestPlugin[];
+	permalinks?: string;
+	post_types?: string[];
+	content?: {
+		repo?: string;
+		branch?: string;
+		/** Whether the package carries the repository token. */
+		access?: 'included' | 'separate';
+	};
+}
+
+/** What a `.staticscope` file actually carries, as opposed to what it names. */
+export interface JoinPackageFiles {
+	/** Whether access.json, with the repository token, is in the package. */
+	access: boolean;
+	/** Stylesheets bundled in the package, the parent theme included. */
+	themes: string[];
+	/** Plugin directories bundled in the package. */
+	plugins: string[];
+}
+
+export interface JoinPackageSummary {
+	path: string;
+	manifest: JoinManifest;
+	files: JoinPackageFiles;
+	/** Uncompressed size of the parts worth showing, for the preview. */
+	bytes: number;
+}
+
+export type JoinPlanStatus = 'included' | 'install' | 'key' | 'manual';
+
+export interface JoinPlanItem {
+	kind: 'theme' | 'plugin' | 'wordpress' | 'php' | 'content';
+	name: string;
+	detail: string;
+	status: JoinPlanStatus;
+}
+
+export interface JoinPreview extends JoinPackageSummary {
+	plan: JoinPlanItem[];
+	/** Set when the package names a repository but access is not included. */
+	needsToken: boolean;
+}
+
+export interface JoinSiteParams {
+	packagePath: string;
+	name: string;
+	path: string;
+	/** A StaticScope licence key, used to download the core plugin and add-ons. */
+	licenceKey: string | null;
+	/** A Git token for the content repository. Never stored by siterun. */
+	gitToken: string | null;
+	/** Plugin zips the person supplied instead of a licence key. */
+	productZips: string[];
+}
+
+export interface JoinSiteResult {
+	site: Site;
+	/** What still needs a person, such as a plugin with no known source. */
+	warnings: string[];
+	/** Whether the package named a content repository at all. */
+	content: boolean;
+	/** Whether StaticScope and Content Sync ended up on the site. */
+	staticscope: boolean;
+	sync: boolean;
+	connected: boolean;
+	synced: boolean;
+}
 
 /** The surface the preload script exposes on `window.siterun`. */
 export interface SiterunApi {
@@ -232,6 +339,12 @@ export interface SiterunApi {
 	updateSite: ( siteId: string, patch: SiteSettingsPatch ) => Promise< Site | null >;
 	importSite: ( siteId: string, backupPath: string ) => Promise< Site | null >;
 	exportSite: ( request: ExportRequest ) => Promise< string >;
+
+	inspectJoinPackage: ( packagePath: string ) => Promise< JoinPreview >;
+	joinSite: ( params: JoinSiteParams ) => Promise< JoinSiteResult >;
+	openStaticScope: ( siteId: string ) => Promise< void >;
+	chooseJoinPackage: () => Promise< string | null >;
+	chooseProductZips: () => Promise< string[] >;
 
 	openDatabase: ( siteId: string ) => Promise< DatabaseSummary >;
 	refreshDatabase: ( siteId: string ) => Promise< DatabaseSummary >;

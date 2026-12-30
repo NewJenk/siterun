@@ -61,6 +61,8 @@ export interface RunCliOptions {
 	timeoutMs?: number;
 	/** Resolve with stdout when the command reports no structured result. */
 	textResult?: boolean;
+	/** Extra environment for the child, such as a token that must not be an argument. */
+	env?: Record< string, string >;
 }
 
 const MAX_CAPTURED_OUTPUT = 4 * 1024 * 1024;
@@ -173,7 +175,9 @@ export async function runCli< T >( args: string[], options: RunCliOptions = {} )
 					SITERUN_CONFIG_DIR: engineDirectory(),
 					// The process manager has its own home; without this it would
 					// still put sockets and logs in ~/.siterun/daemon.
-					SITERUN_PROCESS_MANAGER_HOME: path.join( engineDirectory(), 'daemon' )
+					SITERUN_PROCESS_MANAGER_HOME: path.join( engineDirectory(), 'daemon' ),
+					// Tokens reach the child this way so they stay out of `ps`.
+					...options.env
 				}
 			} );
 			log( 'info', 'cli', `Started ${ cliPath } ${ args.join( ' ' ) }` );

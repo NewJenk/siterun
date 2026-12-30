@@ -25,6 +25,7 @@ Include the app version, your operating system, the steps to reproduce, the impa
 - Custom domains and HTTPS certificate handling.
 - The database browser, including the guarded write mode.
 - Blueprint and backup import, including zip and URL handling.
+- StaticScope invitation packages, joining, licence downloads and sync key handling.
 - WP-CLI execution and export/restore.
 - The in-app site preview, including its same-origin navigation policy and per-site session.
 - The preview login, which fills only the site's own login form with the stored admin credentials.

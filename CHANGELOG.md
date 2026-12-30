@@ -2,6 +2,12 @@
 
 Every user-visible change goes here. Keep the newest entry first and say what changed for the person using the app, not which files moved.
 
+## Unreleased
+
+### Added
+
+- **Join a StaticScope team site.** Open a teammate's `.staticscope` invitation, check what it will install, and create a matching local site. Add your StaticScope licence key or plugin packages; siterun creates WordPress and installs StaticScope, then StaticScope's own join flow installs the theme and plugins and connects the content. Invitations are created in StaticScope → Sync → Invite a teammate.
+
 ## 0.3.0 — 2026-12-07
 
 ### Changed

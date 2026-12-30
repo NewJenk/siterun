@@ -7,6 +7,7 @@ import { SiterunWordmark } from './SiterunWordmark';
 
 interface Props {
 	onCreate: () => void;
+	onJoin: () => void;
 	onRestore: () => void;
 }
 
@@ -28,7 +29,7 @@ const buildFeatures = () => [
 	}
 ];
 
-export function EmptyWorkspace( { onCreate, onRestore }: Props ) {
+export function EmptyWorkspace( { onCreate, onJoin, onRestore }: Props ) {
 	const features = buildFeatures();
 	return (
 		<main className="empty-workspace">
@@ -46,7 +47,10 @@ export function EmptyWorkspace( { onCreate, onRestore }: Props ) {
 					<Button variant="solid" tone="brand" onClick={ onCreate }>
 						{ __( 'Create your first site', 'siterun' ) }
 					</Button>
-					<Button variant="outline" tone="neutral" onClick={ onRestore }>
+					<Button variant="outline" tone="neutral" onClick={ onJoin }>
+						{ __( 'Join a team site', 'siterun' ) }
+					</Button>
+					<Button variant="minimal" tone="neutral" onClick={ onRestore }>
 						{ __( 'Restore from a backup', 'siterun' ) }
 					</Button>
 				</Stack>
