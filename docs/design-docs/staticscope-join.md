@@ -1,7 +1,7 @@
 # StaticScope join flow
 
-Status: MVP built on `add-staticscope-join`, not released. Sharing and team
-management live in StaticScope; siterun only joins a local WordPress.
+Status: MVP, released in 0.4.0. Sharing and team management live in
+StaticScope; siterun only joins a local WordPress.
 
 ## Goal
 
